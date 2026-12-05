@@ -531,7 +531,7 @@
             </div>
             <div class="region-switcher">
               <button type="button" class="region-btn active" data-job-view="cards">🃏 カード</button>
-              <button type="button" class="region-btn" data-job-view="compare">📊 給料・休日比較</button>
+              <button type="button" class="region-btn" data-job-view="compare">📊 比較表（博士5大軸）</button>
             </div>
           </div>
         </section>
@@ -673,18 +673,18 @@
     </div>
   </div>
 
-  <!-- Company Add/Edit Modal (Job Hunting) -->
+  <!-- Company Add/Edit Modal (PhD Technical Track 5-Axis Fields - All Optional) -->
   <div id="companyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="companyModalTitle">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-wide">
       <div class="modal-header">
-        <div class="modal-badges"><span class="cat-badge">💼 就活企業データ</span></div>
+        <div class="modal-badges"><span class="cat-badge">💼 企業データ（博士技術職・すべて任意入力）</span></div>
         <button id="companyModalCloseBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
       </div>
       <h2 id="companyModalTitle" class="modal-title">企業を登録</h2>
       <form id="companyForm" class="modal-body company-form">
         <div class="hub-form-row">
-          <label class="form-field"><span>企業名 *</span><input name="name" type="text" class="hub-input" required placeholder="例: トヨタ自動車 / 三菱電機" /></label>
-          <label class="form-field"><span>業界</span><input name="industry" type="text" class="hub-input" placeholder="例: 電機・パワエレ・自動車" /></label>
+          <label class="form-field"><span>企業名 *</span><input name="name" type="text" class="hub-input" required placeholder="例: TMEIC / 三菱電機 / 東芝 / トヨタ自動車" /></label>
+          <label class="form-field"><span>業界</span><input name="industry" type="text" class="hub-input" placeholder="例: 重電・パワエレ・EV" /></label>
           <label class="form-field form-field-sm"><span>志望度</span>
             <select name="rating" class="hub-input">
               <option value="3">★★★ 最優先</option>
@@ -694,11 +694,16 @@
           </label>
         </div>
 
+        <div class="autofill-banner">
+          <span>企業名を入れたら、調べた内容を空欄へ自動反映してあとから修正できます</span>
+          <button type="button" id="modalAutoFillCompanyBtn" class="btn btn-primary btn-small">🔎 自動探索して空欄を埋める</button>
+        </div>
+
         <fieldset class="form-group-box">
-          <legend>🎓 インターンシップ</legend>
-          <div class="hub-form-row">
+          <legend>📅 選考状況（インターン・早期選考・本選考）</legend>
+          <div class="hub-form-row" style="margin-bottom:6px;">
             <select name="internStatus" class="hub-input hub-input-sm">
-              <option value="未設定">未設定</option>
+              <option value="未設定">インターン: 未設定</option>
               <option value="応募検討">応募検討</option>
               <option value="ES提出済">ES提出済</option>
               <option value="面接待ち">面接待ち</option>
@@ -706,15 +711,11 @@
               <option value="参加済み">参加済み</option>
             </select>
             <input name="internDeadline" type="date" class="hub-input hub-input-sm" title="インターン締切" />
-            <input name="internDetail" type="text" class="hub-input" placeholder="内容・日程（例: 5days 技術系）" />
+            <input name="internDetail" type="text" class="hub-input" placeholder="インターン内容・日程" />
           </div>
-        </fieldset>
-
-        <fieldset class="form-group-box">
-          <legend>⚡ 早期選考</legend>
-          <div class="hub-form-row">
+          <div class="hub-form-row" style="margin-bottom:6px;">
             <select name="earlyStatus" class="hub-input hub-input-sm">
-              <option value="未設定">未設定</option>
+              <option value="未設定">早期選考: 未設定</option>
               <option value="案内待ち">案内待ち</option>
               <option value="応募済">応募済</option>
               <option value="書類通過">書類通過</option>
@@ -722,15 +723,11 @@
               <option value="内々定">内々定</option>
             </select>
             <input name="earlyDeadline" type="date" class="hub-input hub-input-sm" title="早期選考締切" />
-            <input name="earlyDetail" type="text" class="hub-input" placeholder="ステップ・案内条件" />
+            <input name="earlyDetail" type="text" class="hub-input" placeholder="早期選考ステップ・案内条件" />
           </div>
-        </fieldset>
-
-        <fieldset class="form-group-box">
-          <legend>🏁 本選考</legend>
           <div class="hub-form-row">
             <select name="mainStatus" class="hub-input hub-input-sm">
-              <option value="未設定">未設定</option>
+              <option value="未設定">本選考: 未設定</option>
               <option value="未応募">未応募</option>
               <option value="ES提出済">ES提出済</option>
               <option value="一次面接">一次面接</option>
@@ -738,20 +735,50 @@
               <option value="内定">内定</option>
             </select>
             <input name="mainDeadline" type="date" class="hub-input hub-input-sm" title="本選考締切" />
-            <input name="mainDetail" type="text" class="hub-input" placeholder="選考フロー（例: SPI→面接2回）" />
+            <input name="mainDetail" type="text" class="hub-input" placeholder="本選考フロー・募集要項メモ" />
           </div>
         </fieldset>
 
-        <label class="form-field"><span>📋 募集要項（職種・応募資格など）</span><input name="role" type="text" class="hub-input" placeholder="例: 研究開発・パワーエレクトロニクス設計（院卒対象）" /></label>
+        <fieldset class="form-group-box">
+          <legend>1. 仕事内容と配属</legend>
+          <label class="form-field"><span>配属がどこまで約束されるか（ジョブマッチ・部門確約 / 入社後配属）</span><input name="placementGuarantee" type="text" class="hub-input" placeholder="例: ジョブマッチ採用で部門・職種確約 / 研究所配属コース" /></label>
+          <label class="form-field"><span>研究開発・設計開発の実際の中身（先行開発 vs 製品・顧客設計の割合、1日の過ごし方）</span><input name="rdActualContent" type="text" class="hub-input" placeholder="例: 先行開発5割・製品化設計5割、試作評価多め" /></label>
+          <label class="form-field"><span>専門とどれくらい近いか（パワエレ・インバータ制御・電磁界解析をそのまま使えるか）</span><input name="specialtyFit" type="text" class="hub-input" placeholder="例: パワエレ・インバータ制御を直結して活かせる / 周辺領域へ拡大" /></label>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>2. 博士としての扱い</legend>
+          <label class="form-field"><span>初任給と年次の扱い（修士卒比で何年分上乗せか、博士手当の有無）</span><input name="phdSalaryLevel" type="text" class="hub-input" placeholder="例: 博士初任給31万円・修士比+3年扱い・博士手当あり" /></label>
+          <label class="form-field"><span>博士卒の先輩がいるか・どう活躍しているか</span><input name="phdPeers" type="text" class="hub-input" placeholder="例: 研究部門に博士が多数在籍、テーマリーダーとして活躍" /></label>
+          <label class="form-field"><span>研究者として続けられる環境か（学会発表・論文投稿・共同研究・海外大学/拠点連携）</span><input name="researchEnv" type="text" class="hub-input" placeholder="例: IEEE国際会議発表・論文投稿支援あり、海外拠点と共同開発" /></label>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>3. 会社と事業の将来性</legend>
+          <label class="form-field"><span>主要事業の伸び（脱炭素・電化・データセンター向けUPS・鉄鋼プラント更新需要など）</span><input name="businessGrowth" type="text" class="hub-input" placeholder="例: データセンターUPS・脱炭素・電化インフラが好調" /></label>
+          <div class="hub-form-row">
+            <label class="form-field"><span>研究開発費の規模・研究部門の人数</span><input name="rdScale" type="text" class="hub-input" placeholder="例: 研究開発費〇〇億円 / 研究部門〇〇名" /></label>
+            <label class="form-field"><span>海外売上比率・海外の仕事に関われる機会</span><input name="globalRatio" type="text" class="hub-input" placeholder="例: 海外売上比率6割・海外出張/駐在機会あり" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>4. 働き方と生活</legend>
+          <label class="form-field"><span>勤務地と転勤の有無（府中・本社に絞れるか等）</span><input name="locationTransfer" type="text" class="hub-input" placeholder="例: 府中事業所・東京本社中心、転勤少なめ" /></label>
+          <label class="form-field"><span>残業時間・繁忙期（試運転・納期前）・出張頻度・在宅勤務</span><input name="workStyle" type="text" class="hub-input" placeholder="例: 月残業20h前後、試運転前は繁忙、週2〜3日在宅可" /></label>
+          <label class="form-field"><span>住宅補助・寮・福利厚生・年間休日</span><input name="housingBenefits" type="text" class="hub-input" placeholder="例: 年間休日126日・独身寮/住宅補助月5万円・食堂あり" /></label>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>5. 人と雰囲気</legend>
+          <label class="form-field"><span>若手が意見を言いやすいか・教育やOJTの体制</span><input name="cultureOjt" type="text" class="hub-input" placeholder="例: 技術議論がフラットで若手の提案を歓迎、メンター制度あり" /></label>
+          <label class="form-field"><span>実際に会った社員の印象・一緒に働くイメージ</span><input name="peopleFit" type="text" class="hub-input" placeholder="例: 穏やかで論理的な人が多く、一緒に研究しやすそう" /></label>
+        </fieldset>
+
         <div class="hub-form-row">
-          <label class="form-field"><span>💰 給料・待遇</span><input name="salary" type="text" class="hub-input" placeholder="例: 院卒月給30万円 / 賞与5ヶ月 / 独身寮あり" /></label>
-          <label class="form-field"><span>🏖️ 休み・働き方</span><input name="holidays" type="text" class="hub-input" placeholder="例: 年間休日125日 / 完全週休2日 / リモート可" /></label>
-        </div>
-        <div class="hub-form-row">
-          <label class="form-field"><span>📍 勤務地</span><input name="location" type="text" class="hub-input" placeholder="例: 東京・愛知・大阪" /></label>
           <label class="form-field"><span>🔗 採用ページ / マイページURL</span><input name="mypageUrl" type="url" class="hub-input" placeholder="https://..." /></label>
         </div>
-        <label class="form-field"><span>📝 企業メモ（ES・面接対策など）</span><textarea name="memo" class="hub-textarea" rows="2" placeholder="志望動機・強み・逆質問メモ"></textarea></label>
+        <label class="form-field"><span>📝 その他メモ（逆質問・ESメモなど）</span><textarea name="memo" class="hub-textarea" rows="2" placeholder="自由にメモ"></textarea></label>
 
         <div class="modal-footer" style="padding: 12px 0 0; border-top: 1px solid var(--border); background: transparent;">
           <button id="companyCancelBtn" class="btn" type="button">キャンセル</button>

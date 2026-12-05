@@ -77,6 +77,7 @@
     jobSubTab: "companies", // companies | interview
     jobFilter: "all", // all | intern | early | main
     jobViewMode: "cards", // cards | compare
+    jobCompareSection: "all", // all | sec1 | sec2 | sec3 | sec4 | sec5 | selection
     editingCompanyId: null,
     jobNews: [],
     staticCompanyResearchMap: {},
@@ -84,8 +85,58 @@
     memoCategory: "all", // all | story | wishlist | idea | study | other
     memoSearch: "",
     spotlightStoryId: null,
+    storyToneById: {}, // { memoId: "casual" | "polite" }
+    editingStoryScriptId: null,
     staticMode: false,
   };
+
+  // PhD Technical Career 5-axis comparison schema (all optional fields)
+  const PHD_COMPARE_SECTIONS = [
+    {
+      id: "sec1",
+      title: "1. 仕事内容と配属",
+      fields: [
+        { key: "placementGuarantee", label: "配属の確約度（ジョブマッチ等）" },
+        { key: "rdActualContent", label: "研究開発・設計開発の実際の中身" },
+        { key: "specialtyFit", label: "専門との近さ（パワエレ・制御・電磁界等）" },
+      ],
+    },
+    {
+      id: "sec2",
+      title: "2. 博士としての扱い",
+      fields: [
+        { key: "phdSalaryLevel", label: "初任給・年次上乗せ・博士手当" },
+        { key: "phdPeers", label: "博士卒の先輩・活躍状況" },
+        { key: "researchEnv", label: "研究者として続けられる環境（学会・論文・海外連携）" },
+      ],
+    },
+    {
+      id: "sec3",
+      title: "3. 会社と事業の将来性",
+      fields: [
+        { key: "businessGrowth", label: "主要事業の伸び（脱炭素・電化・UPS・プラント等）" },
+        { key: "rdScale", label: "研究開発費の規模・研究部門の人数" },
+        { key: "globalRatio", label: "海外売上比率・海外業務の機会" },
+      ],
+    },
+    {
+      id: "sec4",
+      title: "4. 働き方と生活",
+      fields: [
+        { key: "locationTransfer", label: "勤務地・転勤の有無（府中・本社等）" },
+        { key: "workStyle", label: "残業・繁忙期・出張・在宅勤務" },
+        { key: "housingBenefits", label: "住宅補助・寮・福利厚生・年間休日" },
+      ],
+    },
+    {
+      id: "sec5",
+      title: "5. 人と雰囲気",
+      fields: [
+        { key: "cultureOjt", label: "意見の言いやすさ・教育/OJT体制" },
+        { key: "peopleFit", label: "社員と話した印象・一緒に働くイメージ" },
+      ],
+    },
+  ];
 
   let syncTimer = null;
   function saveWorkspace() {
@@ -184,15 +235,30 @@
     };
   }
 
-  async function fetchAndSaveCompanyResearch(company, silent = false) {
-    if (!company || !company.name) return;
-    const cname = company.name.trim();
-    hubState.researchLoadingIds[company.id] = true;
-    renderJobApp();
+  function deriveClientSuggestedFields(cname, wikiSummary, matchedNews) {
+    const suggested = {};
+    const w = wikiSummary || "";
+    if (w) {
+      const firstSent = w.split("。")[0] + (w.includes("。") ? "。" : "");
+      if (/重電|電機|電気機器|半導体|パワー/.test(w)) suggested.industry = "電機・パワーエレクトロニクス";
+      else if (/自動車|輸送用機器|モビリティ|自動車部品/.test(w)) suggested.industry = "自動車・EVモビリティ";
+      else if (/IT|ソフトウェア|通信|情報/.test(w)) suggested.industry = "IT・通信・テック";
+      else if (/機械|プラント|鉄鋼|素材|化学/.test(w)) suggested.industry = "重工・プラント・素材";
 
+      const locM = w.match(/(東京都|神奈川県|愛知県|大阪府|兵庫県|京都府|茨城県|千葉県|埼玉県|静岡県|福岡県)[^、。]{0,16}/);
+      if (locM) {
+        suggested.locationTransfer = `[自動取得] 本社・拠点目安: ${locM[0]}（配属地・転勤有無は要確認）`;
+      }
+      suggested.businessGrowth = `[自動取得] ${firstSent}`;
+    }
+    if (matchedNews && matchedNews.length) {
+      suggested.mainDetail = `[自動取得] ${matchedNews.slice(0, 2).map((n) => n.title).join(" / ")}`;
+    }
+    return suggested;
+  }
+
+  async function lookupCompanyResearchRaw(cname) {
     let result = null;
-
-    // 1. Try local Python backend (direct Google News RSS + Wikipedia)
     if (!hubState.staticMode) {
       try {
         const resp = await fetch(`/api/company-research?name=${encodeURIComponent(cname)}`, {
@@ -208,7 +274,6 @@
       }
     }
 
-    // 2. Fallback for GitHub Pages static mode: match pre-fetched daily company_research.json + live Wikipedia CORS API
     if (!result) {
       const staticMap = hubState.staticCompanyResearchMap || {};
       const matchKey = Object.keys(staticMap).find(
@@ -224,12 +289,11 @@
           );
           if (wResp.ok) {
             const wData = await wResp.json();
-            wikiSummary = (wData.extract || "").slice(0, 240);
+            wikiSummary = (wData.extract || "").slice(0, 320);
           }
         } catch {
           // ignore
         }
-        // Also match any relevant articles from today's daily jobNews
         const matchedNews = (hubState.jobNews || [])
           .filter((n) => (n.title || "").includes(cname))
           .slice(0, 5);
@@ -241,16 +305,47 @@
           selection: matchedNews,
           news: [],
           links: buildCompanyDirectLinks(cname),
+          suggested_fields: deriveClientSuggestedFields(cname, wikiSummary, matchedNews),
         };
       }
     }
+    return result;
+  }
 
+  function mergeSuggestedIntoCompany(company, suggested) {
+    if (!suggested || typeof suggested !== "object") return 0;
+    let filledCount = 0;
+    for (const [k, val] of Object.entries(suggested)) {
+      if (!val) continue;
+      const cur = (company[k] || "").trim();
+      // Only fill empty fields or previously auto-filled fields (never overwrite user's manual edits!)
+      if (!cur || cur.startsWith("[自動取得]")) {
+        company[k] = val;
+        filledCount += 1;
+      }
+    }
+    return filledCount;
+  }
+
+  async function fetchAndSaveCompanyResearch(company, silent = false) {
+    if (!company || !company.name) return;
+    const cname = company.name.trim();
+    hubState.researchLoadingIds[company.id] = true;
+    renderJobApp();
+
+    const result = await lookupCompanyResearchRaw(cname);
     company.autoResearch = result;
+    const filled = mergeSuggestedIntoCompany(company, result?.suggested_fields || {});
+
     delete hubState.researchLoadingIds[company.id];
     saveWorkspace();
     renderJobApp();
     if (!silent) {
-      window.TrendPulseToast?.(`🔎 「${cname}」のインターン・選考情報を自動取得して保存しました`);
+      window.TrendPulseToast?.(
+        filled > 0
+          ? `🔎 「${cname}」を自動探索し、${filled}項目を編集欄へ反映しました（自由に修正できます）`
+          : `🔎 「${cname}」の最新インターン・選考情報を保存しました`
+      );
     }
   }
 
@@ -752,42 +847,82 @@
     }
 
     if (hubState.jobViewMode === "compare") {
+      const secTabs = [
+        { id: "all", label: "✨ 全項目比較" },
+        { id: "selection", label: "📅 選考・締切" },
+        ...PHD_COMPARE_SECTIONS.map((s) => ({ id: s.id, label: s.title })),
+      ];
+      const secTabsHtml = secTabs
+        .map(
+          (st) =>
+            `<button type="button" class="cat-tab ${hubState.jobCompareSection === st.id ? "active" : ""}" data-compare-sec="${st.id}">${escapeHtml(st.label)}</button>`
+        )
+        .join("");
+
+      const rowsHtml = [];
+      const showSec = (sid) => hubState.jobCompareSection === "all" || hubState.jobCompareSection === sid;
+
+      if (showSec("selection")) {
+        rowsHtml.push(`<tr class="compare-group-row"><td colspan="${list.length + 1}">📅 選考状況・締切</td></tr>`);
+        const selRows = [
+          { label: "志望度", fn: (c) => "★".repeat(Number(c.rating) || 1) },
+          { label: "🎓 インターン", fn: (c) => [c.internStatus, c.internDeadline ? `締切: ${c.internDeadline}` : "", c.internDetail].filter(Boolean).join("\n") || "—" },
+          { label: "⚡ 早期選考", fn: (c) => [c.earlyStatus, c.earlyDeadline ? `締切: ${c.earlyDeadline}` : "", c.earlyDetail].filter(Boolean).join("\n") || "—" },
+          { label: "🏁 本選考", fn: (c) => [c.mainStatus, c.mainDeadline ? `締切: ${c.mainDeadline}` : "", c.mainDetail].filter(Boolean).join("\n") || "—" },
+        ];
+        for (const r of selRows) {
+          rowsHtml.push(
+            `<tr><th class="compare-row-head">${escapeHtml(r.label)}</th>${list
+              .map((c) => `<td>${escapeHtml(r.fn(c)).replace(/\n/g, "<br/>")}</td>`)
+              .join("")}</tr>`
+          );
+        }
+      }
+
+      for (const sec of PHD_COMPARE_SECTIONS) {
+        if (!showSec(sec.id)) continue;
+        rowsHtml.push(`<tr class="compare-group-row"><td colspan="${list.length + 1}">${escapeHtml(sec.title)}</td></tr>`);
+        for (const f of sec.fields) {
+          rowsHtml.push(
+            `<tr><th class="compare-row-head">${escapeHtml(f.label)}</th>${list
+              .map((c) => {
+                // Fallback to legacy fields if user had older data
+                let val = c[f.key] || "";
+                if (!val && f.key === "phdSalaryLevel") val = c.salary || "";
+                if (!val && f.key === "housingBenefits") val = c.holidays || "";
+                if (!val && f.key === "locationTransfer") val = c.location || "";
+                if (!val && f.key === "rdActualContent") val = c.role || "";
+                return `<td class="${val ? "" : "compare-empty"}">${val ? escapeHtml(val).replace(/\n/g, "<br/>") : "未入力"}</td>`;
+              })
+              .join("")}</tr>`
+          );
+        }
+      }
+
       container.innerHTML = `
+        <div class="compare-sec-bar">${secTabsHtml}</div>
         <div class="compare-table-wrap">
-          <table class="compare-table">
+          <table class="compare-table compare-matrix">
             <thead>
               <tr>
-                <th>企業名</th>
-                <th>志望度</th>
-                <th>インターン</th>
-                <th>早期選考</th>
-                <th>本選考</th>
-                <th>給料・待遇</th>
-                <th>休み・働き方</th>
-                <th>操作</th>
+                <th class="compare-row-head">比較項目（博士技術職チェック軸）</th>
+                ${list
+                  .map(
+                    (c) => `
+                  <th class="compare-co-head">
+                    <div class="compare-co-title">${escapeHtml(c.name)}</div>
+                    <div class="eng-hint-tag">${escapeHtml(c.industry || "")}</div>
+                    <div class="compare-co-actions">
+                      <button type="button" class="mini-btn" data-edit-company="${escapeHtml(c.id)}">✏️ 編集</button>
+                      <button type="button" class="mini-btn summary-trigger" data-open-interview="${escapeHtml(c.id)}">🎤 面接</button>
+                    </div>
+                  </th>
+                `
+                  )
+                  .join("")}
               </tr>
             </thead>
-            <tbody>
-              ${list
-                .map(
-                  (c) => `
-                <tr>
-                  <td><strong>${escapeHtml(c.name)}</strong><br/><span class="eng-hint-tag">${escapeHtml(c.industry || "")}</span></td>
-                  <td>${"★".repeat(Number(c.rating) || 1)}</td>
-                  <td>${escapeHtml(c.internStatus || "-")}<br/><span class="eng-hint-tag">${escapeHtml(c.internDeadline || "")}</span></td>
-                  <td>${escapeHtml(c.earlyStatus || "-")}<br/><span class="eng-hint-tag">${escapeHtml(c.earlyDeadline || "")}</span></td>
-                  <td>${escapeHtml(c.mainStatus || "-")}<br/><span class="eng-hint-tag">${escapeHtml(c.mainDeadline || "")}</span></td>
-                  <td>${escapeHtml(c.salary || "-")}</td>
-                  <td>${escapeHtml(c.holidays || "-")}</td>
-                  <td>
-                    <button type="button" class="mini-btn" data-edit-company="${escapeHtml(c.id)}">編集</button>
-                    <button type="button" class="mini-btn summary-trigger" data-open-interview="${escapeHtml(c.id)}">🎤 面接</button>
-                  </td>
-                </tr>
-              `
-                )
-                .join("")}
-            </tbody>
+            <tbody>${rowsHtml.join("")}</tbody>
           </table>
         </div>
       `;
@@ -797,7 +932,12 @@
     container.innerHTML = `
       <div class="job-grid">
         ${list
-          .map((c) => `
+          .map((c) => {
+            const salaryTxt = c.phdSalaryLevel || c.salary || "未記入";
+            const locTxt = c.locationTransfer || c.location || "未記入";
+            const rdTxt = c.rdActualContent || c.role || "未記入";
+            const benefitTxt = c.housingBenefits || c.holidays || "未記入";
+            return `
             <article class="job-card">
               <div class="job-card-head">
                 <div>
@@ -805,7 +945,7 @@
                     <h3 class="job-name">${escapeHtml(c.name)}</h3>
                     <span class="job-stars">${"★".repeat(Number(c.rating) || 1)}</span>
                   </div>
-                  <div class="eng-hint-tag">${escapeHtml(c.industry || "業界未設定")} ${c.location ? `• 📍 ${escapeHtml(c.location)}` : ""}</div>
+                  <div class="eng-hint-tag">${escapeHtml(c.industry || "業界未設定")}</div>
                 </div>
                 <div class="article-actions">
                   <button type="button" class="mini-btn summary-trigger" data-open-interview="${escapeHtml(c.id)}">🎤 面接対策</button>
@@ -838,9 +978,11 @@
               </div>
 
               <div class="job-specs">
-                <div class="job-spec-row"><span class="job-spec-k">📋 募集要項</span><span class="job-spec-v">${escapeHtml(c.role || "未記入")}</span></div>
-                <div class="job-spec-row"><span class="job-spec-k">💰 給料・待遇</span><span class="job-spec-v">${escapeHtml(c.salary || "未記入")}</span></div>
-                <div class="job-spec-row"><span class="job-spec-k">🏖️ 休み・働き方</span><span class="job-spec-v">${escapeHtml(c.holidays || "未記入")}</span></div>
+                <div class="job-spec-row"><span class="job-spec-k">1. 配属・中身</span><span class="job-spec-v">${escapeHtml([c.placementGuarantee, rdTxt, c.specialtyFit].filter((x) => x && x !== "未記入").join(" ／ ") || "未記入")}</span></div>
+                <div class="job-spec-row"><span class="job-spec-k">2. 博士の扱い</span><span class="job-spec-v">${escapeHtml([salaryTxt, c.phdPeers, c.researchEnv].filter((x) => x && x !== "未記入").join(" ／ ") || "未記入")}</span></div>
+                <div class="job-spec-row"><span class="job-spec-k">3. 事業将来性</span><span class="job-spec-v">${escapeHtml([c.businessGrowth, c.rdScale, c.globalRatio].filter(Boolean).join(" ／ ") || "未記入")}</span></div>
+                <div class="job-spec-row"><span class="job-spec-k">4. 働き方・生活</span><span class="job-spec-v">${escapeHtml([locTxt, c.workStyle, benefitTxt].filter((x) => x && x !== "未記入").join(" ／ ") || "未記入")}</span></div>
+                ${(c.cultureOjt || c.peopleFit) ? `<div class="job-spec-row"><span class="job-spec-k">5. 人と雰囲気</span><span class="job-spec-v">${escapeHtml([c.cultureOjt, c.peopleFit].filter(Boolean).join(" ／ "))}</span></div>` : ""}
                 ${c.memo ? `<div class="job-spec-row"><span class="job-spec-k">📝 自分メモ</span><span class="job-spec-v">${escapeHtml(c.memo)}</span></div>` : ""}
               </div>
 
@@ -852,7 +994,8 @@
                   : ""
               }
             </article>
-          `)
+          `;
+          })
           .join("")}
       </div>
     `;
@@ -913,55 +1056,75 @@
     const today = localDateStr();
     const c1 = {
       id: uid("comp"),
-      name: "三菱電機",
-      industry: "重電・パワーエレクトロニクス",
+      name: "TMEIC",
+      industry: "重電・産業用パワーエレクトロニクス",
       rating: "3",
-      internStatus: "ES提出済",
-      internDeadline: addDays(today, 5),
-      internDetail: "5days 技術系インターン（SiCパワーデバイス・電力変換）",
+      internStatus: "応募検討",
+      internDeadline: addDays(today, 7),
+      internDetail: "パワーエレクトロニクス・産業用インバータ開発テーマ",
       earlyStatus: "案内待ち",
-      earlyDeadline: addDays(today, 30),
-      earlyDetail: "インターン参加者向けリクルーター面談",
-      mainStatus: "未応募",
-      mainDeadline: "",
-      mainDetail: "Webテスト + 面接2回",
-      role: "研究開発・パワーエレクトロニクス設計",
-      location: "東京・神奈川・兵庫",
-      salary: "院卒月給 29万円〜 / 賞与年2回 / 独身寮・社宅制度あり",
-      holidays: "年間休日 126日 / 完全週休2日制 / フレックス・在宅勤務あり",
-      mypageUrl: "",
-      memo: "研究内容（パワエレ・DWPT）と親和性が高い",
-    };
-    const c2 = {
-      id: uid("comp"),
-      name: "トヨタ自動車",
-      industry: "自動車・EV電動化",
-      rating: "3",
-      internStatus: "参加確定",
-      internDeadline: addDays(today, 14),
-      internDetail: "EV駆動・電動化システム開発インターン",
-      earlyStatus: "書類通過",
-      earlyDeadline: addDays(today, 10),
-      earlyDetail: "一次技術面接（研究概要5分）",
+      earlyDeadline: addDays(today, 28),
+      earlyDetail: "ジョブマッチ面談あり",
       mainStatus: "未応募",
       mainDeadline: "",
       mainDetail: "",
-      role: "電動パワートレイン・車載インバータ・給電システム開発",
-      location: "愛知・東京",
-      salary: "院卒月給 30万円〜 / 賞与高水準 / 福利厚生充実",
-      holidays: "年間休日 121日（GW・夏季・年末年始大型連休）/ 在宅併用",
+      placementGuarantee: "ジョブマッチ採用で配属部門・職種を事前すり合わせ可能",
+      rdActualContent: "先行開発と顧客向け大型システム設計のバランスを面談で確認予定",
+      specialtyFit: "パワエレ・大容量インバータ制御・電磁界解析をダイレクトに活かせる",
+      phdSalaryLevel: "博士初任給・年次上乗せ（修士比+3年相当か確認）",
+      phdPeers: "研究開発部門に博士卒の先輩あり",
+      researchEnv: "IEEE等での国際学会発表・論文投稿実績あり、海外拠点連携も多い",
+      businessGrowth: "データセンター向けUPS・再エネ・鉄鋼プラント更新需要で堅調",
+      rdScale: "パワエレ中核技術への継続投資（研究部門人数は説明会で確認）",
+      globalRatio: "海外売上比率が高く（北米・アジア・インド等）、海外案件機会が多い",
+      locationTransfer: "府中事業所（東京）・京橋本社が中心（海外出張・転勤有無確認）",
+      workStyle: "残業・試運転繁忙期・在宅勤務制度の運用頻度を社員面談で確認",
+      housingBenefits: "年間休日125日以上・独身寮/住宅補助あり",
+      cultureOjt: "技術議論が活発で若手の意見を聞きやすい雰囲気か確認",
+      peopleFit: "リクルーター面談で一緒に働くイメージを確認予定",
       mypageUrl: "",
-      memo: "面接対策タブで志望動機と研究説明をブラッシュアップする",
+      memo: "府中勤務・UPS/産業用パワエレの専門適合度が非常に高い",
+    };
+    const c2 = {
+      id: uid("comp"),
+      name: "三菱電機",
+      industry: "総合電機・パワー半導体・重電",
+      rating: "3",
+      internStatus: "ES提出済",
+      internDeadline: addDays(today, 12),
+      internDetail: "先端技術総合研究所（パワエレ・SiC/電力変換）",
+      earlyStatus: "書類通過",
+      earlyDeadline: addDays(today, 18),
+      earlyDetail: "研究概要プレゼン＋技術面接",
+      mainStatus: "未応募",
+      mainDeadline: "",
+      mainDetail: "",
+      placementGuarantee: "研究職・職種別マッチング採用（研究所配属コースあり）",
+      rdActualContent: "先端研は先行開発比率が高い一方、事業部連携の製品化テーマも併走",
+      specialtyFit: "SiCパワーデバイス・インバータ制御・電磁界解析の専門と極めて近い",
+      phdSalaryLevel: "博士初任給設定あり（修士比の上乗せ年次・博士手当を確認）",
+      phdPeers: "研究所に博士卒が多数在籍し、研究リーダーとして活躍",
+      researchEnv: "国内外学会発表・論文投稿・大学との共同研究が非常に活発",
+      businessGrowth: "脱炭素・EV/鉄道電化・パワー半導体・FAが成長ドライバー",
+      rdScale: "研究開発費2,000億円超規模・研究所の人員体制も厚い",
+      globalRatio: "海外売上比率約5割・欧州/北米研究拠点との連携機会あり",
+      locationTransfer: "尼崎（先端研）・鎌倉・東京本社など（勤務地希望の通りやすさ確認）",
+      workStyle: "フレックス・在宅勤務併用（納期前繁忙期の残業目安を確認）",
+      housingBenefits: "年間休日126日・独身寮/社宅・福利厚生充実",
+      cultureOjt: "OJTと専門研修が体系化されている",
+      peopleFit: "研究員の方と技術議論が盛り上がった",
+      mypageUrl: "",
+      memo: "「📊 博士比較表」に切り替えると5大軸で横並び比較できます",
     };
     hubState.data.companies.push(c1, c2);
     saveWorkspace();
     renderJobApp();
     fetchAndSaveCompanyResearch(c1, true);
     fetchAndSaveCompanyResearch(c2, true);
-    window.TrendPulseToast?.("サンプル企業2社を追加し、インターン・選考情報を自動検索しています！");
+    window.TrendPulseToast?.("博士技術職向けサンプル2社を追加しました！「📊 比較表」で横並び比較できます");
   }
 
-  // ==================== 3. QUICK MEMO & FUN STORIES / WISHLIST ====================
+  // ==================== 3. QUICK MEMO & FUN STORIES (AUTO TALK SCRIPT) ====================
   const MEMO_CATS = {
     all: "✨ すべて",
     story: "😄 面白かった・話せるネタ",
@@ -970,6 +1133,48 @@
     study: "📚 勉強・研究",
     other: "📌 なんでも",
   };
+
+  function generateStoryTalkPack(title, body, audienceTag = "") {
+    const cleanTitle = (title || "").trim();
+    const cleanBody = (body || "").trim();
+    const lines = cleanBody
+      .split(/\n|。/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const hook = audienceTag
+      ? `（${audienceTag}向け）そういえば「${cleanTitle}」の話、聞いてくれる？`
+      : `そういえば最近あった「${cleanTitle}」の話なんだけど…`;
+
+    let middle = "";
+    let punchline = "";
+    if (lines.length >= 2) {
+      middle = lines.slice(0, -1).join("。 ") + "。";
+      punchline = lines[lines.length - 1];
+    } else if (lines.length === 1) {
+      middle = lines[0] + "。";
+      punchline = "これ、意外とツボに入ってさ！";
+    } else {
+      middle = `${cleanTitle}っていう出来事があってさ。`;
+      punchline = "思わず笑っちゃったんだよね！";
+    }
+
+    const casual =
+      `「そういえばこの前さ、『${cleanTitle}』ってことがあってさ！\n` +
+      `${middle}\n` +
+      `で、最終的に『${punchline}』っていうオチで、めっちゃ面白かったんだよね（笑） 〇〇は似たようなことある？」`;
+
+    const polite =
+      `「少し面白い話があるのですが、先日『${cleanTitle}』という出来事がありまして。\n` +
+      `${middle}\n` +
+      `結局『${punchline}』という展開になり、思わず笑ってしまいました。こういう予想外の出来事って記憶に残りますよね。」`;
+
+    return {
+      outline: { hook, middle, punchline },
+      casual,
+      polite,
+    };
+  }
 
   function syncMemoFormPlaceholders() {
     const cat = document.getElementById("memoCatInput")?.value || "story";
@@ -1016,12 +1221,21 @@
         ? storyItems.find((x) => x.id === hubState.spotlightStoryId)
         : null;
       if (picked) {
+        const pack = picked.storyPack || generateStoryTalkPack(picked.title, picked.body, picked.extraTag);
         spotEl.classList.remove("hidden");
         spotEl.innerHTML = `
-          <div>
+          <div style="flex:1;">
             <strong>🎲 今日のトークネタ：${escapeHtml(picked.title)}</strong>
             ${picked.extraTag ? `<span class="meta-chip" style="margin-left:6px;">👤 ${escapeHtml(picked.extraTag)}</span>` : ""}
-            ${picked.body ? `<p style="margin:6px 0 0; font-size:0.86rem;">${escapeHtml(picked.body).replace(/\n/g, "<br/>")}</p>` : ""}
+            <div class="story-outline-mini" style="margin-top:8px;">
+              <div><strong>① つかみ:</strong> ${escapeHtml(pack.outline.hook)}</div>
+              <div><strong>② 展開:</strong> ${escapeHtml(pack.outline.middle)}</div>
+              <div><strong>③ オチ:</strong> ${escapeHtml(pack.outline.punchline)}</div>
+            </div>
+            <div class="story-script-box" style="margin-top:8px;">
+              <strong>💬 そのまま話すときの文章（カジュアル）</strong>
+              <p style="margin:4px 0 0;">${escapeHtml(pack.casual).replace(/\n/g, "<br/>")}</p>
+            </div>
           </div>
           <button type="button" class="mini-btn" id="closeStorySpotlightBtn">✕</button>
         `;
@@ -1059,8 +1273,43 @@
     }
 
     grid.innerHTML = list
-      .map(
-        (m) => `
+      .map((m) => {
+        let storyBlockHtml = "";
+        if (m.category === "story") {
+          const pack = m.storyPack || generateStoryTalkPack(m.title, m.body, m.extraTag);
+          const tone = hubState.storyToneById[m.id] || "casual";
+          const scriptText = tone === "polite" ? pack.polite : pack.casual;
+          const isEditing = hubState.editingStoryScriptId === m.id;
+          storyBlockHtml = `
+            <div class="story-pack-box">
+              <div class="story-outline-mini">
+                <div><strong>① つかみ:</strong> ${escapeHtml(pack.outline.hook)}</div>
+                <div><strong>② 展開:</strong> ${escapeHtml(pack.outline.middle)}</div>
+                <div><strong>③ オチ:</strong> ${escapeHtml(pack.outline.punchline)}</div>
+              </div>
+              <div class="story-script-box">
+                <div class="story-script-head">
+                  <strong>💬 話すときの文章</strong>
+                  <div class="article-actions">
+                    <button type="button" class="mini-btn ${tone === "casual" ? "saved" : ""}" data-story-tone="${escapeHtml(m.id)}" data-tone="casual">🍻 カジュアル</button>
+                    <button type="button" class="mini-btn ${tone === "polite" ? "saved" : ""}" data-story-tone="${escapeHtml(m.id)}" data-tone="polite">💼 丁寧</button>
+                    <button type="button" class="mini-btn" data-edit-story="${escapeHtml(m.id)}">✏️</button>
+                  </div>
+                </div>
+                ${
+                  isEditing
+                    ? `<textarea class="hub-textarea" rows="4" id="storyEditTa-${escapeHtml(m.id)}">${escapeHtml(scriptText)}</textarea>
+                       <div style="margin-top:6px; text-align:right;">
+                         <button type="button" class="btn btn-primary btn-small" data-save-story="${escapeHtml(m.id)}" data-tone="${tone}">保存</button>
+                       </div>`
+                    : `<p class="story-script-text">${escapeHtml(scriptText).replace(/\n/g, "<br/>")}</p>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        return `
       <article class="memo-card ${m.category === "story" ? "story-card" : ""} ${m.pinned ? "pinned" : ""} ${m.done ? "is-done" : ""}">
         <div class="memo-card-top">
           <span class="cat-badge">${MEMO_CATS[m.category] || "📌 メモ"}</span>
@@ -1072,8 +1321,9 @@
           </div>
         </div>
         <h3 class="memo-title">${escapeHtml(m.title)}</h3>
-        ${m.extraTag ? `<div class="eng-hint-tag">🏷 ${escapeHtml(m.extraTag)}</div>` : ""}
-        ${m.body ? `<p class="memo-body">${escapeHtml(m.body).replace(/\n/g, "<br/>")}</p>` : ""}
+        ${m.extraTag ? `<div class="eng-hint-tag">👤 ${escapeHtml(m.extraTag)}</div>` : ""}
+        ${m.body && m.category !== "story" ? `<p class="memo-body">${escapeHtml(m.body).replace(/\n/g, "<br/>")}</p>` : ""}
+        ${storyBlockHtml}
         <div class="memo-footer">
           <span class="eng-hint-tag">${escapeHtml((m.createdAt || "").slice(0, 10))}</span>
           ${
@@ -1083,8 +1333,8 @@
           }
         </div>
       </article>
-    `
-      )
+    `;
+      })
       .join("");
   }
 
@@ -1317,7 +1567,47 @@
       }
     });
 
+    // In-modal auto-research button -> fills empty form inputs directly so user can edit before saving!
+    document.getElementById("modalAutoFillCompanyBtn")?.addEventListener("click", async () => {
+      const form = document.getElementById("companyForm");
+      const nameVal = form?.elements?.name?.value.trim();
+      if (!nameVal) {
+        window.TrendPulseToast?.("先に企業名を入力してください");
+        return;
+      }
+      const btn = document.getElementById("modalAutoFillCompanyBtn");
+      btn.disabled = true;
+      btn.textContent = "🔎 自動探索中…";
+      try {
+        const res = await lookupCompanyResearchRaw(nameVal);
+        const suggested = res?.suggested_fields || {};
+        let filled = 0;
+        for (const [k, v] of Object.entries(suggested)) {
+          if (!v || !form.elements[k]) continue;
+          const cur = (form.elements[k].value || "").trim();
+          if (!cur || cur.startsWith("[自動取得]")) {
+            form.elements[k].value = v;
+            filled += 1;
+          }
+        }
+        window.TrendPulseToast?.(
+          filled > 0
+            ? `✨ ${filled}項目に自動探索結果を反映しました！内容を自由に修正して保存できます`
+            : "自動探索が完了しました（空欄に反映できる新規項目はありませんでした）"
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔎 自動探索して空欄を埋める";
+      }
+    });
+
     document.getElementById("jobView")?.addEventListener("click", (e) => {
+      const cmpSec = e.target.closest("[data-compare-sec]");
+      if (cmpSec) {
+        hubState.jobCompareSection = cmpSec.dataset.compareSec;
+        renderJobApp();
+        return;
+      }
       const subBtn = e.target.closest("[data-job-subtab]");
       if (subBtn) {
         hubState.jobSubTab = subBtn.dataset.jobSubtab;
@@ -1387,7 +1677,7 @@
       const extraTag = document.getElementById("memoExtraInput")?.value.trim() || "";
       const url = document.getElementById("memoUrlInput")?.value.trim() || "";
       if (!title) return;
-      hubState.data.memos.unshift({
+      const newMemo = {
         id: uid("memo"),
         category,
         title,
@@ -1398,13 +1688,21 @@
         pinned: false,
         done: false,
         createdAt: new Date().toISOString(),
-      });
+      };
+      if (category === "story") {
+        newMemo.storyPack = generateStoryTalkPack(title, body, extraTag);
+      }
+      hubState.data.memos.unshift(newMemo);
       e.target.reset();
       document.getElementById("memoCatInput").value = category;
       syncMemoFormPlaceholders();
       saveWorkspace();
       renderMemoApp();
-      window.TrendPulseToast?.("メモを保存しました");
+      window.TrendPulseToast?.(
+        category === "story"
+          ? "😄 ネタを保存し、話しやすく構成＆トーク文章を自動作成しました！"
+          : "メモを保存しました"
+      );
     });
 
     document.getElementById("memoDailyLogInput")?.addEventListener("input", (e) => {
@@ -1431,6 +1729,35 @@
     });
 
     document.getElementById("memoView")?.addEventListener("click", (e) => {
+      const toneBtn = e.target.closest("[data-story-tone]");
+      if (toneBtn) {
+        hubState.storyToneById[toneBtn.dataset.storyTone] = toneBtn.dataset.tone;
+        renderMemoApp();
+        return;
+      }
+      const editStoryBtn = e.target.closest("[data-edit-story]");
+      if (editStoryBtn) {
+        const mid = editStoryBtn.dataset.editStory;
+        hubState.editingStoryScriptId = hubState.editingStoryScriptId === mid ? null : mid;
+        renderMemoApp();
+        return;
+      }
+      const saveStoryBtn = e.target.closest("[data-save-story]");
+      if (saveStoryBtn) {
+        const mid = saveStoryBtn.dataset.saveStory;
+        const tone = saveStoryBtn.dataset.tone || "casual";
+        const ta = document.getElementById(`storyEditTa-${mid}`);
+        const m = hubState.data.memos.find((x) => x.id === mid);
+        if (m && ta) {
+          if (!m.storyPack) m.storyPack = generateStoryTalkPack(m.title, m.body, m.extraTag);
+          m.storyPack[tone] = ta.value.trim();
+          hubState.editingStoryScriptId = null;
+          saveWorkspace();
+          renderMemoApp();
+          window.TrendPulseToast?.("トーク文章を保存しました");
+        }
+        return;
+      }
       if (e.target.closest("#closeStorySpotlightBtn")) {
         hubState.spotlightStoryId = null;
         renderMemoApp();

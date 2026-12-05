@@ -2874,3 +2874,112 @@ a {
   .cal-cell { min-height: 62px; padding: 4px; }
   .cal-tag { font-size: 0.6rem; }
 }
+
+/* ==================== PHD COMPARISON MATRIX & STORY TALK SCRIPTS ==================== */
+.modal-dialog-wide {
+  max-width: 820px;
+}
+
+.autofill-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.compare-sec-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.compare-matrix th.compare-row-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 210px;
+  max-width: 240px;
+  background: var(--bg-subtle);
+  font-weight: 700;
+  border-right: 1px solid var(--border-strong);
+}
+
+.compare-co-head {
+  min-width: 220px;
+}
+
+.compare-co-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.compare-co-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.compare-group-row td {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--bg-subtle));
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--accent);
+  padding: 9px 12px;
+}
+
+.compare-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Story Talk Script Box */
+.story-pack-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-outline-mini {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.story-script-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, rgba(236, 72, 153, 0.12) 65%, var(--bg-subtle));
+  border: 1px solid rgba(236, 72, 153, 0.25);
+}
+
+.story-script-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.story-script-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--text);
+}

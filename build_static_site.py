@@ -292,7 +292,18 @@ def build_static_site(
         except Exception:
             tracked_names = []
     if not tracked_names:
-        tracked_names = ["トヨタ自動車", "三菱電機", "デンソー", "日立製作所", "ソニーグループ", "パナソニック"]
+        tracked_names = [
+            "東芝",
+            "三菱電機",
+            "TMEIC",
+            "富士電機",
+            "日立製作所",
+            "明電舎",
+            "トヨタ自動車",
+            "デンソー",
+            "ソニーグループ",
+            "パナソニック",
+        ]
         tracked_path.parent.mkdir(parents=True, exist_ok=True)
         tracked_path.write_text(json.dumps(tracked_names, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -304,7 +315,10 @@ def build_static_site(
         except Exception:
             cr_map = {}
 
-    if not skip_fetch or not cr_map:
+    needs_refresh = (not skip_fetch) or (not cr_map) or any(
+        "suggested_fields" not in v for v in cr_map.values() if isinstance(v, dict)
+    )
+    if needs_refresh:
         for cname in tracked_names[:15]:
             try:
                 cr_map[cname] = fetch_company_research(cname, timeout=7.0)

@@ -327,15 +327,90 @@ def fetch_job_hunting_news(timeout: float = 8.0) -> list[dict[str, Any]]:
     return deduped[:20]
 
 
+def _extract_structured_company_fields(
+    company_name: str,
+    wiki_summary: str,
+    grouped: dict[str, list[dict[str, Any]]],
+) -> dict[str, str]:
+    """
+    Derive editable field suggestions from fetched Wikipedia summary & news items
+    so auto-research can pre-populate the user's own company comparison fields.
+    """
+    suggested: dict[str, str] = {}
+    w = wiki_summary or ""
+
+    # 1. Industry / Business Growth from Wikipedia & news
+    if w:
+        first_sent = w.split("。")[0] + ("。" if "。" in w else "")
+        if any(k in w for k in ("重電", "電機", "電気機器", "半導体", "パワー")):
+            suggested["industry"] = "電機・パワーエレクトロニクス"
+        elif any(k in w for k in ("自動車", "輸送用機器", "モビリティ", "自動車部品")):
+            suggested["industry"] = "自動車・EVモビリティ"
+        elif any(k in w for k in ("IT", "ソフトウェア", "通信", "情報")):
+            suggested["industry"] = "IT・通信・テック"
+        elif any(k in w for k in ("機械", "プラント", "鉄鋼", "素材", "化学")):
+            suggested["industry"] = "重工・プラント・素材"
+
+        # Location hint from Wikipedia
+        loc_m = re.search(r"((?:東京都|神奈川県|愛知県|大阪府|兵庫県|京都府|茨城県|千葉県|埼玉県|静岡県|福岡県)[^、。]{0,16})", w)
+        if loc_m:
+            suggested["locationTransfer"] = f"[自動取得] 本社・拠点目安: {loc_m.group(1)}（配属地・転勤有無は要確認）"
+
+        # Business growth summary
+        biz_news = [a["title"] for a in grouped.get("news", [])[:2] if a.get("title")]
+        biz_parts = [f"[自動取得] {first_sent}"]
+        if biz_news:
+            biz_parts.append("最近の動向: " + " / ".join(biz_news))
+        suggested["businessGrowth"] = " ".join(biz_parts)[:280]
+
+    # 2. Intern / Selection details from auto-fetched news
+    intern_titles = [a["title"] for a in grouped.get("intern", [])[:2] if a.get("title")]
+    if intern_titles:
+        suggested["internDetail"] = "[自動取得] " + " / ".join(intern_titles)[:220]
+
+    sel_titles = [a["title"] for a in grouped.get("selection", [])[:2] if a.get("title")]
+    if sel_titles:
+        suggested["mainDetail"] = "[自動取得] " + " / ".join(sel_titles)[:220]
+
+    # 3. Salary / PhD treatment hints from news
+    sal_hits = [
+        a["title"]
+        for a in (grouped.get("news", []) + grouped.get("selection", []))
+        if any(k in a.get("title", "") for k in ("初任給", "賃上げ", "年収", "給与", "博士", "手当"))
+    ]
+    if sal_hits:
+        suggested["phdSalaryLevel"] = "[自動取得] " + " / ".join(sal_hits[:2])[:220]
+
+    # 4. R&D / Global hints from news
+    rd_hits = [
+        a["title"]
+        for a in grouped.get("news", [])
+        if any(k in a.get("title", "") for k in ("研究", "開発", "R&D", "技術", "SiC", "GaN", "AI", "EV", "脱炭素", "UPS"))
+    ]
+    if rd_hits:
+        suggested["rdActualContent"] = "[自動取得] 関連技術トピック: " + " / ".join(rd_hits[:2])[:220]
+
+    return suggested
+
+
 def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str, Any]:
     """
     Automatically search and structure internship, early/main selection, and salary/trend
-    information for a specific registered company (separate from user's manual fields).
+    information for a specific registered company, plus editable suggested_fields.
     """
     clean_name = (company_name or "").strip()
     now_iso = datetime.now().astimezone().isoformat()
     if not clean_name:
-        return {"company": "", "fetched_at": now_iso, "intern": [], "selection": [], "news": [], "links": {}}
+        return {
+            "company": "",
+            "fetched_at": now_iso,
+            "wiki_summary": "",
+            "intern": [],
+            "selection": [],
+            "news": [],
+            "links": {},
+            "suggested_fields": {},
+        }
 
     feeds = [
         {
@@ -355,7 +430,7 @@ def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str,
             "name": "選考・募集要項",
             "category": "selection",
             "url": _gnews_search_url(
-                f'"{clean_name}" (新卒採用 OR 早期選考 OR 本選考 OR 採用情報 OR 募集要項)',
+                f'"{clean_name}" (新卒採用 OR 博士採用 OR ジョブマッチ OR 早期選考 OR 募集要項)',
                 "ja",
                 "JP",
                 "JP:ja",
@@ -364,10 +439,10 @@ def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str,
         },
         {
             "id": "co_news",
-            "name": "待遇・事業動向",
+            "name": "待遇・研究開発・事業",
             "category": "news",
             "url": _gnews_search_url(
-                f'"{clean_name}" (初任給 OR 賃上げ OR 年収 OR 新技術 OR 研究開発)',
+                f'"{clean_name}" (初任給 OR 賃上げ OR 研究開発 OR パワー半導体 OR 脱炭素 OR UPS)',
                 "ja",
                 "JP",
                 "JP:ja",
@@ -392,23 +467,24 @@ def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str,
                 )
             grouped[cat] = items
 
-    # Optional Wikipedia Japanese concise overview
     wiki_summary = ""
     try:
         w_url = f"https://ja.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(clean_name)}"
         req = urllib.request.Request(w_url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=4.0) as resp:
             w_data = json.loads(resp.read().decode("utf-8"))
-            wiki_summary = (w_data.get("extract") or "")[:240]
+            wiki_summary = (w_data.get("extract") or "")[:320]
     except Exception:
         wiki_summary = ""
 
+    suggested_fields = _extract_structured_company_fields(clean_name, wiki_summary, grouped)
+
     q_enc = urllib.parse.quote(clean_name)
     links = {
-        "official_recruit": f"https://www.google.com/search?q={q_enc}+%E6%96%B0%E5%8D%92%E6%8E%A1%E7%94%A8+%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85",
-        "intern_search": f"https://www.google.com/search?q={q_enc}+%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%83%E3%83%97",
-        "early_search": f"https://www.google.com/search?q={q_enc}+%E6%97%A9%E6%9C%9F%E9%81%B8%E8%80%83+ES+%E9%9D%A2%E6%8E%A5",
-        "salary_search": f"https://www.google.com/search?q={q_enc}+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5",
+        "official_recruit": f"https://www.google.com/search?q={q_enc}+%E6%96%B0%E5%8D%92%E6%8E%A1%E7%94%A8+%E5%8D%9A%E5%A3%AB+%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85",
+        "intern_search": f"https://www.google.com/search?q={q_enc}+%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%83%E3%83%97+%E6%8A%80%E8%A1%93%E7%B3%BB",
+        "early_search": f"https://www.google.com/search?q={q_enc}+%E3%82%B8%E3%83%A7%E3%83%96%E3%83%9E%E3%83%83%E3%83%81+%E6%97%A9%E6%9C%9F%E9%81%B8%E8%80%83",
+        "salary_search": f"https://www.google.com/search?q={q_enc}+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB",
     }
 
     return {
@@ -419,6 +495,7 @@ def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str,
         "selection": grouped["selection"],
         "news": grouped["news"],
         "links": links,
+        "suggested_fields": suggested_fields,
     }
 
 HTML_TAG_RE = re.compile(r"<[^>]+>")
