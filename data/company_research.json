@@ -1,7 +1,7 @@
 {
   "トヨタ自動車": {
     "company": "トヨタ自動車",
-    "fetched_at": "2026-12-05T22:57:30.071545+09:00",
+    "fetched_at": "2026-12-06T00:45:34.329821+09:00",
     "wiki_summary": "トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。豊田自動織機（本社:愛知県刈谷市）を源流とするトヨタグループの中核企業。ダイハツ工業の親会社であり、SUBARUの筆頭株主。通称はトヨタ、TMC。",
     "intern": [
       {
@@ -81,6 +81,12 @@
     ],
     "news": [
       {
+        "title": "トヨタが春闘の労使協議を前倒し開催 危機感を共有、申し入れは2月 [愛知県] [春闘]",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5FSEtHLTU0VWZDaUJGTGcyelFhdHRvUUlsbUtEUTUwMng2eGVNa1ZUY1h2RVdXZnRteE1pVjQ0SG1tdFMySmhvaGx1emo0Zld2U216S25hM2RQMXJJNlE5ajk2Ql9qWXc?oc=5",
+        "source": "朝日新聞",
+        "published_at": "2026-12-03T18:35:04+09:00"
+      },
+      {
         "title": "「本社が愛知」で内々定辞退・トヨタ上回る初任給… 記者が見た就活",
         "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9EUVFDWVJERW1GeDlpVzhydktzZ0g1bHBsTl9wcHhCeU13YUxPa0NCeGxuc2pSbkE5dlBaNkYyclhTQ3phQ0hiMzFhOHJUZHhCQ0ZHUWNzUkgyNi1sZXJEaVdhVDl1N0R6czFjTw?oc=5",
         "source": "日本経済新聞",
@@ -91,12 +97,6 @@
         "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9TOTVsd2pqTWhXd2hJelJ4MXFud2FyYngtMWM3WFVZcDc3c1NDYjVnNkhFVHZfZ25IZXBidW9IN2RsbE9BVFpaUk1uLU4?oc=5",
         "source": "ダイヤモンド・オンライン",
         "published_at": "2026-07-10T16:00:00+09:00"
-      },
-      {
-        "title": "トヨタ、来春闘の協議開始を12月に前倒し 労使の議論深める狙い",
-        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1ic29uTUhLSFB1VlBsalZhWS1zaTBsWnAtWlBjdElUUnNsM0FCcE9WVGdKbTlxSlVtLUVuV0FiWlJ0ZExaRHltWGp3VmNhc09mZDVLcm02d3BYZ3c4c2hUWWhrTDcwYlk?oc=5",
-        "source": "朝日新聞",
-        "published_at": "2026-11-16T17:00:00+09:00"
       },
       {
         "title": "第6部 自動車からモビリティへ（2）1人乗り 自由広げる【脱炭素へ駆ける】：ニュース",
@@ -126,7 +126,7 @@
     "suggested_fields": {
       "industry": "自動車・EVモビリティ",
       "locationTransfer": "[自動取得] 本社・拠点目安: 愛知県豊田市トヨタ町に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。 最近の動向: 「本社が愛知」で内々定辞退・トヨタ上回る初任給… 記者が見た就活 / 自動車メーカーの給料ランキング【主要10社】トヨタが平均年収1000万円を突破、2位以下では明暗分かれ“逆転劇”も…意外な「賃上げ率トップ」の企業も大公開",
+      "businessGrowth": "[自動取得] トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。 最近の動向: トヨタが春闘の労使協議を前倒し開催 危機感を共有、申し入れは2月 [愛知県] [春闘] / 「本社が愛知」で内々定辞退・トヨタ上回る初任給… 記者が見た就活",
       "internDetail": "[自動取得] 【文系】トップ３商社独占、【理系】トヨタが首位躍進 ２８年卒就職人気ランキング中間発表[Sponsored] / 「18歳の成人式」や「ヤンキーインターン」で若者の“発射台”に 学歴や家庭環境による「選択格差」をなくす挑戦（AERA DIGITAL）",
       "mainDetail": "[自動取得] トヨタ自動車、採用サイトで「成長を実感」82.3% ソフト・電池の技術職を前面に / トヨタ・ホンダ・日産、3大自動車メーカー「採用大学」ランキング2025【全10位・完全版】",
       "phdSalaryLevel": "[自動取得] 「本社が愛知」で内々定辞退・トヨタ上回る初任給… 記者が見た就活 / 自動車メーカーの給料ランキング【主要10社】トヨタが平均年収1000万円を突破、2位以下では明暗分かれ“逆転劇”も…意外な「賃上げ率トップ」の企業も大公開",
@@ -135,7 +135,7 @@
   },
   "三菱電機": {
     "company": "三菱電機",
-    "fetched_at": "2026-12-05T22:57:28.269632+09:00",
+    "fetched_at": "2026-12-06T00:45:31.847386+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -265,7 +265,7 @@
   },
   "デンソー": {
     "company": "デンソー",
-    "fetched_at": "2026-12-05T22:57:30.511956+09:00",
+    "fetched_at": "2026-12-06T00:45:34.887360+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -273,6 +273,12 @@
         "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9LNF91RnM3VHFRa2FNMlQxbGdqblQ0ZjhZbmRFWEFqWE9YeWQwT2tsVnZYUWhoTmNQNE9oM0c1Ry1VbEkwdjJRbHNrenkzVTZVaTgzNEpvUU1jODdsQ2QtZGlPeUhuUGxPb2RsdA?oc=5",
         "source": "DENSO Global",
         "published_at": "2026-07-24T21:06:38+09:00"
+      },
+      {
+        "title": "市役所で給与付きインターン 西尾市、大学3年生ら対象 来年の春休みに初実施：ニュース",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9GQ21qRHN2d0VrSkphMmlzSXIyTFFBdERMSUZ2bW5pVlNCOTRRcW5mcHFYZ3pZTzRkV3hxZ3RaY3NQRUgtaUFYV0lrWU1TVFo0cDZsZVZyOGJzVW5DSDdV?oc=5",
+        "source": "中日BIZナビ",
+        "published_at": "2026-12-03T13:00:00+09:00"
       },
       {
         "title": "工機/設備機械設計 ｜ 社員の広場 ｜ 採用情報 ｜ 株式会社デンソーダイシン",
@@ -297,12 +303,6 @@
         "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE8xbW44RzNGR2stSHRnMEVyZ3pDRl9aVk1rX3NMS3RNY2x2Wkk2NDFlWURRUVp2WmJQNkt5VWhIR01nUVh5U0c4?oc=5",
         "source": "日本人材ニュースONLINE",
         "published_at": "2026-02-05T17:00:00+09:00"
-      },
-      {
-        "title": "大学生社長が企画…就活生と企業つなぐ『オンラインインターンシップ』面接から業務まで 企業側にメリットも",
-        "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE83Q1FsdWYxUWx6QmdGQVRwZldvNTlkT295TE85X0dOUldsNlFhNTgtSWE2czh2QmZ0dVNSdzhObnJfS1dzWGM2T0pkN09JeFJoQjJyWGlCci1MajF6OEJlbGpoRkYtdGRoM2F1MXItX2E4WFE?oc=5",
-        "source": "東海テレビ放送",
-        "published_at": "2022-04-14T16:00:00+09:00"
       }
     ],
     "selection": [
@@ -388,7 +388,7 @@
       "salary_search": "https://www.google.com/search?q=%E3%83%87%E3%83%B3%E3%82%BD%E3%83%BC+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "internDetail": "[自動取得] インターンシップ/仕事体験 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 工機/設備機械設計 ｜ 社員の広場 ｜ 採用情報 ｜ 株式会社デンソーダイシン",
+      "internDetail": "[自動取得] インターンシップ/仕事体験 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 市役所で給与付きインターン 西尾市、大学3年生ら対象 来年の春休みに初実施：ニュース",
       "mainDetail": "[自動取得] 高卒採用 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
       "phdSalaryLevel": "[自動取得] デンソーの50代後半、課長級の年収は？【1万件の口コミ情報データ】 / 【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
       "rdActualContent": "[自動取得] 関連技術トピック: ホンダやデンソーが挑む「走行中給電」は日本の勝ち筋か EVの中国依存に風穴 / デンソーウェーブ「JASIS 2026」に出展 協働ロボットCOBOTTAで研究開発プロセスの自動化を推進 1枚目の写真・画像"
@@ -396,7 +396,7 @@
   },
   "日立製作所": {
     "company": "日立製作所",
-    "fetched_at": "2026-12-05T22:57:29.342320+09:00",
+    "fetched_at": "2026-12-06T00:45:33.226069+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -438,16 +438,16 @@
     ],
     "selection": [
       {
-        "title": "事業領域と組織体制：日立",
-        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZLXlCcmY2T1hDYlVGNVdjcmZWeGQtZ0RWUmFtLVlJQi1LeTdtVTlQcHF0QTNIUTlTX3l5ajFqTkhlLWdKdTJuSW9RMWpRVkV3YUx5OXFZM3Z0V05mVFRMd3ZpaktqTUs2c09IVw?oc=5",
-        "source": "Hitachi Global",
-        "published_at": "2026-02-24T13:48:33+09:00"
-      },
-      {
         "title": "日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学",
         "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFA4dXRKMzVZNUJoVHp2Ui04TVFUU2QxYkVsZmtUaWRjeW9qVllTOEdFWFMwckxNYnlHWmJlbkNxbklOUlJjQVVsUGRIMEIweHYwMzNZ?oc=5",
         "source": "Meiji NOW",
         "published_at": "2026-03-06T17:00:00+09:00"
+      },
+      {
+        "title": "事業領域と組織体制：日立",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZLXlCcmY2T1hDYlVGNVdjcmZWeGQtZ0RWUmFtLVlJQi1LeTdtVTlQcHF0QTNIUTlTX3l5ajFqTkhlLWdKdTJuSW9RMWpRVkV3YUx5OXFZM3Z0V05mVFRMd3ZpaktqTUs2c09IVw?oc=5",
+        "source": "Hitachi Global",
+        "published_at": "2026-02-24T13:48:33+09:00"
       },
       {
         "title": "日立の27年度採用計画、20%増の2000人に",
@@ -520,14 +520,14 @@
     },
     "suggested_fields": {
       "internDetail": "[自動取得] 未来のITエンジニアがここから誕生？！――有志社員による職業体験プログラムを実施：デジタル：日立 / NECは参加者倍増・日立は倍率40倍、IT大手のインターンシップは数百人規模へ",
-      "mainDetail": "[自動取得] 事業領域と組織体制：日立 / 日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学",
+      "mainDetail": "[自動取得] 日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学 / 事業領域と組織体制：日立",
       "phdSalaryLevel": "[自動取得] 日立製作所の50代後半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
       "rdActualContent": "[自動取得] 関連技術トピック: 内閣府「戦略的イノベーション創造プログラム(SIP)第3期課題」の「サーキュラーエコノミーシステムの構築」において、AI技術の研究開発を推進：日立 / 日立が研究開発イベントを開催、AIネイティブ時代の社会インフラを支える「IWIM」やフロンティア領域の技術を紹介"
     }
   },
   "ソニーグループ": {
     "company": "ソニーグループ",
-    "fetched_at": "2026-12-05T22:57:30.860594+09:00",
+    "fetched_at": "2026-12-06T00:45:35.355236+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -637,10 +637,10 @@
         "published_at": "2026-04-24T16:00:00+09:00"
       },
       {
-        "title": "ソニー・パナソニック・日立、電機メーカー3社「採用大学」ランキング2025【全10位・完全版】 | 親と子のための大学研究2026",
-        "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5lejVLd3RhNXR3eDN5RllUcDhpTDZhXzBzNmM1VUpNNzBfcHcxd191RFUxMDlVQnFUb2JYVS1tSGpIYUM4N3pyNDZ0ZTN1TFVFdXdDY0tn?oc=5",
-        "source": "ダイヤモンド・オンライン",
-        "published_at": "2026-07-10T16:00:00+09:00"
+        "title": "【就活応援企画】ソニーで働く若手社員の1日密着！各拠点の雰囲気と働き方まとめ | ソニーグループポータル",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1zdlRXVzQxVXQ1WE1rUFlKQXVRX0lhMDBVai13M0hqRmh5emZ5MVlmcEoyejl5VXZDRkpNbGVaQVdkSGJaVUI1anlkUDdETVVqaW1iTzYtM2ZaM0l0d1dtVmxWTHdXUmpUZE9hTVgyN1NGNVlqbUVuWg?oc=5",
+        "source": "Sony",
+        "published_at": "2026-10-01T16:00:00+09:00"
       }
     ],
     "links": {
@@ -652,14 +652,13 @@
     "suggested_fields": {
       "internDetail": "[自動取得] 【就活応援企画】参加者に聞く「職場密着インターン」体験談記事まとめ | ソニーグループポータル / 【Discover Sony 新インターン生紹介】企画・取材・記事制作を通して、私がずっと大切にしてきた「言葉の力」を磨きたい。",
       "mainDetail": "[自動取得] 【ソニーのヒトってどんな人？Vol.9】理系から人事へ。正解のない世界で日々新しいことに挑戦し、可能性を広げる / ソニーで働く皆さんの個性豊かなファッション図鑑【2026 Spring】| 突撃スナップでオフィスコーデをご紹介！",
-      "phdSalaryLevel": "[自動取得] ソニー系、初任給引き上げ 4月から大卒42万5千円に（共同通信） / ソニーグループ主任級２万４０００円賃上げ…現行制度の金額ベースで最大の上げ幅",
-      "rdActualContent": "[自動取得] 関連技術トピック: ソニー・パナソニック・日立、電機メーカー3社「採用大学」ランキング2025【全10位・完全版】 | 親と子のための大学研究2026"
+      "phdSalaryLevel": "[自動取得] ソニー系、初任給引き上げ 4月から大卒42万5千円に（共同通信） / ソニーグループ主任級２万４０００円賃上げ…現行制度の金額ベースで最大の上げ幅"
     }
   },
   "パナソニック": {
     "company": "パナソニック",
-    "fetched_at": "2026-12-05T22:57:31.217522+09:00",
-    "wiki_summary": "パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。エアコンや洗濯機などの白物家電をはじめ、照明器具・配線器具、B2B向けの空調事業などの分野などに重点を置く、パナソニックグループの主要事業会社である。登記上の本店は大阪府門真市に、本社は東京都品川区西五反田のパナソニック目黒ビルにある。",
+    "fetched_at": "2026-12-06T00:45:36.043896+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "2026年度 第8回 1Dayプレミアムクリニック 開催のお知らせ",
@@ -686,16 +685,16 @@
         "published_at": "2026-03-11T16:00:00+09:00"
       },
       {
+        "title": "興味のあることを深掘りすればヒントが見つかる。 「解像度」を高めながら歩むキャリア",
+        "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQOVUyUmpWSWtZcFJjUV9HU3pqWjFwS0FfazdvaEJkNXluT0xKWFVZQTFSZ1ZjVnNOS05ONkdaT2hQSDYyb0F4U3NLYXFtYlhJS0Zmb0l0UlJLOHZwRk1jWURkbG1sdnhmU1diQnZoa1RRSm8tZnNBalN6WU41VU9WMlB2LTRQVWZu?oc=5",
+        "source": "パナソニック コネクト",
+        "published_at": "2026-01-08T13:10:58+09:00"
+      },
+      {
         "title": "2026年度 第6回 1Dayプレミアムクリニック～【座学】指導者向けプログラム～ 開催のお知らせ | ニュース",
         "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0tY1RrT19acmFXU3lhNHR3cjRVeFVsTDdkcUlaa1VCVTZrUFBrZHFFbXN6WVN0TXNPOW5qOU9vM2ZtendlQWxJMC02cmhxUk50UG1CR09DMi1uR01kd2loa0JOenJmMUE?oc=5",
         "source": "大阪ブルテオン",
         "published_at": "2026-10-02T16:00:00+09:00"
-      },
-      {
-        "title": "アリーナMCなどに挑戦、「ブルテオンお仕事体験」を実施 ～大阪ブルテオンが公式戦で、小中学生対象に夢のお手伝い～",
-        "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE10dGMtazVLYm5YZ0dncTBEQThrb3JrUGMtSzIxdmo5dHduWlhvblVwRlFMNGowYndHRFExc2VCNWtGV09p0gFKQVVfeXFMTndjdy1ETUVndGFaS1V1dEI0NVRfdzYxOWNjQzlSSFh3cHhvblUxUDQ2d2V3bS1vdHFza1owTjhnR3Q3dHNxbXExY1E?oc=5",
-        "source": "スポーツマニア",
-        "published_at": "2026-02-03T17:00:00+09:00"
       }
     ],
     "selection": [
@@ -781,9 +780,6 @@
       "salary_search": "https://www.google.com/search?q=%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 大阪府門真市に（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。 最近の動向: パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ） / 【クローズアップ】 パナソニックHD・榊原グループCAIOが語る新たなAI戦略――「AI・ロボティクス研究開発本部」を軸に3年で先端AI企業のイメージ定着へ",
       "internDetail": "[自動取得] 2026年度 第8回 1Dayプレミアムクリニック 開催のお知らせ / 第181回 11月時点で文理とも約7割が面接経験。27卒就活は「インターン経由」・「AI活用」が新常識に",
       "mainDetail": "[自動取得] パナソニック×Parame登壇 新卒採用で生成AIをどこまで任せる？AIと人の役割分担を徹底解説【9/29 無料オンライン開催｜WORKS REVIEW】 / パナソニックHD、技術系の学校推薦廃止 27年度新卒採用は計1100人",
       "rdActualContent": "[自動取得] 関連技術トピック: パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ） / 【クローズアップ】 パナソニックHD・榊原グループCAIOが語る新たなAI戦略――「AI・ロボティクス研究開発本部」を軸に3年で先端AI企業のイメージ定着へ"
@@ -791,7 +787,7 @@
   },
   "東芝": {
     "company": "東芝",
-    "fetched_at": "2026-12-05T22:57:27.816514+09:00",
+    "fetched_at": "2026-12-06T00:45:31.201615+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -857,16 +853,16 @@
         "published_at": "2026-03-06T16:38:26+09:00"
       },
       {
+        "title": "デジタル人材育成：新卒採用 | デジタルソリューション：採用情報",
+        "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQQ2h6QlNXVVJUZUpXSjUzSUd5UEJhNHFrczRXOTFFb1lneWJVMnUtcXdSMWJHZ3FoeDVJNkZFel9sQkpJMER3MkhZVzdaUHBNZmtkV3RGZm9IY2dyRzkxM1JNV2Jkc1BZN1hUdVpjUlk0czBoY2pfeVh6cHdHZ1BMOVdCZUhkczRhVThCX3ZXR1Q?oc=5",
+        "source": "東芝",
+        "published_at": "2026-04-01T13:31:24+09:00"
+      },
+      {
         "title": "倉持 宙斗：社員インタビュー | 新卒採用",
         "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOa1VKOTRFcDJsOFhYeW5iZG5wcVB2RGJMMDBQTm9Mc3A4MUFDb0l4SmJhOFo3cEE0NU5QMTZPUG9RMUtWU09TbTZKSmZxRmFnZTlNelZ4VHJVbDhYck9sTTVvWHVZZlVZb0loVU5nN2VQSW5NZzFpZWtxQkgzRklpOVRONmhhNHZwUkY0?oc=5",
         "source": "東芝",
         "published_at": "2026-03-06T16:38:22+09:00"
-      },
-      {
-        "title": "大上 みづき：社員インタビュー | 新卒採用",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxONXlDWXdJV1dTMXNobXJ3SnlaeGRWelZRajZ1NG9GNUlTbjhDdnllTHAyTFk1Yi1GMjBXdU5SLUl3clV0Vlo0MzJrVFRQYjRVWkFtcV84WGRrbHRmSm9pSmxEeE1BRFRzZ3ZsNllDR3VfQ1M0bk80WmJKOHNnZXpjLUppbnZmWmZYWHBN?oc=5",
-        "source": "東芝",
-        "published_at": "2026-03-06T16:38:24+09:00"
       }
     ],
     "news": [
@@ -921,7 +917,7 @@
   },
   "TMEIC": {
     "company": "TMEIC",
-    "fetched_at": "2026-12-05T22:57:28.637340+09:00",
+    "fetched_at": "2026-12-06T00:45:32.363350+09:00",
     "wiki_summary": "",
     "intern": [],
     "selection": [],
@@ -976,7 +972,7 @@
   },
   "富士電機": {
     "company": "富士電機",
-    "fetched_at": "2026-12-05T22:57:28.996010+09:00",
+    "fetched_at": "2026-12-06T00:45:32.716914+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -1107,7 +1103,7 @@
   },
   "明電舎": {
     "company": "明電舎",
-    "fetched_at": "2026-12-05T22:57:29.737074+09:00",
+    "fetched_at": "2026-12-06T00:45:33.811633+09:00",
     "wiki_summary": "",
     "intern": [
       {

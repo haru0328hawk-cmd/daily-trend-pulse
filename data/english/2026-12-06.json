@@ -1,0 +1,210 @@
+{
+  "edition_date": "2026-12-06",
+  "updated_at": "2026-12-06T00:45:31.091739+09:00",
+  "lesson_slug": "research-presentation",
+  "theme_ja": "研究・プロジェクト成果を英語で簡潔に発表する",
+  "theme_en": "Presenting Research & Project Results",
+  "level": "B2 / 学会・プレゼン英語",
+  "planned_review_date": "2026-12-13",
+  "reading": {
+    "title": "Structuring a Memorable Technical Talk",
+    "passage": "A strong technical presentation starts by explaining why the problem matters in plain language. Listeners quickly lose track when slides are crowded with equations and tiny labels. Highlight one main takeaway per slide and connect each graph directly to your conclusion. Ending with clear future work invites constructive questions from the audience.",
+    "translation_ja": "優れた技術プレゼンは、なぜその問題が重要なのかを平易な言葉で説明することから始まります。スライドが数式や小さな文字でぎっしり詰まっていると、聴衆はすぐに話を見失ってしまいます。1枚のスライドにつき主要なメッセージを1つに絞り、各グラフを結論に直接結びつけましょう。明確な今後の課題で締めくくると、聴衆から建設的な質問を引き出せます。",
+    "vocab": [
+      {
+        "word": "lose track",
+        "phonetic": "/luːz træk/",
+        "ja": "見失う、ついていけなくなる",
+        "example": "Avoid jargon so the audience won't lose track."
+      },
+      {
+        "word": "takeaway",
+        "phonetic": "/ˈteɪkəweɪ/",
+        "ja": "要点、持ち帰るべきメッセージ",
+        "example": "The key takeaway is a 20 percent reduction in size."
+      },
+      {
+        "word": "conclusion",
+        "phonetic": "/kənˈkluːʒn/",
+        "ja": "結論",
+        "example": "All experiments support our main conclusion."
+      },
+      {
+        "word": "constructive",
+        "phonetic": "/kənˈstrʌktɪv/",
+        "ja": "建設的な",
+        "example": "We received constructive feedback from reviewers."
+      }
+    ],
+    "quiz": {
+      "question": "聴衆が話を見失わないために、本文で推奨されているスライドの作り方は？",
+      "choices": [
+        "すべての数式を1枚にまとめる",
+        "1枚のスライドにつき主要なメッセージを1つに絞る",
+        "グラフは使わず文章だけで説明する",
+        "結論は最後まで一切言わない"
+      ],
+      "answer_index": 1,
+      "explanation": "3文目に 'Highlight one main takeaway per slide' とあります。"
+    }
+  },
+  "listening": [
+    {
+      "en": "As you can see in this graph, the proposed method outperforms the conventional design.",
+      "ja": "このグラフから分かるように、提案手法は従来設計を上回る性能を示しています。",
+      "hint": "outperform = 〜の性能を上回る / conventional = 従来の",
+      "choices": [
+        "提案手法が従来設計を上回る性能を示している",
+        "従来設計のほうが提案手法より優れている",
+        "両者の性能に差はほとんどない",
+        "グラフのデータが不足している"
+      ],
+      "answer_index": 0,
+      "id": "2026-12-06-listen-1"
+    },
+    {
+      "en": "Thank you for your attention. I would be happy to answer any questions.",
+      "ja": "ご清聴ありがとうございました。ご質問があれば喜んでお答えします。",
+      "hint": "be happy to 〜 = 喜んで〜する",
+      "choices": [
+        "発表を締めくくり質疑応答を受け付けている",
+        "発表をこれから始めようとしている",
+        "時間が足りないので質問を断っている",
+        "次の発表者を紹介している"
+      ],
+      "answer_index": 0,
+      "id": "2026-12-06-listen-2"
+    }
+  ],
+  "speaking": [
+    {
+      "en": "Today I would like to share our latest experimental results.",
+      "ja": "本日は私たちの最新の実験結果をご紹介したいと思います。",
+      "situation": "英語プレゼンの導入",
+      "tip": "'would like to' を滑らかに言い、'latest experimental results' を明瞭に発音しましょう。",
+      "id": "2026-12-06-speak-1"
+    },
+    {
+      "en": "That is a very interesting question. Let me explain our approach.",
+      "ja": "とても興味深いご質問ですね。私たちのアプローチをご説明します。",
+      "situation": "質疑応答（Q&A）で落ち着いて答えるとき",
+      "tip": "冒頭でワンクッション置くことで、考える時間を自然に作れます。",
+      "id": "2026-12-06-speak-2"
+    }
+  ],
+  "news_reading_bonus": [
+    {
+      "title": "Multi-polar Order Engineering Enables Near-ideal Efficiency in Lead-free Energy Storage Perovskite",
+      "summary": "Toxic lead-based dielectrics dominate high-performance capacitors, creating urgent environmental and supply-chain challenges. We deploy multi-polar order engineering to create an industrially scalable lead-free perovskite achieving simulta…",
+      "source": "arXiv Power Electronics (Yongbo Fan, Wanbo Qu, Ke Xu et al.)",
+      "category": "power_electronics",
+      "url": "https://arxiv.org/abs/2612.05652v1"
+    },
+    {
+      "title": "Conditional Electromagnetic Degrees of Freedom Under Communication Constraints",
+      "summary": "A shared aperture can support sensing, imaging, or wireless power transfer alongside communication. We define conditional electromagnetic degrees of freedom as the maximum dimension of an auxiliary control subspace for which every command…",
+      "source": "arXiv DWPT / WPT Papers (Bing Xue)",
+      "category": "dwpt",
+      "url": "https://arxiv.org/abs/2612.01809v1"
+    },
+    {
+      "title": "BasicClips is a great new app for saving almost anything",
+      "summary": "",
+      "source": "The Verge",
+      "category": "tech",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOSXZoZUM4RF9RV2tzdWs5UVRqTi0tM0lieDM5SnlPNklmekhJLUpSWGl3eVF1UFZTYnZWYTE5Y1hiOThha3hCZTRJby1oT3V2M3VYTVZtYTVOWVNhdzBMaGQybmRudDk1bGhBcXVLMU1sYTh2RE9kYU10WGdxRXkyLUEyendidw?oc=5"
+    }
+  ],
+  "test_items": [
+    {
+      "id": "2026-12-06-read-1",
+      "date": "2026-12-06",
+      "skill": "reading",
+      "skill_label": "📖 読む",
+      "prompt": "聴衆が話を見失わないために、本文で推奨されているスライドの作り方は？",
+      "context_en": "Structuring a Memorable Technical Talk",
+      "choices": [
+        "すべての数式を1枚にまとめる",
+        "1枚のスライドにつき主要なメッセージを1つに絞る",
+        "グラフは使わず文章だけで説明する",
+        "結論は最後まで一切言わない"
+      ],
+      "answer_index": 1,
+      "answer_text": "1枚のスライドにつき主要なメッセージを1つに絞る",
+      "explanation": "3文目に 'Highlight one main takeaway per slide' とあります。"
+    },
+    {
+      "id": "2026-12-06-read-2",
+      "date": "2026-12-06",
+      "skill": "reading",
+      "skill_label": "📖 語彙",
+      "prompt": "英単語「lose track」の意味として正しいものは？",
+      "context_en": "Avoid jargon so the audience won't lose track.",
+      "choices": [
+        "見失う、ついていけなくなる",
+        "要点、持ち帰るべきメッセージ",
+        "結論",
+        "建設的な"
+      ],
+      "answer_index": 0,
+      "answer_text": "見失う、ついていけなくなる",
+      "explanation": "lose track (/luːz træk/) = 見失う、ついていけなくなる / 例文: Avoid jargon so the audience won't lose track."
+    },
+    {
+      "id": "2026-12-06-listen-1",
+      "date": "2026-12-06",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "As you can see in this graph, the proposed method outperforms the conventional design.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "提案手法が従来設計を上回る性能を示している",
+        "従来設計のほうが提案手法より優れている",
+        "両者の性能に差はほとんどない",
+        "グラフのデータが不足している"
+      ],
+      "answer_index": 0,
+      "answer_text": "このグラフから分かるように、提案手法は従来設計を上回る性能を示しています。",
+      "explanation": "英文: As you can see in this graph, the proposed method outperforms the conventional design.（このグラフから分かるように、提案手法は従来設計を上回る性能を示しています。）"
+    },
+    {
+      "id": "2026-12-06-listen-2",
+      "date": "2026-12-06",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "Thank you for your attention. I would be happy to answer any questions.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "発表を締めくくり質疑応答を受け付けている",
+        "発表をこれから始めようとしている",
+        "時間が足りないので質問を断っている",
+        "次の発表者を紹介している"
+      ],
+      "answer_index": 0,
+      "answer_text": "ご清聴ありがとうございました。ご質問があれば喜んでお答えします。",
+      "explanation": "英文: Thank you for your attention. I would be happy to answer any questions.（ご清聴ありがとうございました。ご質問があれば喜んでお答えします。）"
+    },
+    {
+      "id": "2026-12-06-speak-1",
+      "date": "2026-12-06",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「本日は私たちの最新の実験結果をご紹介したいと思います。」",
+      "target_en": "Today I would like to share our latest experimental results.",
+      "answer_text": "Today I would like to share our latest experimental results.",
+      "tip": "'would like to' を滑らかに言い、'latest experimental results' を明瞭に発音しましょう。",
+      "explanation": "お手本: Today I would like to share our latest experimental results.（場面: 英語プレゼンの導入）"
+    },
+    {
+      "id": "2026-12-06-speak-2",
+      "date": "2026-12-06",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「とても興味深いご質問ですね。私たちのアプローチをご説明します。」",
+      "target_en": "That is a very interesting question. Let me explain our approach.",
+      "answer_text": "That is a very interesting question. Let me explain our approach.",
+      "tip": "冒頭でワンクッション置くことで、考える時間を自然に作れます。",
+      "explanation": "お手本: That is a very interesting question. Let me explain our approach.（場面: 質疑応答（Q&A）で落ち着いて答えるとき）"
+    }
+  ]
+}

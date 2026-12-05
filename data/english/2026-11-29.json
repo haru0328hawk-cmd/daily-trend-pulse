@@ -1,0 +1,188 @@
+{
+  "edition_date": "2026-11-29",
+  "updated_at": "2026-12-06T00:45:31.092370+09:00",
+  "lesson_slug": "weekend-hobbies",
+  "theme_ja": "週末の過ごし方や趣味を自然に話す英会話",
+  "theme_en": "Talking About Weekends & Hobbies",
+  "level": "A2-B1 / 日常英会話",
+  "planned_review_date": "2026-12-06",
+  "reading": {
+    "title": "Making Small Talk Effortlessly",
+    "passage": "Small talk before a meeting helps build trust with coworkers around the world. Asking 'Did you do anything fun over the weekend?' opens the door to a relaxed conversation. Even if you just stayed home and watched a movie, adding one small detail keeps the chat going. Showing genuine curiosity about the other person always leaves a warm impression.",
+    "translation_ja": "会議前のちょっとした雑談は、世界中の同僚との信頼関係を築くのに役立ちます。「週末は何か楽しいことをしましたか？」と尋ねると、リラックスした会話のきっかけになります。家で映画を見ただけだとしても、小さなエピソードを1つ添えるだけで会話が続きます。相手に純粋な関心を示すことは、いつでも温かい印象を残します。",
+    "vocab": [
+      {
+        "word": "small talk",
+        "phonetic": "/smɔːl tɔːk/",
+        "ja": "雑談、世間話",
+        "example": "Two minutes of small talk warms up the room."
+      },
+      {
+        "word": "relaxed",
+        "phonetic": "/rɪˈlækst/",
+        "ja": "リラックスした、くつろいだ",
+        "example": "We had a relaxed chat over lunch."
+      },
+      {
+        "word": "genuine",
+        "phonetic": "/ˈdʒenjuɪn/",
+        "ja": "本物の、心からの",
+        "example": "She showed genuine interest in our project."
+      },
+      {
+        "word": "impression",
+        "phonetic": "/ɪmˈpreʃn/",
+        "ja": "印象",
+        "example": "A warm greeting makes a great first impression."
+      }
+    ],
+    "quiz": {
+      "question": "家でゆっくり過ごした週末でも会話を続けるコツとして挙げられているのは？",
+      "choices": [
+        "嘘の旅行話を作る",
+        "小さな詳細・エピソードを1つ添える",
+        "すぐ仕事の話に切り替える",
+        "何も答えず笑うだけにする"
+      ],
+      "answer_index": 1,
+      "explanation": "3文目に 'adding one small detail keeps the chat going' とあります。"
+    }
+  },
+  "listening": [
+    {
+      "en": "I mostly relaxed at home and tried cooking a new pasta recipe.",
+      "ja": "ほとんど家でゆっくりして、新しいパスタのレシピに挑戦しました。",
+      "hint": "mostly = ほとんど / try cooking = 料理に挑戦する",
+      "choices": [
+        "海外旅行に行ってきた",
+        "家でゆっくりして新しいパスタ料理に挑戦した",
+        "週末はずっと残業していた",
+        "レストランでパスタを食べた"
+      ],
+      "answer_index": 1,
+      "id": "2026-11-29-listen-1"
+    },
+    {
+      "en": "Have you seen any good movies or series lately?",
+      "ja": "最近なにか面白い映画やドラマを見ましたか？",
+      "hint": "lately = 最近",
+      "choices": [
+        "最近おすすめの映画やドラマがあるか聞いている",
+        "映画館の場所を尋ねている",
+        "今夜一緒に映画を見に行こうと誘っている",
+        "映画のチケットを買ってほしいと頼んでいる"
+      ],
+      "answer_index": 0,
+      "id": "2026-11-29-listen-2"
+    }
+  ],
+  "speaking": [
+    {
+      "en": "I spent a quiet weekend catching up on some reading and coffee.",
+      "ja": "コーヒーを飲みながら溜まっていた読書をして静かな週末を過ごしました。",
+      "situation": "月曜日に週末の過ごし方を聞かれたとき",
+      "tip": "'catching up on'（溜まっていた〜を片付ける）はネイティブ定番表現です。",
+      "id": "2026-11-29-speak-1"
+    },
+    {
+      "en": "That sounds awesome! How did you like it?",
+      "ja": "それは最高ですね！どうでしたか？",
+      "situation": "相手の話に明るくリアクションするとき",
+      "tip": "'How did you like it?' は感想を聞く自然なフレーズです。",
+      "id": "2026-11-29-speak-2"
+    }
+  ],
+  "news_reading_bonus": [],
+  "test_items": [
+    {
+      "id": "2026-11-29-read-1",
+      "date": "2026-11-29",
+      "skill": "reading",
+      "skill_label": "📖 読む",
+      "prompt": "家でゆっくり過ごした週末でも会話を続けるコツとして挙げられているのは？",
+      "context_en": "Making Small Talk Effortlessly",
+      "choices": [
+        "嘘の旅行話を作る",
+        "小さな詳細・エピソードを1つ添える",
+        "すぐ仕事の話に切り替える",
+        "何も答えず笑うだけにする"
+      ],
+      "answer_index": 1,
+      "answer_text": "小さな詳細・エピソードを1つ添える",
+      "explanation": "3文目に 'adding one small detail keeps the chat going' とあります。"
+    },
+    {
+      "id": "2026-11-29-read-2",
+      "date": "2026-11-29",
+      "skill": "reading",
+      "skill_label": "📖 語彙",
+      "prompt": "英単語「small talk」の意味として正しいものは？",
+      "context_en": "Two minutes of small talk warms up the room.",
+      "choices": [
+        "雑談、世間話",
+        "リラックスした、くつろいだ",
+        "本物の、心からの",
+        "印象"
+      ],
+      "answer_index": 0,
+      "answer_text": "雑談、世間話",
+      "explanation": "small talk (/smɔːl tɔːk/) = 雑談、世間話 / 例文: Two minutes of small talk warms up the room."
+    },
+    {
+      "id": "2026-11-29-listen-1",
+      "date": "2026-11-29",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "I mostly relaxed at home and tried cooking a new pasta recipe.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "海外旅行に行ってきた",
+        "家でゆっくりして新しいパスタ料理に挑戦した",
+        "週末はずっと残業していた",
+        "レストランでパスタを食べた"
+      ],
+      "answer_index": 1,
+      "answer_text": "ほとんど家でゆっくりして、新しいパスタのレシピに挑戦しました。",
+      "explanation": "英文: I mostly relaxed at home and tried cooking a new pasta recipe.（ほとんど家でゆっくりして、新しいパスタのレシピに挑戦しました。）"
+    },
+    {
+      "id": "2026-11-29-listen-2",
+      "date": "2026-11-29",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "Have you seen any good movies or series lately?",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "最近おすすめの映画やドラマがあるか聞いている",
+        "映画館の場所を尋ねている",
+        "今夜一緒に映画を見に行こうと誘っている",
+        "映画のチケットを買ってほしいと頼んでいる"
+      ],
+      "answer_index": 0,
+      "answer_text": "最近なにか面白い映画やドラマを見ましたか？",
+      "explanation": "英文: Have you seen any good movies or series lately?（最近なにか面白い映画やドラマを見ましたか？）"
+    },
+    {
+      "id": "2026-11-29-speak-1",
+      "date": "2026-11-29",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「コーヒーを飲みながら溜まっていた読書をして静かな週末を過ごしました。」",
+      "target_en": "I spent a quiet weekend catching up on some reading and coffee.",
+      "answer_text": "I spent a quiet weekend catching up on some reading and coffee.",
+      "tip": "'catching up on'（溜まっていた〜を片付ける）はネイティブ定番表現です。",
+      "explanation": "お手本: I spent a quiet weekend catching up on some reading and coffee.（場面: 月曜日に週末の過ごし方を聞かれたとき）"
+    },
+    {
+      "id": "2026-11-29-speak-2",
+      "date": "2026-11-29",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「それは最高ですね！どうでしたか？」",
+      "target_en": "That sounds awesome! How did you like it?",
+      "answer_text": "That sounds awesome! How did you like it?",
+      "tip": "'How did you like it?' は感想を聞く自然なフレーズです。",
+      "explanation": "お手本: That sounds awesome! How did you like it?（場面: 相手の話に明るくリアクションするとき）"
+    }
+  ]
+}
