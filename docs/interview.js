@@ -438,6 +438,7 @@
             <div class="iv-prompts-grid">${promptsHtml}</div>
             <div class="speak-actions">
               <button type="button" class="btn btn-primary" id="ivComposeBtn">✨ 入力内容から自分用の回答案を作成</button>
+              <button type="button" class="btn" id="ivAiPolishBtn">🤖 Gemini AIでさらに磨く</button>
               ${
                 ivState.selectedCompanyId !== "__common__"
                   ? `<button type="button" class="btn btn-small" id="ivCopyFromCommonBtn">📋 共通ベースから読み込む</button>`
@@ -530,6 +531,51 @@
       if (qBtn) {
         ivState.selectedQuestionId = qBtn.dataset.ivQid;
         renderInterviewTab();
+        return;
+      }
+
+      if (e.target.closest("#ivAiPolishBtn")) {
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("無料の Gemini API キーを設定すると AI で面接回答案をブラッシュアップできます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        const btn = document.getElementById("ivAiPolishBtn");
+        const questions = getQuestionsForCompany(ivState.selectedCompanyId);
+        const activeQ = questions.find((q) => q.id === ivState.selectedQuestionId);
+        if (!activeQ) return;
+        const inputs = readPromptInputsFromDOM();
+        const ctx = getCompanyContext(ivState.selectedCompanyId);
+        const ta = document.getElementById("ivDraftTextarea");
+        const currentDraft = ta ? ta.value.trim() : "";
+
+        btn.disabled = true;
+        btn.textContent = "🤖 AIでブラッシュアップ中…";
+        window.DailyHubAI.polishInterviewAnswer({
+          company: ctx.company,
+          industry: ctx.industry,
+          role: ctx.role,
+          question: activeQ.questionText,
+          inputs,
+          currentDraft,
+        })
+          .then((polished) => {
+            if (ta) {
+              ta.value = polished;
+              const counter = document.getElementById("ivCharCount");
+              if (counter) counter.textContent = estimateSpeechDuration(polished);
+            }
+            saveEntry(ivState.selectedCompanyId, activeQ.id, { inputs, draft: polished });
+            renderInterviewTab();
+            window.TrendPulseToast?.("✨ Gemini AI で面接回答案をブラッシュアップして保存しました！");
+          })
+          .catch((err) => {
+            window.TrendPulseToast?.(`AIエラー: ${err.message}`);
+          })
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "🤖 Gemini AIでさらに磨く";
+          });
         return;
       }
 

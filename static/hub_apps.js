@@ -87,6 +87,7 @@
     spotlightStoryId: null,
     storyToneById: {}, // { memoId: "casual" | "polite" }
     editingStoryScriptId: null,
+    aiPolishingStoryIds: {},
     staticMode: false,
   };
 
@@ -1280,8 +1281,18 @@
           const tone = hubState.storyToneById[m.id] || "casual";
           const scriptText = tone === "polite" ? pack.polite : pack.casual;
           const isEditing = hubState.editingStoryScriptId === m.id;
+          const isPolishing = Boolean(hubState.aiPolishingStoryIds[m.id]);
           storyBlockHtml = `
             <div class="story-pack-box">
+              <div class="story-ai-bar">
+                <span class="meta-chip">${pack.generatedByAI ? "✨ Gemini AI で整形済" : "🧩 自動構成"}</span>
+                <div class="article-actions">
+                  <button type="button" class="mini-btn summary-trigger" data-ai-polish-story="${escapeHtml(m.id)}" data-style="standard" ${isPolishing ? "disabled" : ""}>${isPolishing ? "✨ 整形中…" : "✨ AIで整える"}</button>
+                  <button type="button" class="mini-btn" data-ai-polish-story="${escapeHtml(m.id)}" data-style="punchy" ${isPolishing ? "disabled" : ""} title="オチを強くテンポ良く">🔥 オチ強め</button>
+                  <button type="button" class="mini-btn" data-ai-polish-story="${escapeHtml(m.id)}" data-style="short" ${isPolishing ? "disabled" : ""} title="15秒でサクッと">⚡ 15秒</button>
+                  <button type="button" class="mini-btn" data-copy-story-prompt="${escapeHtml(m.id)}" title="ChatGPT/Gemini貼り付け用プロンプトをコピー">📋</button>
+                </div>
+              </div>
               <div class="story-outline-mini">
                 <div><strong>① つかみ:</strong> ${escapeHtml(pack.outline.hook)}</div>
                 <div><strong>② 展開:</strong> ${escapeHtml(pack.outline.middle)}</div>
@@ -1304,6 +1315,7 @@
                        </div>`
                     : `<p class="story-script-text">${escapeHtml(scriptText).replace(/\n/g, "<br/>")}</p>`
                 }
+                ${pack.deliveryTip ? `<div class="story-tip-line">💡 話し方のコツ: ${escapeHtml(pack.deliveryTip)}</div>` : ""}
               </div>
             </div>
           `;
@@ -1336,6 +1348,34 @@
     `;
       })
       .join("");
+  }
+
+  async function polishStoryWithAI(memoId, style = "standard") {
+    const m = hubState.data.memos.find((x) => x.id === memoId);
+    if (!m) return;
+    if (!window.DailyHubAI?.hasKey()) {
+      window.TrendPulseToast?.("無料の Gemini API キーを一度設定すると AI で自動整形できます！");
+      window.DailyHubAI?.openSettingsModal();
+      return;
+    }
+    hubState.aiPolishingStoryIds[memoId] = true;
+    renderMemoApp();
+    try {
+      const aiPack = await window.DailyHubAI.polishStory({
+        title: m.title,
+        body: m.body,
+        audience: m.extraTag,
+        style,
+      });
+      m.storyPack = aiPack;
+      saveWorkspace();
+      window.TrendPulseToast?.("✨ Gemini AI で話しやすい構成＆トーク文章に整えました！");
+    } catch (err) {
+      window.TrendPulseToast?.(`AI整形エラー: ${err.message}`);
+    } finally {
+      delete hubState.aiPolishingStoryIds[memoId];
+      renderMemoApp();
+    }
   }
 
   function renderAllHubApps() {
@@ -1698,11 +1738,16 @@
       syncMemoFormPlaceholders();
       saveWorkspace();
       renderMemoApp();
-      window.TrendPulseToast?.(
-        category === "story"
-          ? "😄 ネタを保存し、話しやすく構成＆トーク文章を自動作成しました！"
-          : "メモを保存しました"
-      );
+      if (category === "story" && window.DailyHubAI?.hasKey()) {
+        window.TrendPulseToast?.("✨ メモを保存しました。Gemini AI でトーク文章を整えています…");
+        polishStoryWithAI(newMemo.id, "standard");
+      } else {
+        window.TrendPulseToast?.(
+          category === "story"
+            ? "😄 ネタを保存しました！（「✨ AIで整える」でさらに自然な文章にできます）"
+            : "メモを保存しました"
+        );
+      }
     });
 
     document.getElementById("memoDailyLogInput")?.addEventListener("input", (e) => {
@@ -1729,6 +1774,27 @@
     });
 
     document.getElementById("memoView")?.addEventListener("click", (e) => {
+      const aiBtn = e.target.closest("[data-ai-polish-story]");
+      if (aiBtn) {
+        polishStoryWithAI(aiBtn.dataset.aiPolishStory, aiBtn.dataset.style || "standard");
+        return;
+      }
+      const copyPromptBtn = e.target.closest("[data-copy-story-prompt]");
+      if (copyPromptBtn) {
+        const m = hubState.data.memos.find((x) => x.id === copyPromptBtn.dataset.copyStoryPrompt);
+        if (m && window.DailyHubAI) {
+          const promptText = window.DailyHubAI.buildStoryPromptText({
+            title: m.title,
+            body: m.body,
+            audience: m.extraTag,
+          });
+          navigator.clipboard?.writeText(promptText).then(
+            () => window.TrendPulseToast?.("📋 AIチャット用プロンプトをコピーしました！"),
+            () => window.TrendPulseToast?.("コピーに失敗しました")
+          );
+        }
+        return;
+      }
       const toneBtn = e.target.closest("[data-story-tone]");
       if (toneBtn) {
         hubState.storyToneById[toneBtn.dataset.storyTone] = toneBtn.dataset.tone;
@@ -1826,6 +1892,7 @@
 
   window.DailyHubApps = {
     init: () => {
+      window.DailyHubAI?.init();
       bindHubEvents();
       window.InterviewPrepApp?.init({
         getWorkspace: () => hubState.data,

@@ -2983,3 +2983,30 @@ a {
   line-height: 1.65;
   color: var(--text);
 }
+
+/* ==================== GEMINI AI POLISH UI ==================== */
+.ai-status-pill.ai-ready {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+[data-theme="dark"] .ai-status-pill.ai-ready {
+  color: #34d399;
+}
+
+.story-ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.story-tip-line {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(236, 72, 153, 0.3);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
