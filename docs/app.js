@@ -58,7 +58,8 @@
     bannerRetryBtn: document.getElementById("bannerRetryBtn"),
     trendsHeading: document.getElementById("trendsHeading"),
     trendHintChip: document.getElementById("trendHintChip"),
-    aiBriefTrendsBtn: document.getElementById("aiBriefTrendsBtn"),
+    catAiLabel: document.getElementById("catAiLabel"),
+    catAiDurationBtns: document.getElementById("catAiDurationBtns"),
     aiBriefBox: document.getElementById("aiBriefBox"),
     trendsStrip: document.getElementById("trendsStrip"),
     trendCountChip: document.getElementById("trendCountChip"),
@@ -83,6 +84,7 @@
     // Summary Modal
     summaryModal: document.getElementById("summaryModal"),
     modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalAiDurationSelect: document.getElementById("modalAiDurationSelect"),
     modalAiDeepBtn: document.getElementById("modalAiDeepBtn"),
     modalTranslateBtn: document.getElementById("modalTranslateBtn"),
     modalBadges: document.getElementById("modalBadges"),
@@ -91,6 +93,7 @@
     summaryStatusBadge: document.getElementById("summaryStatusBadge"),
     modalOverview: document.getElementById("modalOverview"),
     modalBullets: document.getElementById("modalBullets"),
+    modalAiDeepDiveBox: document.getElementById("modalAiDeepDiveBox"),
     modalAiAngleBox: document.getElementById("modalAiAngleBox"),
     modalTagsSection: document.getElementById("modalTagsSection"),
     modalTags: document.getElementById("modalTags"),
@@ -286,6 +289,9 @@
         trends: { label: "急上昇", icon: "🔥" },
         power_electronics: { label: "パワエレ", icon: "⚡" },
         dwpt: { label: "DWPT", icon: "🔋" },
+        x_twitter: { label: "Twitter(X)", icon: "𝕏" },
+        instagram: { label: "Instagram", icon: "📸" },
+        tiktok: { label: "TikTok", icon: "🎵" },
         top: { label: "総合", icon: "📰" },
         tech: { label: "テクノロジー", icon: "💻" },
         business: { label: "ビジネス", icon: "💼" },
@@ -474,6 +480,9 @@
       "trends",
       "power_electronics",
       "dwpt",
+      "x_twitter",
+      "instagram",
+      "tiktok",
       "top",
       "tech",
       "business",
@@ -481,14 +490,21 @@
       "sports",
     ];
 
+    const specialClassMap = {
+      power_electronics: "special-pe",
+      dwpt: "special-dwpt",
+      x_twitter: "special-x",
+      instagram: "special-ig",
+      tiktok: "special-tt",
+    };
+
     const tabsHtml = order
       .filter((key) => cats[key])
       .map((key) => {
         const meta = cats[key];
         const count = counts[key] ?? 0;
         const active = state.category === key ? "active" : "";
-        const specialClass =
-          key === "power_electronics" ? "special-pe" : key === "dwpt" ? "special-dwpt" : "";
+        const specialClass = specialClassMap[key] || "";
         return `
           <button class="cat-tab ${specialClass} ${active}" role="tab" type="button" data-category="${key}">
             <span>${meta.icon} ${escapeHtml(meta.label)}</span>
@@ -507,6 +523,19 @@
     `;
 
     els.categoryTabs.innerHTML = tabsHtml + bookmarkTab;
+    updateCatAiBarLabel();
+  }
+
+  function getActiveCategoryDisplayLabel() {
+    if (state.category === "bookmarks") return "🔖 あとで読む";
+    const meta = state.data?.categories?.[state.category];
+    return meta ? `${meta.icon} ${meta.label}` : "✨ すべて";
+  }
+
+  function updateCatAiBarLabel() {
+    if (els.catAiLabel) {
+      els.catAiLabel.textContent = `✨「${getActiveCategoryDisplayLabel()}」をAIでまとめる：`;
+    }
   }
 
   function renderDomainSpotlight() {
@@ -515,16 +544,37 @@
       els.domainSpotlight.className = "domain-spotlight pe";
       els.domainSpotlight.innerHTML = `
         <span><strong>⚡ パワーエレクトロニクス トレンド（${regionLabel}）</strong> — SiC / GaN パワー半導体・インバータ・DC-DCコンバータ・EV電力変換の最新ニュース＆arXiv論文</span>
-        <span class="meta-chip">記事クリックで要約表示</span>
+        <span class="meta-chip">上のAIボタンで30秒〜15分まとめ可</span>
       `;
       els.newsHeading.textContent = `⚡ パワエレのトレンド（${regionLabel}）`;
     } else if (state.category === "dwpt") {
       els.domainSpotlight.className = "domain-spotlight dwpt";
       els.domainSpotlight.innerHTML = `
         <span><strong>🔋 DWPT トレンド（${regionLabel}）</strong> — 走行中ワイヤレス給電（Dynamic Wireless Power Transfer）・非接触給電道路・磁界共鳴給電の最新ニュース＆arXiv論文</span>
-        <span class="meta-chip">記事クリックで要約表示</span>
+        <span class="meta-chip">上のAIボタンで30秒〜15分まとめ可</span>
       `;
       els.newsHeading.textContent = `🔋 DWPTのトレンド（${regionLabel}）`;
+    } else if (state.category === "x_twitter") {
+      els.domainSpotlight.className = "domain-spotlight sns-x";
+      els.domainSpotlight.innerHTML = `
+        <span><strong>𝕏 Twitter(X) トレンド（${regionLabel}）</strong> — Xで話題・バズっている最新トピックを自動収集</span>
+        <a class="mini-btn" href="https://x.com/explore/tabs/trending" target="_blank" rel="noopener noreferrer">X公式トレンドを開く ↗</a>
+      `;
+      els.newsHeading.textContent = `𝕏 Twitter(X) の話題（${regionLabel}）`;
+    } else if (state.category === "instagram") {
+      els.domainSpotlight.className = "domain-spotlight sns-ig";
+      els.domainSpotlight.innerHTML = `
+        <span><strong>📸 Instagram トレンド（${regionLabel}）</strong> — インスタ・リールで流行中の話題やトレンドを自動収集</span>
+        <a class="mini-btn" href="https://www.instagram.com/explore/" target="_blank" rel="noopener noreferrer">Instagram発見を開く ↗</a>
+      `;
+      els.newsHeading.textContent = `📸 Instagram の話題（${regionLabel}）`;
+    } else if (state.category === "tiktok") {
+      els.domainSpotlight.className = "domain-spotlight sns-tt";
+      els.domainSpotlight.innerHTML = `
+        <span><strong>🎵 TikTok トレンド（${regionLabel}）</strong> — TikTokでバズっている流行・音源・話題を自動収集</span>
+        <a class="mini-btn" href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/ja" target="_blank" rel="noopener noreferrer">TikTok公式トレンドを開く ↗</a>
+      `;
+      els.newsHeading.textContent = `🎵 TikTok の話題（${regionLabel}）`;
     } else {
       els.domainSpotlight.className = "domain-spotlight hidden";
       els.newsHeading.textContent =
@@ -779,57 +829,60 @@
     }
   }
 
-  async function runAiDailyBriefing() {
+  async function runAiDailyBriefing(duration = "30s") {
     if (!state.data) return;
     if (!window.DailyHubAI?.hasKey()) {
-      showToast("⚙️ AI設定で Gemini API キーを設定すると、今日のトレンドを30秒で総まとめできます！");
+      showToast("⚙️ AI設定で Gemini API キーを設定すると、各カテゴリのAIまとめが使えます！");
       window.DailyHubAI?.openSettingsModal();
       return;
     }
     const regionLabel = state.region === "world" ? "世界" : "日本";
-    const cats = state.data.categories || {};
-    const catLabel =
-      state.category === "all"
-        ? "全カテゴリ"
-        : cats[state.category]?.label || state.category;
-    const cacheKey = `${state.editionDate}|${state.region}|${state.category}`;
+    const catLabel = getActiveCategoryDisplayLabel();
+    const durNames = { "30s": "30秒", "1m": "1分", "3m": "3分", "5m": "5分", "15m": "15分" };
+    const durLabel = durNames[duration] || "30秒";
+    const cacheKey = `${state.editionDate}|${state.region}|${state.category}|${duration}`;
+
+    document.querySelectorAll("[data-cat-ai-dur]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.catAiDur === duration);
+    });
 
     if (aiBriefCache[cacheKey]) {
-      renderAiBriefBox(aiBriefCache[cacheKey], regionLabel, catLabel);
+      renderAiBriefBox(aiBriefCache[cacheKey], regionLabel, catLabel, durLabel);
       return;
     }
 
-    const btn = els.aiBriefTrendsBtn;
-    btn.disabled = true;
-    btn.textContent = "✨ AIまとめ作成中…";
+    document.querySelectorAll("[data-cat-ai-dur]").forEach((b) => (b.disabled = true));
     els.aiBriefBox.classList.remove("hidden");
-    els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">✨ Gemini AI が今日の「${escapeHtml(regionLabel)} / ${escapeHtml(catLabel)}」を30秒ブリーフィングにまとめています…</div>`;
+    els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">✨ Gemini AI が「${escapeHtml(regionLabel)} / ${escapeHtml(catLabel)}」の <strong>${escapeHtml(durLabel)}版まとめ</strong> を作成しています…</div>`;
 
     try {
       const brief = await window.DailyHubAI.briefTodayTrendsWithAI({
         regionLabel,
         categoryLabel: catLabel,
         editionDate: state.editionDate,
-        trends: state.data.trends || [],
-        articles: getFilteredArticles().slice(0, 14),
+        trends: state.category === "all" || state.category === "trends" ? state.data.trends || [] : [],
+        articles: getFilteredArticles(),
+        duration,
       });
       aiBriefCache[cacheKey] = brief;
       saveAiBriefCache();
-      renderAiBriefBox(brief, regionLabel, catLabel);
+      renderAiBriefBox(brief, regionLabel, catLabel, durLabel);
     } catch (err) {
       els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">❌ AIまとめに失敗しました: ${escapeHtml(err.message)}</div>`;
     } finally {
-      btn.disabled = false;
-      btn.textContent = "✨ AIで今日の30秒まとめ";
+      document.querySelectorAll("[data-cat-ai-dur]").forEach((b) => (b.disabled = false));
     }
   }
 
-  function renderAiBriefBox(brief, regionLabel, catLabel) {
+  function renderAiBriefBox(brief, regionLabel, catLabel, durLabel = "30秒") {
     els.aiBriefBox.classList.remove("hidden");
+    const deepHtml = brief.deepReport
+      ? `<div class="ai-deep-report">${escapeHtml(brief.deepReport).replace(/\n/g, "<br/>")}</div>`
+      : "";
     els.aiBriefBox.innerHTML = `
       <div class="ai-brief-head">
         <div>
-          <span class="cat-badge">✨ Gemini AI デイリーブリーフィング（${escapeHtml(regionLabel)}・${escapeHtml(catLabel)}）</span>
+          <span class="cat-badge">✨ Gemini AI まとめ【${escapeHtml(brief.durationLabel || durLabel)}版】（${escapeHtml(regionLabel)}・${escapeHtml(catLabel)}）</span>
           <h3 class="ai-brief-title">${escapeHtml(brief.headline || "今日の注目まとめ")}</h3>
         </div>
         <button type="button" class="mini-btn" id="closeAiBriefBtn">✕</button>
@@ -837,6 +890,7 @@
       <ul class="ai-brief-list">
         ${(brief.topTopics || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
       </ul>
+      ${deepHtml}
       ${brief.talkTip ? `<div class="ai-brief-tip">💬 <strong>雑談・就活の話題ヒント:</strong> ${escapeHtml(brief.talkTip)}</div>` : ""}
     `;
     document.getElementById("closeAiBriefBtn")?.addEventListener("click", () => {
@@ -853,10 +907,14 @@
       window.DailyHubAI?.openSettingsModal();
       return;
     }
+    const duration = els.modalAiDurationSelect?.value || "30s";
+    const durNames = { "30s": "30秒", "1m": "1分", "3m": "3分", "5m": "5分", "15m": "15分" };
+    const durLabel = durNames[duration] || "30秒";
+
     const btn = els.modalAiDeepBtn;
     btn.disabled = true;
-    btn.textContent = "✨ AI解析中…";
-    els.summaryStatusBadge.textContent = "✨ Gemini AI が深掘り解説を作成中…";
+    btn.textContent = `✨ ${durLabel}作成中…`;
+    els.summaryStatusBadge.textContent = `✨ Gemini AI が ${durLabel}版解説を作成中…`;
     try {
       const res = await window.DailyHubAI.summarizeArticleWithAI({
         title: item.title || item.headline || item.keyword || "",
@@ -865,11 +923,19 @@
         category: item.category || "",
         region: state.region === "world" ? "世界" : "日本",
         bullets: summary?.bullets || [],
+        duration,
       });
       if (state.activeModalItem !== item) return;
-      els.summaryStatusBadge.textContent = "✨ Gemini AI 深掘り解説";
+      els.summaryStatusBadge.textContent = `✨ Gemini AI 解説【${durLabel}版】`;
       els.modalOverview.textContent = res.overview || "";
       els.modalBullets.innerHTML = (res.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
+      if (res.deepDive && els.modalAiDeepDiveBox) {
+        els.modalAiDeepDiveBox.classList.remove("hidden");
+        els.modalAiDeepDiveBox.innerHTML = `
+          <h4 class="summary-subheading" style="margin-bottom:6px;">📖 ${escapeHtml(durLabel)}版 深掘り解説</h4>
+          <div class="ai-deep-report" style="margin:0;">${escapeHtml(res.deepDive).replace(/\n/g, "<br/>")}</div>
+        `;
+      }
       if (res.angle && els.modalAiAngleBox) {
         els.modalAiAngleBox.classList.remove("hidden");
         els.modalAiAngleBox.innerHTML = `<strong>⚡ 技術・就活・雑談目線の注目点:</strong> ${escapeHtml(res.angle)}`;
@@ -878,7 +944,7 @@
       showToast(`AI解説エラー: ${err.message}`);
     } finally {
       btn.disabled = false;
-      btn.textContent = "✨ AI深掘り解説";
+      btn.textContent = "✨ AI解説";
     }
   }
 
@@ -939,6 +1005,10 @@
     const isWorld = state.region === "world" || item.region === "world";
     const regionLabel = isWorld ? "🌍 世界" : "🇯🇵 日本";
 
+    if (els.modalAiDeepDiveBox) {
+      els.modalAiDeepDiveBox.classList.add("hidden");
+      els.modalAiDeepDiveBox.innerHTML = "";
+    }
     if (els.modalAiAngleBox) {
       els.modalAiAngleBox.classList.add("hidden");
       els.modalAiAngleBox.innerHTML = "";
@@ -1166,7 +1236,10 @@
     document.querySelectorAll(".theme-toggle-any").forEach((b) => b.addEventListener("click", toggleTheme));
     els.modalTranslateBtn?.addEventListener("click", toggleModalTranslation);
     els.modalAiDeepBtn?.addEventListener("click", runModalAiDeepSummary);
-    els.aiBriefTrendsBtn?.addEventListener("click", runAiDailyBriefing);
+    els.catAiDurationBtns?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat-ai-dur]");
+      if (btn) runAiDailyBriefing(btn.dataset.catAiDur || "30s");
+    });
 
     // Region & News Controls
     els.regionBtnJp.addEventListener("click", () => switchRegion("jp"));
@@ -1201,6 +1274,8 @@
       const btn = e.target.closest(".cat-tab");
       if (!btn) return;
       state.category = btn.dataset.category || "all";
+      els.aiBriefBox?.classList.add("hidden");
+      document.querySelectorAll("[data-cat-ai-dur]").forEach((b) => b.classList.remove("active"));
       renderCategoryTabs();
       renderDomainSpotlight();
       renderArticles();

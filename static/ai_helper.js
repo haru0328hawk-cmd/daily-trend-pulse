@@ -90,7 +90,12 @@
     }
   }
 
-  async function invokeGeminiSingle(apiKey, model, prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
+  async function invokeGeminiSingle(
+    apiKey,
+    model,
+    prompt,
+    { expectJson = false, maxOutputTokens = 750, timeoutMs = 20000 } = {}
+  ) {
     const isGemma = /^gemma/i.test(model);
     const runFetch = async (disableThinking) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
@@ -105,7 +110,7 @@
       };
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 16000);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const resp = await fetch(url, {
           method: "POST",
@@ -169,7 +174,7 @@
     }
   }
 
-  async function callGemini(prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
+  async function callGemini(prompt, { expectJson = false, maxOutputTokens = 750, timeoutMs = 22000 } = {}) {
     const apiKey = getApiKey();
     if (!apiKey) {
       throw new Error("NO_API_KEY");
@@ -177,16 +182,23 @@
 
     const currentModel = getModel();
     try {
-      const res = await invokeGeminiSingle(apiKey, currentModel, prompt, { expectJson, maxOutputTokens });
+      const res = await invokeGeminiSingle(apiKey, currentModel, prompt, {
+        expectJson,
+        maxOutputTokens,
+        timeoutMs,
+      });
       return res.text;
     } catch (primaryErr) {
       if (primaryErr.isKeyError) {
         throw new Error(formatFriendlyAiError(primaryErr.message));
       }
-      // Auto-find a working Free-Tier model in parallel (fast!) and retry once
       try {
         const found = await findFastWorkingModel(apiKey);
-        const retry = await invokeGeminiSingle(apiKey, found.model, prompt, { expectJson, maxOutputTokens });
+        const retry = await invokeGeminiSingle(apiKey, found.model, prompt, {
+          expectJson,
+          maxOutputTokens,
+          timeoutMs,
+        });
         return retry.text;
       } catch (fallbackErr) {
         throw new Error(formatFriendlyAiError(fallbackErr.message || primaryErr.message));
@@ -283,10 +295,58 @@ ${currentDraft || "（なし）"}
     return callGemini(prompt, { expectJson: false });
   }
 
+  const DURATION_SPECS = {
+    "30s": {
+      label: "30秒",
+      chars: "180〜260文字程度（30秒で読める超要点）",
+      depth: "結論と最重要ポイント3つだけを極力短く鋭くまとめる",
+      tokens: 650,
+      timeoutMs: 18000,
+    },
+    "1m": {
+      label: "1分",
+      chars: "400〜550文字程度（1分で要点＋背景がわかる）",
+      depth: "全体像・主要ポイント3〜4点・背景のひとこと解説をバランス良くまとめる",
+      tokens: 1100,
+      timeoutMs: 22000,
+    },
+    "3m": {
+      label: "3分",
+      chars: "1,000〜1,400文字程度（3分でしっかり理解できる詳細解説）",
+      depth: "なぜ今話題なのかの背景、複数トピックの具体的な中身、メリット・課題、今後の見通しまで丁寧に解説する",
+      tokens: 2200,
+      timeoutMs: 28000,
+    },
+    "5m": {
+      label: "5分",
+      chars: "1,800〜2,400文字程度（5分で読める深掘りレポート）",
+      depth: "構造的な背景分析、複数記事の横断比較、技術・市場・社会への波及効果、反対意見やリスク、実務・研究・就活に活かせる視点まで深掘りする",
+      tokens: 3400,
+      timeoutMs: 35000,
+    },
+    "15m": {
+      label: "15分",
+      chars: "3,500〜5,000文字程度（15分でじっくり読む完全特集・徹底深掘り）",
+      depth: "専門誌の特集記事レベルで徹底解説する。エグゼクティブサマリー、主要トピックごとの個別詳細分析、歴史的・技術的文脈、重要キーワード解説、今後1〜3年のシナリオ予測、面接や議論で使える深い論点集まで網羅する",
+      tokens: 6400,
+      timeoutMs: 55000,
+    },
+  };
+
   // --- News & Trends AI ---
-  async function summarizeArticleWithAI({ title, summary, source, category, region, bullets = [] }) {
-    const prompt = `あなたはテクノロジー・経済・最新トレンドに詳しいニュース解説アナリストです。
-以下の記事・トレンド情報をもとに、忙しい読者が30秒で本質を理解できる日本語の深掘り解説をJSONのみで出力してください。
+  async function summarizeArticleWithAI({
+    title,
+    summary,
+    source,
+    category,
+    region,
+    bullets = [],
+    duration = "30s",
+  }) {
+    const spec = DURATION_SPECS[duration] || DURATION_SPECS["30s"];
+    const prompt = `あなたはテクノロジー・SNSトレンド・経済に詳しいプロ解説者です。
+以下の記事・トレンド情報について、読む時間の目安【${spec.label}】（${spec.chars}）に合わせた日本語の解説を作成してください。
+深掘り方針: ${spec.depth}
 
 【対象記事】
 - タイトル: ${title || ""}
@@ -296,53 +356,77 @@ ${currentDraft || "（なし）"}
 
 【出力ルール（JSONのみ・コードブロック不要）】
 {
-  "overview": "ひとことで言うと何か（英語記事の場合は自然な日本語で1〜2文）",
+  "overview": "ひとことで言うと何か（英語記事の場合は自然な日本語で）",
   "bullets": [
-    "ポイント1（何が起きたか・核心）",
-    "ポイント2（背景や技術・ビジネス的な意味）",
-    "ポイント3（今後の展開や影響）"
+    "核心ポイント1",
+    "核心ポイント2",
+    "核心ポイント3"
   ],
-  "angle": "エンジニア・研究・就活・雑談の視点で押さえておきたい注目ポイント（1〜2文）"
+  "deepDive": "${duration === "30s" ? "簡潔な補足（1〜2文）" : `【${spec.label}版の詳細解説本文】段落分け（\\n\\n）や見出し（■）を使って読みやすく${spec.chars}のボリュームで詳述`}",
+  "angle": "エンジニア・研究・就活・雑談の視点で押さえておきたい注目ポイント"
 }`;
-    const raw = await callGemini(prompt, { expectJson: true });
+    const raw = await callGemini(prompt, {
+      expectJson: true,
+      maxOutputTokens: spec.tokens,
+      timeoutMs: spec.timeoutMs,
+    });
     const parsed = parseJsonLoose(raw);
     return {
+      duration,
+      durationLabel: spec.label,
       overview: parsed.overview || "",
       bullets: Array.isArray(parsed.bullets) ? parsed.bullets : [],
+      deepDive: parsed.deepDive || "",
       angle: parsed.angle || "",
     };
   }
 
-  async function briefTodayTrendsWithAI({ regionLabel, categoryLabel, editionDate, trends = [], articles = [] }) {
+  async function briefTodayTrendsWithAI({
+    regionLabel,
+    categoryLabel,
+    editionDate,
+    trends = [],
+    articles = [],
+    duration = "30s",
+  }) {
+    const spec = DURATION_SPECS[duration] || DURATION_SPECS["30s"];
     const trendLines = trends
-      .slice(0, 10)
+      .slice(0, 12)
       .map((t, i) => `${i + 1}. ${t.keyword} (${t.traffic || ""}) - ${t.headline || ""}`)
       .join("\n");
     const artLines = articles
-      .slice(0, 14)
-      .map((a, i) => `${i + 1}. [${a.source}] ${a.title}`)
+      .slice(0, duration === "15m" || duration === "5m" ? 25 : 14)
+      .map((a, i) => `${i + 1}. [${a.source}] ${a.title}${a.summary ? " : " + a.summary.slice(0, 80) : ""}`)
       .join("\n");
 
-    const prompt = `あなたはニュースキュレーターです。${editionDate} の「${regionLabel} / ${categoryLabel}」の最新トレンドと記事見出しから、30秒で全体像がわかる日本語ブリーフィングをJSONのみで作成してください。
+    const prompt = `あなたはプロのニュース・SNSトレンドアナリストです。
+${editionDate} の「${regionLabel} / ${categoryLabel}」について、読む時間【${spec.label}】（${spec.chars}）に合わせた日本語まとめを作成してください。
+深掘り方針: ${spec.depth}
 
-【急上昇トレンド】
+【関連トレンド】
 ${trendLines || "（なし）"}
 
-【主要記事見出し】
+【「${categoryLabel}」の最新記事一覧】
 ${artLines || "（なし）"}
 
 【出力ルール（JSONのみ・コードブロック不要）】
 {
-  "headline": "今日を一言で表すキャッチコピー（30文字以内）",
+  "headline": "今日の『${categoryLabel}』を一言で表すキャッチコピー（35文字以内）",
   "topTopics": [
-    "主要トピック1（2行以内でわかりやすく）",
-    "主要トピック2（2行以内でわかりやすく）",
-    "主要トピック3（2行以内でわかりやすく）"
+    "主要トピック1（要点をわかりやすく）",
+    "主要トピック2（要点をわかりやすく）",
+    "主要トピック3（要点をわかりやすく）"
   ],
+  "deepReport": "${duration === "30s" ? "" : `【${spec.label}版の深掘り解説本文】見出し（■）と改行（\\n\\n）を使って、${spec.chars}の充実した解説を書く`}",
   "talkTip": "今日、研究室や友人・面接の雑談で使えそうなひとこと話題（1〜2文）"
 }`;
-    const raw = await callGemini(prompt, { expectJson: true });
-    return parseJsonLoose(raw);
+    const raw = await callGemini(prompt, {
+      expectJson: true,
+      maxOutputTokens: spec.tokens,
+      timeoutMs: spec.timeoutMs,
+    });
+    const parsed = parseJsonLoose(raw);
+    return { ...parsed, duration, durationLabel: spec.label };
   }
 
   // --- English Study AI ---

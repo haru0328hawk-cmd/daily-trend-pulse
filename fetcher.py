@@ -50,6 +50,9 @@ CATEGORY_META: dict[str, dict[str, str]] = {
     "trends": {"label": "急上昇", "icon": "🔥"},
     "power_electronics": {"label": "パワエレ", "icon": "⚡"},
     "dwpt": {"label": "DWPT", "icon": "🔋"},
+    "x_twitter": {"label": "Twitter(X)", "icon": "𝕏"},
+    "instagram": {"label": "Instagram", "icon": "📸"},
+    "tiktok": {"label": "TikTok", "icon": "🎵"},
     "top": {"label": "総合", "icon": "📰"},
     "tech": {"label": "テクノロジー", "icon": "💻"},
     "business": {"label": "ビジネス", "icon": "💼"},
@@ -118,6 +121,42 @@ FEEDS_BY_REGION: dict[str, list[dict[str, str]]] = {
                 max_results=10,
             ),
             "kind": "arxiv",
+        },
+        {
+            "id": "jp_x_twitter",
+            "name": "Twitter(X) トレンド (JP)",
+            "category": "x_twitter",
+            "url": _gnews_search_url(
+                '("Xトレンド" OR "Twitter トレンド" OR "Xで話題" OR "X バズ" OR "旧Twitter") when:3d',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "jp_instagram",
+            "name": "Instagram トレンド (JP)",
+            "category": "instagram",
+            "url": _gnews_search_url(
+                '(インスタグラム OR インスタ OR Instagram) (話題 OR 流行 OR トレンド OR バズ OR リール) when:7d',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "jp_tiktok",
+            "name": "TikTok トレンド (JP)",
+            "category": "tiktok",
+            "url": _gnews_search_url(
+                'TikTok (流行 OR バズ OR トレンド OR 話題 OR 音源 OR ダンス) when:7d',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
         },
         {
             "id": "jp_nhk_top",
@@ -234,6 +273,42 @@ FEEDS_BY_REGION: dict[str, list[dict[str, str]]] = {
                 max_results=12,
             ),
             "kind": "arxiv",
+        },
+        {
+            "id": "world_x_twitter",
+            "name": "Twitter(X) Trends (Global)",
+            "category": "x_twitter",
+            "url": _gnews_search_url(
+                '("trending on X" OR "viral on Twitter" OR "X trending" OR "Twitter viral") when:3d',
+                "en-US",
+                "US",
+                "US:en",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "world_instagram",
+            "name": "Instagram Trends (Global)",
+            "category": "instagram",
+            "url": _gnews_search_url(
+                '("Instagram trend" OR "viral on Instagram" OR "Instagram Reels") when:7d',
+                "en-US",
+                "US",
+                "US:en",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "world_tiktok",
+            "name": "TikTok Trends (Global)",
+            "category": "tiktok",
+            "url": _gnews_search_url(
+                '("TikTok trend" OR "viral on TikTok" OR "TikTok viral") when:7d',
+                "en-US",
+                "US",
+                "US:en",
+            ),
+            "kind": "google_news",
         },
         {
             "id": "world_bbc_top",
@@ -763,11 +838,14 @@ def parse_feed_xml(xml_bytes: bytes, feed_cfg: dict[str, str]) -> tuple[list[dic
             if desc_clean.lower().startswith(title[:20].lower()):
                 desc_clean = ""
             art_id = make_item_id(title, link)
-            badge = (
-                "⚡ パワエレ"
-                if category == "power_electronics"
-                else ("🔋 DWPT" if category == "dwpt" else "📰 注目")
-            )
+            badge_map = {
+                "power_electronics": "⚡ パワエレ",
+                "dwpt": "🔋 DWPT",
+                "x_twitter": "𝕏 Xで話題",
+                "instagram": "📸 インスタ",
+                "tiktok": "🎵 TikTok",
+            }
+            badge = badge_map.get(category, "📰 注目")
             articles.append(
                 {
                     "id": art_id,
