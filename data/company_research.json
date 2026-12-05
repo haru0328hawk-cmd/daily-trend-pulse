@@ -1,7 +1,7 @@
 {
   "トヨタ自動車": {
     "company": "トヨタ自動車",
-    "fetched_at": "2026-12-05T22:33:50.584891+09:00",
+    "fetched_at": "2026-12-05T22:39:52.136066+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -93,12 +93,6 @@
         "published_at": "2026-06-15T16:00:00+09:00"
       },
       {
-        "title": "トヨタ自動車、正社員の平均年収初の「1000万円超え」［新聞ウォッチ］",
-        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB0ckMxRGdjMnk0WVBDemVVUVBvV2ZpQ2tCdnRCdl9fekFtdTk3U2lMX3VjVkhNY09oak5SS1F6LXlTUHdjTGw0Q3N4cm1Mcm43MkQxSEZzbG5xZU80NF9J?oc=5",
-        "source": "レスポンス（Response.jp）",
-        "published_at": "2026-06-16T16:00:00+09:00"
-      },
-      {
         "title": "トヨタ、来春闘の協議開始を12月に前倒し 労使の議論深める狙い",
         "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1ic29uTUhLSFB1VlBsalZhWS1zaTBsWnAtWlBjdElUUnNsM0FCcE9WVGdKbTlxSlVtLUVuV0FiWlJ0ZExaRHltWGp3VmNhc09mZDVLcm02d3BYZ3c4c2hUWWhrTDcwYlk?oc=5",
         "source": "朝日新聞",
@@ -109,6 +103,12 @@
         "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9YeHBraElIUk5uLUhDYkdRSGZYaGtfTmFMR1E3WTVsNmpwcVVDQWg2UTUzOGUyTGlKQVNuR1V6ZHR0N0FCNHJmWURqY1JxVXliY3pzajlBdHBvWC00ZVZUTnJIcmFud0ljMkFjQUFMa2QwbXZUWnp2SDJtMnZqOFE?oc=5",
         "source": "Yahoo!ニュース",
         "published_at": "2026-11-12T17:00:00+09:00"
+      },
+      {
+        "title": "トヨタ自動車、正社員の平均年収初の「1000万円超え」［新聞ウォッチ］",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB0ckMxRGdjMnk0WVBDemVVUVBvV2ZpQ2tCdnRCdl9fekFtdTk3U2lMX3VjVkhNY09oak5SS1F6LXlTUHdjTGw0Q3N4cm1Mcm43MkQxSEZzbG5xZU80NF9J?oc=5",
+        "source": "レスポンス（Response.jp）",
+        "published_at": "2026-06-16T16:00:00+09:00"
       },
       {
         "title": "【2026年版】自動車メーカーの平均年収ランキング｜トヨタ1006万円が首位、ホンダ・日産・スズキなど8社比較 【元機関投資家監修】有価証券報告書でみる自動車大手の給料。平均年齢40〜41歳の5社でも最大約242万円の差、減益で年収が下がった会社も | LIMO | くらしとお",
@@ -126,7 +126,7 @@
   },
   "三菱電機": {
     "company": "三菱電機",
-    "fetched_at": "2026-12-05T22:33:51.041697+09:00",
+    "fetched_at": "2026-12-05T22:39:52.763694+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -212,22 +212,22 @@
         "published_at": "2026-09-28T16:00:00+09:00"
       },
       {
-        "title": "三菱電機ビルソリューションズの30代後半、係長級の年収は？【1万件の口コミ情報データ】",
-        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1IaG1yaDZkbVcwUTdaN3FOaDhzMmlYX1ZwQTJmcHFMRFpOSFV1Sk13SC0zcUNxcVVPWUtXZ20xaG9UamlIeEN5NXNpRkw?oc=5",
+        "title": "三菱電機の40代前半、課長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
+        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1haWZ3VTQ3OTBpNHFoMTdMV1p2YXZVVmVkWXNvVGFFNklDZnJ4MDdTTG03cXVwRWZJdGtuckkyczZPQ25WSjNqemVCYlc?oc=5",
         "source": "ダイヤモンド・オンライン",
-        "published_at": "2026-11-10T17:00:00+09:00"
-      },
-      {
-        "title": "インタビュー／三菱電機住環境研究開発センター長・野本宗氏 空調冷熱機器 模擬ツールで効率設計",
-        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE52Tm9PQzJKMmg0ckU2aTNPZEhrUUlUR0htNmd1MEVBQ0xoNjlZaDNka002ajVwbFdVUENtVVZjS1M2d2ZxbzBuamdHNXZ3Ni1qYV9YNkF2WXU?oc=5",
-        "source": "日刊工業新聞",
-        "published_at": "2026-08-12T16:00:00+09:00"
+        "published_at": "2026-09-30T16:00:00+09:00"
       },
       {
         "title": "満額回答相次ぐ2026年春闘、パナソニックや三菱電機などの“黒字リストラ企業”も過去最高の賃上げ～ビジネスパーソンのための春闘の基礎知識",
         "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9LZm1hejlOVXBhbXozd3pCekUxamtaOUVuMEl3Zm1BVDNMZTBJcTdpTTZIZm1YUVFvRlhCVXFfVEM2WGN4cV9R?oc=5",
         "source": "日本人材ニュースONLINE",
         "published_at": "2026-03-23T16:00:00+09:00"
+      },
+      {
+        "title": "インタビュー／三菱電機住環境研究開発センター長・野本宗氏 空調冷熱機器 模擬ツールで効率設計",
+        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE52Tm9PQzJKMmg0ckU2aTNPZEhrUUlUR0htNmd1MEVBQ0xoNjlZaDNka002ajVwbFdVUENtVVZjS1M2d2ZxbzBuamdHNXZ3Ni1qYV9YNkF2WXU?oc=5",
+        "source": "日刊工業新聞",
+        "published_at": "2026-08-12T16:00:00+09:00"
       },
       {
         "title": "三菱電機、中性原子型量子コンピュータを高速制御 - 10万量子ビット級で計画作成時間97%減",
@@ -251,7 +251,7 @@
   },
   "デンソー": {
     "company": "デンソー",
-    "fetched_at": "2026-12-05T22:33:51.523590+09:00",
+    "fetched_at": "2026-12-05T22:39:53.403870+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -361,10 +361,10 @@
         "published_at": "2026-08-26T16:00:00+09:00"
       },
       {
-        "title": "デンソーの60代前半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
-        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1fUldQeGFNUVluNjFyb1NzaG5YQ2Y1WExMWEEtX29sQi1aQzRIeDB6STU0LXdoYnN2TXRDREZ6VGVMczAwelh5eG5vUHI?oc=5",
-        "source": "ダイヤモンド・オンライン",
-        "published_at": "2026-10-16T16:00:00+09:00"
+        "title": "EVの弱点は補えるのか デンソーと東大が挑む新技術 一筆多論 論説副委員長・高橋俊一",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9Iclgtc25yU1ZfQV9wSGRPX2dfLVk3RVY1aGxxazkzN3BwTlRRVkVMT21aYlhCaTNfdGEzM3RQd2hNSUh1YUFOWFB3bWRwU1pxaDJLUlNqNHNVUURnWEJwbXctZjlZb1Q4blVmRGpiUXE3Wlpvd0E?oc=5",
+        "source": "産経ニュース",
+        "published_at": "2026-05-26T16:00:00+09:00"
       }
     ],
     "links": {
@@ -376,7 +376,7 @@
   },
   "日立製作所": {
     "company": "日立製作所",
-    "fetched_at": "2026-12-05T22:33:51.999844+09:00",
+    "fetched_at": "2026-12-05T22:39:54.002704+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -501,7 +501,7 @@
   },
   "ソニーグループ": {
     "company": "ソニーグループ",
-    "fetched_at": "2026-12-05T22:33:52.452678+09:00",
+    "fetched_at": "2026-12-05T22:39:54.529317+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -626,7 +626,7 @@
   },
   "パナソニック": {
     "company": "パナソニック",
-    "fetched_at": "2026-12-05T22:33:52.929936+09:00",
+    "fetched_at": "2026-12-05T22:39:55.037515+09:00",
     "wiki_summary": "",
     "intern": [
       {
