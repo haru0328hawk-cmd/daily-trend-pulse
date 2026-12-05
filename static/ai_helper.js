@@ -3,7 +3,10 @@
 
   const STORAGE_GEMINI_KEY = "daily_hub_gemini_key_v1";
   const STORAGE_GEMINI_MODEL = "daily_hub_gemini_model_v1";
-  const DEFAULT_MODEL = "gemini-3.8-flash";
+  const DEFAULT_MODEL = "gemini-2.5-flash-lite";
+
+  const EXCLUDE_MODEL_RE =
+    /image|audio|tts|live|embedding|aqa|bisociat|omni|robotics|computer-use|learnlm|veo|imagen|gemini-1\.|gemini-2\.0/i;
 
   function getApiKey() {
     try {
@@ -26,7 +29,7 @@
   function getModel() {
     try {
       const saved = (localStorage.getItem(STORAGE_GEMINI_MODEL) || "").trim();
-      if (!saved || /gemini-2\.0|gemini-1\./i.test(saved)) return DEFAULT_MODEL;
+      if (!saved || EXCLUDE_MODEL_RE.test(saved)) return DEFAULT_MODEL;
       return saved;
     } catch {
       return DEFAULT_MODEL;
@@ -41,7 +44,18 @@
     }
   }
 
-  async function discoverAvailableFlashModels(apiKey) {
+  function formatFriendlyAiError(rawMsg) {
+    const s = String(rawMsg || "");
+    if (/api key|permission|invalid_argument.*key/i.test(s)) {
+      return "APIキーが無効です。「⚙️ AI設定」でキーを確認してください。";
+    }
+    if (/quota|rate-limit|limit:\s*0|429/i.test(s)) {
+      return "このAPIキーの無料枠上限に達しているか、無料枠対象外モデルでした。「⚙️ AI設定」で「テストして保存」を押すと無料枠で使えるモデルを自動検出します。";
+    }
+    return s.length > 140 ? s.slice(0, 140) + "…" : s;
+  }
+
+  async function discoverFreeTierFriendlyModels(apiKey) {
     try {
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
@@ -52,42 +66,33 @@
         .filter(
           (m) =>
             Array.isArray(m.supportedGenerationMethods) &&
-            m.supportedGenerationMethods.includes("generateContent") &&
-            /gemini/i.test(m.name || "")
+            m.supportedGenerationMethods.includes("generateContent")
         )
-        .map((m) => (m.name || "").replace(/^models\//, ""));
-      // Prefer newest flash models first, excluding retired 1.x/2.0 models
-      const flash = models
-        .filter(
-          (n) =>
-            /flash/i.test(n) &&
-            !/image|audio|tts|live|embedding|gemini-1\.|gemini-2\.0/i.test(n)
-        )
-        .sort()
-        .reverse();
-      return flash.length ? flash : models.filter((n) => !/gemini-1\.|gemini-2\.0/i.test(n)).slice(0, 5);
+        .map((m) => (m.name || "").replace(/^models\//, ""))
+        .filter((n) => n && !EXCLUDE_MODEL_RE.test(n));
+
+      const score = (n) => {
+        const l = n.toLowerCase();
+        if (l === "gemini-2.5-flash-lite") return 1;
+        if (l === "gemini-flash-lite-latest") return 2;
+        if (/flash-lite/.test(l)) return 3;
+        if (l === "gemini-2.5-flash") return 4;
+        if (l === "gemini-flash-latest") return 5;
+        if (/gemini-3.*flash/.test(l)) return 6;
+        if (/flash/.test(l)) return 7;
+        if (/gemma-3-27b|gemma-3-12b/.test(l)) return 8;
+        if (/gemma/.test(l)) return 9;
+        return 20;
+      };
+      return models.sort((a, b) => score(a) - score(b));
     } catch {
       return [];
     }
   }
 
-  async function callGemini(prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
-    const apiKey = getApiKey();
-    if (!apiKey) {
-      throw new Error("NO_API_KEY");
-    }
-
-    const primaryModel = getModel();
-    const initialCandidates = Array.from(
-      new Set(
-        [primaryModel, "gemini-3.8-flash", "gemini-2.5-flash"].filter(
-          (m) => m && !/gemini-2\.0|gemini-1\./i.test(m)
-        )
-      )
-    );
-    let lastError = null;
-
-    const invokeOnce = async (model, disableThinking) => {
+  async function invokeGeminiSingle(apiKey, model, prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
+    const isGemma = /^gemma/i.test(model);
+    const runFetch = async (disableThinking) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
         model
       )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -95,12 +100,12 @@
       const generationConfig = {
         temperature: 0.7,
         maxOutputTokens,
-        ...(expectJson ? { responseMimeType: "application/json" } : {}),
-        ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(expectJson && !isGemma ? { responseMimeType: "application/json" } : {}),
+        ...(disableThinking && !isGemma ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       };
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
+      const timer = setTimeout(() => controller.abort(), 16000);
       try {
         const resp = await fetch(url, {
           method: "POST",
@@ -118,65 +123,75 @@
       }
     };
 
-    const tryModels = async (modelList) => {
-      for (const model of modelList) {
-        try {
-          // Try fast low-latency mode (thinkingBudget: 0) first
-          let res = await invokeOnce(model, true);
-          // If this specific model doesn't allow thinkingBudget: 0, retry same model with default config
-          if (
-            !res.ok &&
-            res.status === 400 &&
-            /thinking/i.test(res.data?.error?.message || "")
-          ) {
-            res = await invokeOnce(model, false);
-          }
+    let res = await runFetch(true);
+    if (!res.ok && res.status === 400 && /thinking|response_mime|json/i.test(res.data?.error?.message || "")) {
+      res = await runFetch(false);
+    }
+    if (!res.ok) {
+      const msg = res.data?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(`[${model}] ${msg}`);
+      err.status = res.status;
+      err.isKeyError = (res.status === 400 || res.status === 401 || res.status === 403) && /api key|permission/i.test(msg);
+      throw err;
+    }
+    const text =
+      res.data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim() || "";
+    if (!text) throw new Error(`[${model}] 空の応答でした`);
+    return { model, text };
+  }
 
-          if (!res.ok) {
-            const msg = res.data?.error?.message || `HTTP ${res.status}`;
-            if (
-              (res.status === 400 || res.status === 401 || res.status === 403) &&
-              /api key|permission/i.test(msg)
-            ) {
-              throw new Error(`APIキーエラー: ${msg}`);
-            }
-            lastError = new Error(`[${model}] ${msg}`);
-            continue;
-          }
+  async function findFastWorkingModel(apiKey) {
+    const discovered = await discoverFreeTierFriendlyModels(apiKey);
+    const pool = Array.from(
+      new Set([
+        ...discovered.slice(0, 6),
+        "gemini-2.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-2.5-flash",
+        "gemini-3.8-flash",
+        "gemma-3-27b-it",
+      ])
+    ).slice(0, 8);
 
-          const text =
-            res.data?.candidates?.[0]?.content?.parts
-              ?.map((p) => p.text || "")
-              .join("")
-              .trim() || "";
-          if (!text) {
-            lastError = new Error(`[${model}] AIからの応答が空でした`);
-            continue;
-          }
-          if (model !== getModel()) {
-            setModel(model);
-          }
-          return text;
-        } catch (err) {
-          if (String(err.message || "").startsWith("APIキーエラー")) throw err;
-          lastError = err.name === "AbortError" ? new Error(`[${model}] タイムアウトしました`) : err;
-        }
-      }
-      return null;
-    };
+    // Race all candidates in parallel -> picks the fastest Free-Tier-working model in ~1-2s!
+    try {
+      const winner = await Promise.any(
+        pool.map((m) => invokeGeminiSingle(apiKey, m, "Reply with OK only.", { maxOutputTokens: 16 }))
+      );
+      setModel(winner.model);
+      return { model: winner.model, available: discovered };
+    } catch (aggErr) {
+      const first = aggErr?.errors?.[0] || aggErr;
+      throw new Error(formatFriendlyAiError(first?.message || "利用可能な無料モデルが見つかりませんでした"));
+    }
+  }
 
-    const firstRes = await tryModels(initialCandidates);
-    if (firstRes !== null) return firstRes;
-
-    const discovered = (await discoverAvailableFlashModels(apiKey)).filter(
-      (m) => !initialCandidates.includes(m)
-    );
-    if (discovered.length) {
-      const secondRes = await tryModels(discovered.slice(0, 3));
-      if (secondRes !== null) return secondRes;
+  async function callGemini(prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      throw new Error("NO_API_KEY");
     }
 
-    throw lastError || new Error("Gemini API 呼び出しに失敗しました");
+    const currentModel = getModel();
+    try {
+      const res = await invokeGeminiSingle(apiKey, currentModel, prompt, { expectJson, maxOutputTokens });
+      return res.text;
+    } catch (primaryErr) {
+      if (primaryErr.isKeyError) {
+        throw new Error(formatFriendlyAiError(primaryErr.message));
+      }
+      // Auto-find a working Free-Tier model in parallel (fast!) and retry once
+      try {
+        const found = await findFastWorkingModel(apiKey);
+        const retry = await invokeGeminiSingle(apiKey, found.model, prompt, { expectJson, maxOutputTokens });
+        return retry.text;
+      } catch (fallbackErr) {
+        throw new Error(formatFriendlyAiError(fallbackErr.message || primaryErr.message));
+      }
+    }
   }
 
   function buildStoryPromptText({ title, body, audience, style = "standard" }) {
@@ -208,11 +223,27 @@
 }`;
   }
 
+  function parseJsonLoose(raw) {
+    const cleaned = String(raw || "")
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start >= 0 && end > start) {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+      throw new Error("AI応答のJSON解析に失敗しました");
+    }
+  }
+
   async function polishStory({ title, body, audience, style = "standard" }) {
     const prompt = buildStoryPromptText({ title, body, audience, style });
     const raw = await callGemini(prompt, { expectJson: true });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    const parsed = JSON.parse(cleaned);
+    const parsed = parseJsonLoose(raw);
     return {
       outline: {
         hook: parsed.hook || "",
@@ -274,8 +305,7 @@ ${currentDraft || "（なし）"}
   "angle": "エンジニア・研究・就活・雑談の視点で押さえておきたい注目ポイント（1〜2文）"
 }`;
     const raw = await callGemini(prompt, { expectJson: true });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    const parsed = JSON.parse(cleaned);
+    const parsed = parseJsonLoose(raw);
     return {
       overview: parsed.overview || "",
       bullets: Array.isArray(parsed.bullets) ? parsed.bullets : [],
@@ -312,8 +342,7 @@ ${artLines || "（なし）"}
   "talkTip": "今日、研究室や友人・面接の雑談で使えそうなひとこと話題（1〜2文）"
 }`;
     const raw = await callGemini(prompt, { expectJson: true });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    return JSON.parse(cleaned);
+    return parseJsonLoose(raw);
   }
 
   // --- English Study AI ---
@@ -335,8 +364,7 @@ ${passage}
   "studyTip": "音読・シャドーイングで意識すると一気に上手くなるコツ（1〜2文）"
 }`;
     const raw = await callGemini(prompt, { expectJson: true });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    return JSON.parse(cleaned);
+    return parseJsonLoose(raw);
   }
 
   async function coachEnglishSpeakingWithAI({ theme, userSentence }) {
@@ -356,8 +384,7 @@ ${userSentence}
   "replyJa": "replyEn の日本語訳"
 }`;
     const raw = await callGemini(prompt, { expectJson: true });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    return JSON.parse(cleaned);
+    return parseJsonLoose(raw);
   }
 
   async function generateCustomEnglishLessonWithAI({ topic, editionDate }) {
@@ -396,8 +423,7 @@ ${userSentence}
   ]
 }`;
     const raw = await callGemini(prompt, { expectJson: true, maxOutputTokens: 1600 });
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    const tpl = JSON.parse(cleaned);
+    const tpl = parseJsonLoose(raw);
     const idPrefix = `${editionDate}-ai-${Date.now().toString(36).slice(-4)}`;
     const vocab = tpl.reading?.vocab || [];
     const testItems = [
@@ -525,18 +551,27 @@ ${userSentence}
       setModel(model);
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = "接続テスト中…";
+        saveBtn.textContent = "最適モデルを検出中…";
       }
-      if (statusMsg) statusMsg.textContent = "Gemini API への接続を確認しています…";
+      if (statusMsg) statusMsg.textContent = "無料枠で使える最速モデルを並列スキャンしています…";
 
       try {
-        await callGemini("OKとだけ返答してください。", { expectJson: false });
+        const found = await findFastWorkingModel(key);
+        if (modelSelect) {
+          if (!Array.from(modelSelect.options).some((o) => o.value === found.model)) {
+            const opt = document.createElement("option");
+            opt.value = found.model;
+            opt.textContent = `${found.model}（自動検出・無料枠OK）`;
+            modelSelect.prepend(opt);
+          }
+          modelSelect.value = found.model;
+        }
         updateAiStatusBadges();
-        if (statusMsg) statusMsg.textContent = "✅ 接続成功！この端末に保存しました（外出先スマホでも動作します）";
-        window.TrendPulseToast?.("✨ Gemini AI の設定が完了しました！");
-        setTimeout(closeSettingsModal, 900);
+        if (statusMsg) statusMsg.textContent = `✅ 接続成功！使用モデル: ${found.model}（この端末に保存済）`;
+        window.TrendPulseToast?.(`✨ 接続成功（${found.model}）！`);
+        setTimeout(closeSettingsModal, 1100);
       } catch (err) {
-        if (statusMsg) statusMsg.textContent = `❌ 接続に失敗しました: ${err.message}`;
+        if (statusMsg) statusMsg.textContent = `❌ ${err.message}`;
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
