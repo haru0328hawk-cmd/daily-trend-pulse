@@ -41,6 +41,7 @@ from fetcher import (
 from qr_svg import generate_qr_svg
 from scheduler import DailyUpdateScheduler
 from summarizer import TrendSummarizer
+from translator import EnToJaTranslator
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -139,6 +140,7 @@ class TrendPulseServer(ThreadingHTTPServer):
         self.scheduler = scheduler
         self.static_dir = static_dir
         self.summarizer = summarizer or TrendSummarizer()
+        self.translator = EnToJaTranslator(cache_path=scheduler.data_dir / "trans_cache.json")
         super().__init__(server_address, TrendPulseHandler)
 
 
@@ -220,6 +222,29 @@ class TrendPulseHandler(BaseHTTPRequestHandler):
         if path.startswith("/static/"):
             rel = path[len("/static/") :]
             self._send_file(self.server.static_dir / rel)
+            return
+
+        if path == "/api/job-news":
+            snap = self.server.scheduler.get_snapshot(None)
+            items = snap.get("job_news", []) if snap else []
+            self._send_json(
+                {
+                    "edition_date": snap.get("edition_date") if snap else None,
+                    "updated_at": snap.get("updated_at") if snap else None,
+                    "items": items,
+                }
+            )
+            return
+
+        if path == "/api/userdata":
+            ud_path = self.server.scheduler.data_dir / "user_workspace.json"
+            if ud_path.is_file():
+                try:
+                    self._send_json(json.loads(ud_path.read_text(encoding="utf-8")))
+                    return
+                except Exception:
+                    pass
+            self._send_json({})
             return
 
         if path == "/api/tts":
@@ -421,6 +446,44 @@ class TrendPulseHandler(BaseHTTPRequestHandler):
                     "status": self.server.scheduler.get_status(),
                 }
             )
+            return
+
+        if parsed.path == "/api/translate":
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw = self.rfile.read(min(length, 65536)) if length > 0 else b"{}"
+            try:
+                body = json.loads(raw.decode("utf-8"))
+            except Exception:
+                self._send_json({"error": "invalid json"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            texts = body.get("texts")
+            if isinstance(texts, list):
+                cleaned = [str(t)[:1200] for t in texts[:20]]
+                translated = [self.server.translator.translate_one(t) for t in cleaned]
+                self.server.translator.save_cache()
+                self._send_json({"translations": translated})
+                return
+            single = str(body.get("text", ""))[:1200]
+            out = self.server.translator.translate_one(single)
+            self.server.translator.save_cache()
+            self._send_json({"translation": out})
+            return
+
+        if parsed.path == "/api/userdata":
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw = self.rfile.read(min(length, 524288)) if length > 0 else b"{}"
+            try:
+                body = json.loads(raw.decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise ValueError("not dict")
+                ud_path = self.server.scheduler.data_dir / "user_workspace.json"
+                ud_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = ud_path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+                tmp.replace(ud_path)
+                self._send_json({"ok": True})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
 
         self.send_error(HTTPStatus.NOT_FOUND, "Not found")

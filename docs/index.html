@@ -10,14 +10,14 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>Daily Hub — トレンド＆ニュース / 毎日英語アプリ</title>
+  <title>Daily Hub — トレンド・英語・スケジュール・就活・メモ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- ==================== VIEW 1: PORTAL / APP LAUNCHER ==================== -->
+  <!-- ==================== VIEW 1: PORTAL / 5-APP LAUNCHER ==================== -->
   <div id="portalView" class="portal-view">
     <header class="portal-topbar">
       <div class="container portal-topbar-inner">
@@ -50,27 +50,29 @@
 
     <main class="container portal-main">
       <div class="portal-hero">
-        <h1 class="portal-heading">今日はどちらを開きますか？</h1>
+        <h1 class="portal-heading">今日はどれを開きますか？</h1>
         <p class="portal-sub">
-          日本＆世界の最新トレンド・パワエレ・DWPTニュース、または毎日の英語トレーニング（話す・聞く・読む＋7日後復習テスト）を選んでください。
+          トレンド・英語勉強・スケジュール・就活・なんでもメモをひとつに集約。毎日 0:00 に最新状態へ自動更新されます。
         </p>
       </div>
 
-      <div class="launcher-grid">
-        <button type="button" class="launcher-card launcher-news" id="launchNewsBtn">
+      <div class="launcher-grid launcher-grid-5">
+        <!-- 1. Trends -->
+        <button type="button" class="launcher-card launcher-news" data-open-view="news">
           <div class="launcher-card-top">
             <div class="launcher-icon news">📰</div>
             <span class="launcher-pill" id="portalNewsBadge">毎日0:00自動更新</span>
           </div>
-          <h2 class="launcher-title">TrendPulse — トレンド＆ニュース</h2>
+          <h2 class="launcher-title">トレンド＆ニュース</h2>
           <p class="launcher-desc">
-            日本＆世界の急上昇トレンド、⚡パワエレ、🔋DWPTニュース＆arXiv論文を毎日自動収集。カードをクリックすると要約と関連ニュースが表示されます。
+            日本＆世界（クリックで日本語訳）・⚡パワエレ・🔋DWPT・arXiv論文。クリックで要約表示。
           </p>
           <div class="launcher-meta" id="portalNewsMeta">最新号を読み込み中…</div>
-          <div class="launcher-cta">トレンド＆ニュースを開く →</div>
+          <div class="launcher-cta">開く →</div>
         </button>
 
-        <button type="button" class="launcher-card launcher-english" id="launchEnglishBtn">
+        <!-- 2. Daily English -->
+        <button type="button" class="launcher-card launcher-english" data-open-view="english">
           <div class="launcher-card-top">
             <div class="launcher-icon english">🎓</div>
             <div class="launcher-pill-group">
@@ -78,13 +80,61 @@
               <span class="launcher-pill">話す・聞く・読む</span>
             </div>
           </div>
-          <h2 class="launcher-title">Daily English — 毎日英語アプリ</h2>
+          <h2 class="launcher-title">英語勉強</h2>
           <p class="launcher-desc">
-            毎日新しいテーマで「📖 読む・🎧 聞く・🗣️ 話す」を練習。7日後に自動で復習テストを出題し、できなかった問題はさらに7日後に再テストします。
+            ネイティブ音声で毎日練習。7日後に復習テストを出題し、できなかった問題は7日後に再テスト。
           </p>
           <div class="launcher-meta" id="portalEnglishMeta">今日のレッスンを読み込み中…</div>
-          <div class="launcher-cta">英語トレーニングを始める →</div>
+          <div class="launcher-cta">開く →</div>
         </button>
+
+        <!-- 3. Schedule & ToDo -->
+        <button type="button" class="launcher-card launcher-schedule" data-open-view="schedule">
+          <div class="launcher-card-top">
+            <div class="launcher-icon schedule">📅</div>
+            <span class="launcher-pill" id="portalScheduleBadge">今日 0件</span>
+          </div>
+          <h2 class="launcher-title">スケジュール</h2>
+          <p class="launcher-desc">
+            日別の予定、その日までにやらないといけない締切タスク、予定と無関係のやることリストを管理。
+          </p>
+          <div class="launcher-meta" id="portalScheduleMeta">読み込み中…</div>
+          <div class="launcher-cta">開く →</div>
+        </button>
+
+        <!-- 4. Job Hunting -->
+        <button type="button" class="launcher-card launcher-job" data-open-view="job">
+          <div class="launcher-card-top">
+            <div class="launcher-icon job">💼</div>
+            <span class="launcher-pill" id="portalJobBadge">登録 0社</span>
+          </div>
+          <h2 class="launcher-title">就活</h2>
+          <p class="launcher-desc">
+            登録企業のインターン・早期選考・本選考・募集要項・給料・休みを比較管理＆毎日最新就活ニュース。
+          </p>
+          <div class="launcher-meta" id="portalJobMeta">読み込み中…</div>
+          <div class="launcher-cta">開く →</div>
+        </button>
+
+        <!-- 5. Quick Memo -->
+        <button type="button" class="launcher-card launcher-memo" data-open-view="memo">
+          <div class="launcher-card-top">
+            <div class="launcher-icon memo">📝</div>
+            <span class="launcher-pill" id="portalMemoBadge">0件</span>
+          </div>
+          <h2 class="launcher-title">メモ</h2>
+          <p class="launcher-desc">
+            ほしいものリスト（合計金額計算つき）・アイデア・研究メモ・今日のひとことログを何でも保存。
+          </p>
+          <div class="launcher-meta" id="portalMemoMeta">読み込み中…</div>
+          <div class="launcher-cta">開く →</div>
+        </button>
+      </div>
+
+      <div class="portal-backup-bar">
+        <button type="button" class="btn btn-small" id="exportHubBackupBtn">💾 スケジュール・就活・メモをバックアップ</button>
+        <label class="btn btn-small" for="importHubBackupInput">📂 バックアップから復元</label>
+        <input id="importHubBackupInput" type="file" accept=".json" class="hidden" />
       </div>
     </main>
   </div>
@@ -94,7 +144,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand">
-          <button id="newsHomeBtn" class="btn btn-small home-switch-btn" type="button" title="アプリ選択画面に戻る">🏠 ホーム</button>
+          <button class="btn btn-small home-switch-btn" type="button" data-open-view="portal" title="ホームに戻る">🏠 ホーム</button>
           <div class="brand-mark" aria-hidden="true">TP</div>
           <div>
             <div class="brand-title-row">
@@ -106,8 +156,6 @@
         </div>
 
         <div class="header-controls">
-          <button id="switchToEnglishBtn" class="btn btn-small" type="button" title="英語勉強アプリへ切替">🎓 英語アプリ</button>
-
           <!-- Region Switcher -->
           <div class="region-switcher" role="group" aria-label="地域切替">
             <button type="button" class="region-btn active" data-region="jp" id="regionBtnJp">🇯🇵 日本</button>
@@ -125,18 +173,15 @@
             <select id="archiveSelect" class="archive-select" title="日別アーカイブを切り替え">
               <option value="">今日</option>
             </select>
-
             <button id="refreshBtn" class="btn btn-primary" type="button" title="今すぐ最新ニュースを取得">
               <span class="btn-icon" id="refreshIcon">↻</span>
               <span>更新</span>
             </button>
-
             <button id="mobileBtn" class="btn" type="button" title="スマホから見る（QRコード表示）">
               <span>📱</span>
               <span class="mobile-btn-text">スマホ</span>
             </button>
-
-            <button id="themeToggle" class="btn btn-icon-only" type="button" title="ダーク / ライトテーマ切替" aria-label="テーマ切替">
+            <button id="themeToggle" class="btn btn-icon-only" type="button" title="テーマ切替" aria-label="テーマ切替">
               <span id="themeIcon" class="theme-icon-sync">🌙</span>
             </button>
           </div>
@@ -155,7 +200,7 @@
           <div class="section-title-group">
             <h2 id="trendsHeading" class="section-title">🔥 いま急上昇のトレンド</h2>
             <span class="meta-chip" id="trendCountChip">0件</span>
-            <span class="hint-chip">クリックで要約を表示</span>
+            <span class="hint-chip" id="trendHintChip">クリックで要約を表示</span>
           </div>
           <div class="section-meta" id="lastUpdatedMeta">最終更新: --:--</div>
         </div>
@@ -209,7 +254,7 @@
         <div id="emptyState" class="empty-state hidden">
           <div class="empty-emoji">🔎</div>
           <h3>該当するニュースが見つかりませんでした</h3>
-          <p>検索キーワードやカテゴリ・地域（日本／世界）を変更するか、「更新」ボタンを押して最新記事を取得してください。</p>
+          <p>検索キーワードやカテゴリ・地域（日本／世界）を変更するか、「更新」ボタンを押してください。</p>
           <button id="resetFilterBtn" class="btn btn-primary" type="button">フィルタをリセット</button>
         </div>
       </section>
@@ -229,8 +274,7 @@
               <div>
                 <h4>自動更新スケジュール</h4>
                 <p class="schedule-desc">
-                  ローカル時刻が <strong>00:00</strong> に切り替わると、自動で
-                  <strong>日本版・世界版（パワエレ・DWPT・arXiv論文含む）</strong>および<strong>英語レッスン</strong>を更新します。
+                  毎日 <strong>00:00</strong> に自動で日本版・世界版（日本語訳付き）・パワエレ・DWPT・英語レッスン・就活ニュースを更新します。
                 </p>
                 <ul id="updateLogList" class="update-log-list"></ul>
               </div>
@@ -242,7 +286,7 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>TrendPulse — Daily Auto-Updating News, Power Electronics &amp; DWPT Dashboard</span>
+        <span>Daily Hub — TrendPulse</span>
         <span id="footerClock"></span>
       </div>
     </footer>
@@ -253,7 +297,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand">
-          <button id="engHomeBtn" class="btn btn-small home-switch-btn" type="button" title="アプリ選択画面に戻る">🏠 ホーム</button>
+          <button class="btn btn-small home-switch-btn" type="button" data-open-view="portal">🏠 ホーム</button>
           <div class="brand-mark english-mark" aria-hidden="true">EN</div>
           <div>
             <div class="brand-title-row">
@@ -265,7 +309,6 @@
         </div>
 
         <div class="header-controls">
-          <button id="switchToNewsBtn" class="btn btn-small" type="button" title="ニュースアプリへ切替">📰 ニュース</button>
           <label class="sr-only" for="engVoiceSelect">英語音声</label>
           <select id="engVoiceSelect" class="archive-select" title="英語の読み上げ音声を選択">
             <option value="api:en-US" selected>🇺🇸 ネイティブ英語 (米)</option>
@@ -277,7 +320,7 @@
             <option value="1.0" selected>🔊 1.0x</option>
             <option value="1.2">⚡ 1.2x</option>
           </select>
-          <button id="engThemeToggle" class="btn btn-icon-only" type="button" title="テーマ切替" aria-label="テーマ切替">
+          <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
             <span class="theme-icon-sync">🌙</span>
           </button>
         </div>
@@ -285,7 +328,6 @@
     </header>
 
     <main class="container main-content eng-main">
-      <!-- Stats Strip -->
       <section class="eng-stats-grid" aria-label="学習ステータス">
         <div class="eng-stat-card">
           <span class="eng-stat-label">🔥 連続学習</span>
@@ -305,7 +347,6 @@
         </div>
       </section>
 
-      <!-- 4 Skill & Review Tabs -->
       <nav class="eng-tabs" id="engModeTabs" role="tablist">
         <button type="button" class="eng-tab active" data-eng-tab="reading">📖 読む</button>
         <button type="button" class="eng-tab" data-eng-tab="listening">🎧 聞く</button>
@@ -316,12 +357,10 @@
         </button>
       </nav>
 
-      <!-- Dynamic Lesson / Test Content -->
       <section id="engContentPanel" class="eng-content-panel" aria-live="polite">
         <div class="skeleton-article"></div>
       </section>
 
-      <!-- Complete Today's Lesson Bar (schedules 7-day review) -->
       <section id="engCompleteBar" class="eng-complete-bar">
         <div>
           <div class="eng-complete-title">📅 7日後復習サイクル</div>
@@ -336,12 +375,226 @@
     </main>
   </div>
 
-  <!-- Summary Modal (TrendPulse) -->
+  <!-- ==================== VIEW 4: SCHEDULE & TASKS ==================== -->
+  <div id="scheduleView" class="hidden">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <button class="btn btn-small home-switch-btn" type="button" data-open-view="portal">🏠 ホーム</button>
+          <div class="brand-mark schedule-mark" aria-hidden="true">📅</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">スケジュール＆タスク</h1>
+              <span class="edition-badge" id="schedDateBadge">今日</span>
+            </div>
+            <p class="brand-subtitle">予定・締切タスク・予定とは無関係のやること（毎日0:00自動更新）</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <div class="control-group">
+            <button id="schedPrevDayBtn" class="btn btn-small" type="button">◀ 前日</button>
+            <input id="schedDatePicker" type="date" class="archive-select" aria-label="表示日付" />
+            <button id="schedTodayBtn" class="btn btn-small" type="button">今日</button>
+            <button id="schedNextDayBtn" class="btn btn-small" type="button">翌日 ▶</button>
+            <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
+              <span class="theme-icon-sync">🌙</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <div class="hub-three-col">
+        <!-- Col 1: Daily Events -->
+        <section class="hub-panel">
+          <h2 class="hub-panel-title">📅 予定（タイムスケジュール）</h2>
+          <form id="addEventForm" class="hub-form">
+            <div class="hub-form-row">
+              <input id="eventTimeInput" type="time" class="hub-input hub-input-time" />
+              <input id="eventTitleInput" type="text" class="hub-input" placeholder="予定を入力（例: ゼミ発表、面談）" required />
+            </div>
+            <div class="hub-form-row">
+              <input id="eventNoteInput" type="text" class="hub-input" placeholder="場所・URL・メモ（任意）" />
+              <button type="submit" class="btn btn-primary btn-small">追加</button>
+            </div>
+          </form>
+          <div id="schedEventsList" class="hub-list"></div>
+        </section>
+
+        <!-- Col 2: Deadline Tasks -->
+        <section class="hub-panel">
+          <h2 class="hub-panel-title">⏰ その日までにやること（締切あり）</h2>
+          <form id="addDeadlineForm" class="hub-form">
+            <input id="deadlineTitleInput" type="text" class="hub-input" placeholder="例: ES提出、実験レポート提出" required />
+            <div class="hub-form-row">
+              <input id="deadlineDueInput" type="date" class="hub-input" required />
+              <select id="deadlinePrioInput" class="hub-input hub-input-sm">
+                <option value="high">優先: 高</option>
+                <option value="mid" selected>優先: 中</option>
+                <option value="low">優先: 低</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-small">追加</button>
+            </div>
+          </form>
+          <div id="schedDeadlineList" class="hub-list"></div>
+        </section>
+
+        <!-- Col 3: Free Tasks (Independent of Schedule) -->
+        <section class="hub-panel">
+          <h2 class="hub-panel-title">📌 予定と関係なくやること（いつでもToDo）</h2>
+          <form id="addFreeTaskForm" class="hub-form">
+            <input id="freeTaskTitleInput" type="text" class="hub-input" placeholder="例: 部屋片付け、論文整理、証明写真" required />
+            <div class="hub-form-row">
+              <select id="freeTaskPrioInput" class="hub-input">
+                <option value="high">優先度: 高</option>
+                <option value="mid" selected>優先度: 中</option>
+                <option value="low">優先度: 低</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-small">追加</button>
+            </div>
+          </form>
+          <div id="schedFreeList" class="hub-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 5: JOB HUNTING TRACKER ==================== -->
+  <div id="jobView" class="hidden">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <button class="btn btn-small home-switch-btn" type="button" data-open-view="portal">🏠 ホーム</button>
+          <div class="brand-mark job-mark" aria-hidden="true">💼</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">就活管理</h1>
+              <span class="edition-badge" id="jobCountBadge">0社</span>
+            </div>
+            <p class="brand-subtitle">インターン・早期選考・本選考・募集要項・給料・休み＆毎日最新就活ニュース</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <button id="addCompanyBtn" class="btn btn-primary" type="button">＋ 企業を登録</button>
+          <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
+            <span class="theme-icon-sync">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="toolbar-section">
+        <div class="job-toolbar-row">
+          <div class="category-tabs">
+            <button type="button" class="cat-tab active" data-job-filter="all">✨ すべて</button>
+            <button type="button" class="cat-tab" data-job-filter="intern">🎓 インターン</button>
+            <button type="button" class="cat-tab" data-job-filter="early">⚡ 早期選考</button>
+            <button type="button" class="cat-tab" data-job-filter="main">🏁 本選考</button>
+          </div>
+          <div class="region-switcher">
+            <button type="button" class="region-btn active" data-job-view="cards">🃏 カード</button>
+            <button type="button" class="region-btn" data-job-view="compare">📊 給料・休日比較</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="jobCompaniesContainer" style="margin-bottom: 28px;"></section>
+
+      <section class="hub-panel">
+        <h2 class="hub-panel-title">📰 今日の就活・インターン・初任給最新ニュース（毎日 0:00 自動更新）</h2>
+        <div id="jobDailyNewsList" class="job-news-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 6: QUICK MEMO & WISHLIST ==================== -->
+  <div id="memoView" class="hidden">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <button class="btn btn-small home-switch-btn" type="button" data-open-view="portal">🏠 ホーム</button>
+          <div class="brand-mark memo-mark" aria-hidden="true">📝</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">なんでもメモ</h1>
+              <span class="edition-badge" id="memoWishlistSummary">🛒 ほしいもの 0件</span>
+            </div>
+            <p class="brand-subtitle">ほしいものリスト・アイデア・研究メモ・今日のひとことログ</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
+            <span class="theme-icon-sync">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Daily Quick Log (auto-switches at 00:00) -->
+      <section class="hub-panel" style="margin-bottom: 18px;">
+        <h2 class="hub-panel-title" id="memoDailyDateLabel">今日のひとことメモ（毎日自動切替）</h2>
+        <textarea
+          id="memoDailyLogInput"
+          class="hub-textarea"
+          rows="2"
+          placeholder="今日気づいたこと、やりたいこと、ちょっとしたメモを自由に書いてください（自動保存）…"
+        ></textarea>
+      </section>
+
+      <!-- Add Memo Form -->
+      <section class="hub-panel" style="margin-bottom: 18px;">
+        <h2 class="hub-panel-title">＋ 新しいメモ・ほしいものを追加</h2>
+        <form id="addMemoForm" class="hub-form">
+          <div class="hub-form-row">
+            <select id="memoCatInput" class="hub-input hub-input-sm">
+              <option value="wishlist">🛒 ほしいもの</option>
+              <option value="idea">💡 アイデア</option>
+              <option value="study">📚 勉強・研究</option>
+              <option value="other">📌 なんでも</option>
+            </select>
+            <input id="memoTitleInput" type="text" class="hub-input" placeholder="タイトル（例: ノイキャンイヤホン、欲しい本、アイデア）" required />
+            <input id="memoPriceInput" type="number" min="0" class="hub-input hub-input-sm" placeholder="金額 ¥（任意）" />
+          </div>
+          <textarea id="memoBodyInput" class="hub-textarea" rows="2" placeholder="詳細メモ（任意）"></textarea>
+          <div class="hub-form-row">
+            <input id="memoUrlInput" type="url" class="hub-input" placeholder="参考URL・商品リンク（任意）" />
+            <button type="submit" class="btn btn-primary">メモを保存</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filter + Search -->
+      <section class="toolbar-section">
+        <div class="category-tabs">
+          <button type="button" class="cat-tab active" data-memo-cat="all">✨ すべて</button>
+          <button type="button" class="cat-tab" data-memo-cat="wishlist">🛒 ほしいもの</button>
+          <button type="button" class="cat-tab" data-memo-cat="idea">💡 アイデア</button>
+          <button type="button" class="cat-tab" data-memo-cat="study">📚 勉強・研究</button>
+          <button type="button" class="cat-tab" data-memo-cat="other">📌 なんでも</button>
+        </div>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="memoSearchInput" type="search" placeholder="メモを検索…" autocomplete="off" />
+        </div>
+      </section>
+
+      <section id="memoGrid" class="memo-grid"></section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Summary Modal (TrendPulse + World Japanese Translation Toggle) -->
   <div id="summaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
         <div class="modal-badges" id="modalBadges"></div>
-        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+        <div class="article-actions">
+          <button id="modalTranslateBtn" class="btn btn-small hidden" type="button">🇯🇵 日本語訳を表示</button>
+          <button id="modalCloseBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+        </div>
       </div>
       <h2 id="modalTitle" class="modal-title">読み込み中…</h2>
       <div class="modal-meta" id="modalMeta"></div>
@@ -375,6 +628,94 @@
     </div>
   </div>
 
+  <!-- Company Add/Edit Modal (Job Hunting) -->
+  <div id="companyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="companyModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-badges"><span class="cat-badge">💼 就活企業データ</span></div>
+        <button id="companyModalCloseBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <h2 id="companyModalTitle" class="modal-title">企業を登録</h2>
+      <form id="companyForm" class="modal-body company-form">
+        <div class="hub-form-row">
+          <label class="form-field"><span>企業名 *</span><input name="name" type="text" class="hub-input" required placeholder="例: トヨタ自動車 / 三菱電機" /></label>
+          <label class="form-field"><span>業界</span><input name="industry" type="text" class="hub-input" placeholder="例: 電機・パワエレ・自動車" /></label>
+          <label class="form-field form-field-sm"><span>志望度</span>
+            <select name="rating" class="hub-input">
+              <option value="3">★★★ 最優先</option>
+              <option value="2">★★ 有力</option>
+              <option value="1">★ 気になる</option>
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="form-group-box">
+          <legend>🎓 インターンシップ</legend>
+          <div class="hub-form-row">
+            <select name="internStatus" class="hub-input hub-input-sm">
+              <option value="未設定">未設定</option>
+              <option value="応募検討">応募検討</option>
+              <option value="ES提出済">ES提出済</option>
+              <option value="面接待ち">面接待ち</option>
+              <option value="参加確定">参加確定</option>
+              <option value="参加済み">参加済み</option>
+            </select>
+            <input name="internDeadline" type="date" class="hub-input hub-input-sm" title="インターン締切" />
+            <input name="internDetail" type="text" class="hub-input" placeholder="内容・日程（例: 5days 技術系）" />
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>⚡ 早期選考</legend>
+          <div class="hub-form-row">
+            <select name="earlyStatus" class="hub-input hub-input-sm">
+              <option value="未設定">未設定</option>
+              <option value="案内待ち">案内待ち</option>
+              <option value="応募済">応募済</option>
+              <option value="書類通過">書類通過</option>
+              <option value="面接中">面接中</option>
+              <option value="内々定">内々定</option>
+            </select>
+            <input name="earlyDeadline" type="date" class="hub-input hub-input-sm" title="早期選考締切" />
+            <input name="earlyDetail" type="text" class="hub-input" placeholder="ステップ・案内条件" />
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group-box">
+          <legend>🏁 本選考</legend>
+          <div class="hub-form-row">
+            <select name="mainStatus" class="hub-input hub-input-sm">
+              <option value="未設定">未設定</option>
+              <option value="未応募">未応募</option>
+              <option value="ES提出済">ES提出済</option>
+              <option value="一次面接">一次面接</option>
+              <option value="最終面接">最終面接</option>
+              <option value="内定">内定</option>
+            </select>
+            <input name="mainDeadline" type="date" class="hub-input hub-input-sm" title="本選考締切" />
+            <input name="mainDetail" type="text" class="hub-input" placeholder="選考フロー（例: SPI→面接2回）" />
+          </div>
+        </fieldset>
+
+        <label class="form-field"><span>📋 募集要項（職種・応募資格など）</span><input name="role" type="text" class="hub-input" placeholder="例: 研究開発・パワーエレクトロニクス設計（院卒対象）" /></label>
+        <div class="hub-form-row">
+          <label class="form-field"><span>💰 給料・待遇</span><input name="salary" type="text" class="hub-input" placeholder="例: 院卒月給30万円 / 賞与5ヶ月 / 独身寮あり" /></label>
+          <label class="form-field"><span>🏖️ 休み・働き方</span><input name="holidays" type="text" class="hub-input" placeholder="例: 年間休日125日 / 完全週休2日 / リモート可" /></label>
+        </div>
+        <div class="hub-form-row">
+          <label class="form-field"><span>📍 勤務地</span><input name="location" type="text" class="hub-input" placeholder="例: 東京・愛知・大阪" /></label>
+          <label class="form-field"><span>🔗 採用ページ / マイページURL</span><input name="mypageUrl" type="url" class="hub-input" placeholder="https://..." /></label>
+        </div>
+        <label class="form-field"><span>📝 企業メモ（ES・面接対策など）</span><textarea name="memo" class="hub-textarea" rows="2" placeholder="志望動機・強み・逆質問メモ"></textarea></label>
+
+        <div class="modal-footer" style="padding: 12px 0 0; border-top: 1px solid var(--border); background: transparent;">
+          <button id="companyCancelBtn" class="btn" type="button">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Smartphone QR Access Modal -->
   <div id="mobileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobileModalTitle">
     <div class="modal-dialog modal-dialog-narrow">
@@ -394,9 +735,8 @@
           <button id="copyLanUrlBtn" class="btn btn-primary btn-small" type="button">コピー</button>
         </div>
         <ol class="mobile-steps">
-          <li>スマホを PC と同じ Wi-Fi に接続して QR コードを読み取ります。</li>
-          <li>iPhone / Android の「ホーム画面に追加」で<strong>アプリのようにアイコン化</strong>できます。</li>
-          <li>外出先（4G/5G・PC電源オフ時）から見たい場合は、同梱の <code>DEPLOY_GITHUB_PAGES.md</code> の手順で無料公開できます。</li>
+          <li>自宅 Wi-Fi 外から見る場合は GitHub Pages の固定 URL をブックマーク／ホーム画面に追加してください。</li>
+          <li>iPhone / Android の「ホーム画面に追加」でアプリのように起動できます。</li>
         </ol>
       </div>
     </div>
@@ -406,6 +746,7 @@
   <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
 
   <script src="./english.js"></script>
+  <script src="./hub_apps.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

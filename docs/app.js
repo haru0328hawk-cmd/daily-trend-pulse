@@ -19,6 +19,9 @@
     staticArchiveDates: [],
     bookmarks: loadBookmarks(),
     activeModalItem: null,
+    activeModalSummary: null,
+    modalTranslated: false,
+    translatedCards: {}, // { itemId: { title_ja, summary_ja, shown } }
     rolloverPending: false,
     isRefreshing: false,
   };
@@ -28,21 +31,16 @@
     portalView: document.getElementById("portalView"),
     newsView: document.getElementById("newsView"),
     englishView: document.getElementById("englishView"),
+    scheduleView: document.getElementById("scheduleView"),
+    jobView: document.getElementById("jobView"),
+    memoView: document.getElementById("memoView"),
     // Portal
     portalDateBadge: document.getElementById("portalDateBadge"),
     portalCountdown: document.getElementById("portalCountdown"),
     portalMobileBtn: document.getElementById("portalMobileBtn"),
     portalThemeToggle: document.getElementById("portalThemeToggle"),
-    launchNewsBtn: document.getElementById("launchNewsBtn"),
-    launchEnglishBtn: document.getElementById("launchEnglishBtn"),
     portalNewsMeta: document.getElementById("portalNewsMeta"),
     portalNewsBadge: document.getElementById("portalNewsBadge"),
-    // Navigation buttons
-    newsHomeBtn: document.getElementById("newsHomeBtn"),
-    engHomeBtn: document.getElementById("engHomeBtn"),
-    switchToEnglishBtn: document.getElementById("switchToEnglishBtn"),
-    switchToNewsBtn: document.getElementById("switchToNewsBtn"),
-    engThemeToggle: document.getElementById("engThemeToggle"),
     // News Header & Controls
     brandTitle: document.getElementById("brandTitle"),
     editionDateBadge: document.getElementById("editionDateBadge"),
@@ -59,6 +57,7 @@
     statusBannerText: document.getElementById("statusBannerText"),
     bannerRetryBtn: document.getElementById("bannerRetryBtn"),
     trendsHeading: document.getElementById("trendsHeading"),
+    trendHintChip: document.getElementById("trendHintChip"),
     trendsStrip: document.getElementById("trendsStrip"),
     trendCountChip: document.getElementById("trendCountChip"),
     lastUpdatedMeta: document.getElementById("lastUpdatedMeta"),
@@ -82,6 +81,7 @@
     // Summary Modal
     summaryModal: document.getElementById("summaryModal"),
     modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalTranslateBtn: document.getElementById("modalTranslateBtn"),
     modalBadges: document.getElementById("modalBadges"),
     modalTitle: document.getElementById("modalTitle"),
     modalMeta: document.getElementById("modalMeta"),
@@ -176,13 +176,18 @@
   }
   window.TrendPulseToast = showToast;
 
-  // --- View Switching (Portal <-> News <-> English) ---
+  // --- View Switching (Portal <-> News <-> English <-> Schedule <-> Job <-> Memo) ---
+  const ALL_VIEWS = ["portal", "news", "english", "schedule", "job", "memo"];
+
   function openView(viewName, updateHash = true) {
-    const valid = ["portal", "news", "english"].includes(viewName) ? viewName : "portal";
+    const valid = ALL_VIEWS.includes(viewName) ? viewName : "portal";
     state.activeView = valid;
     els.portalView.classList.toggle("hidden", valid !== "portal");
     els.newsView.classList.toggle("hidden", valid !== "news");
     els.englishView.classList.toggle("hidden", valid !== "english");
+    els.scheduleView.classList.toggle("hidden", valid !== "schedule");
+    els.jobView.classList.toggle("hidden", valid !== "job");
+    els.memoView.classList.toggle("hidden", valid !== "memo");
     window.scrollTo({ top: 0, behavior: "instant" });
 
     if (updateHash) {
@@ -198,7 +203,7 @@
 
   function syncViewFromHash() {
     const h = window.location.hash.replace("#", "").toLowerCase();
-    if (h === "news" || h === "english") {
+    if (ALL_VIEWS.includes(h) && h !== "portal") {
       openView(h, false);
     } else {
       openView("portal", false);
@@ -231,6 +236,9 @@
     els.regionBtnWorld.classList.toggle("active", isWorld);
     els.brandTitle.textContent = isWorld ? "TrendPulse Global" : "TrendPulse JP";
     els.trendsHeading.textContent = isWorld ? "🔥 世界の急上昇トレンド" : "🔥 日本の急上昇トレンド";
+    if (els.trendHintChip) {
+      els.trendHintChip.textContent = isWorld ? "クリックで要約＆日本語訳" : "クリックで要約を表示";
+    }
     els.feedSourcesHeading.textContent = isWorld
       ? "🌍 接続中の世界ソース（パワエレ・DWPT・arXiv含む）"
       : "🇯🇵 接続中の日本ソース（パワエレ・DWPT・arXiv含む）";
@@ -571,6 +579,7 @@
     }
 
     els.emptyState.classList.add("hidden");
+    const isWorld = state.region === "world";
     els.articlesGrid.innerHTML = articles
       .map((art, index) => {
         const catMeta = cats[art.category] || { icon: "📰", label: "ニュース" };
@@ -580,6 +589,13 @@
           art.category === "power_electronics" ? "pe" : art.category === "dwpt" ? "dwpt" : "";
         const thumbHtml = art.image
           ? `<div class="article-thumb-wrap" data-article-id="${escapeHtml(art.id)}"><img class="article-thumb" src="${escapeHtml(art.image)}" alt="" loading="lazy" onerror="this.parentElement.remove()" /></div>`
+          : "";
+        const trState = state.translatedCards[art.id];
+        const showJa = Boolean(trState?.shown);
+        const displayTitle = showJa && trState?.title_ja ? trState.title_ja : art.title;
+        const displaySummary = showJa && trState?.summary_ja ? trState.summary_ja : art.summary;
+        const translateBtnHtml = isWorld
+          ? `<button class="mini-btn ${showJa ? "saved" : ""}" type="button" data-translate-card="${escapeHtml(art.id)}" title="英語を日本語訳に切替">${showJa ? "🇺🇸 原文" : "🇯🇵 訳"}</button>`
           : "";
 
         return `
@@ -592,15 +608,17 @@
                   <span class="metric-badge">${escapeHtml(art.metric_label || "")}</span>
                 </div>
                 <button type="button" class="article-title-btn" data-article-id="${escapeHtml(art.id)}">
-                  ${escapeHtml(art.title)}
+                  ${escapeHtml(displayTitle)}
                 </button>
-                ${art.summary ? `<p class="article-summary">${escapeHtml(art.summary)}</p>` : ""}
+                ${showJa ? `<div class="card-orig-en">${escapeHtml(art.title)}</div>` : ""}
+                ${displaySummary ? `<p class="article-summary">${escapeHtml(displaySummary)}</p>` : ""}
               </div>
             </div>
             <div class="article-footer">
               <span class="article-source" title="${escapeHtml(art.source)}">${escapeHtml(art.source)}</span>
               <div class="article-actions">
                 <span>${escapeHtml(formatRelativeTime(art.published_at))}</span>
+                ${translateBtnHtml}
                 <button class="mini-btn summary-trigger" type="button" data-article-id="${escapeHtml(art.id)}">📝 要約</button>
                 <button class="mini-btn ${isSaved ? "saved" : ""}" type="button" data-bookmark-id="${escapeHtml(art.id)}">
                   ${isSaved ? "★" : "☆"}
@@ -641,13 +659,118 @@
       : "<li>まだ更新ログはありません</li>";
   }
 
+  // --- World EN -> JA Translation Helpers ---
+  async function translateTexts(texts) {
+    if (!texts.length) return [];
+    if (!state.staticMode) {
+      try {
+        const resp = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texts }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data.translations)) return data.translations;
+        }
+      } catch {
+        // fallback below
+      }
+    }
+    return texts;
+  }
+
+  async function toggleCardTranslation(artId) {
+    const art = (state.data?.articles || []).find((a) => a.id === artId);
+    if (!art) return;
+    const existing = state.translatedCards[artId];
+    if (existing && existing.title_ja) {
+      existing.shown = !existing.shown;
+      renderArticles();
+      return;
+    }
+    // Use pre-translated fields immediately if present (GitHub Pages / cached)
+    if (art.title_ja) {
+      state.translatedCards[artId] = {
+        title_ja: art.title_ja,
+        summary_ja: art.summary_ja || art.summary || "",
+        shown: true,
+      };
+      renderArticles();
+      return;
+    }
+    // Otherwise call live /api/translate
+    showToast("🇯🇵 日本語に翻訳中…");
+    const inputs = [art.title || "", art.summary || ""];
+    const [titleJa, sumJa] = await translateTexts(inputs);
+    state.translatedCards[artId] = {
+      title_ja: titleJa || art.title,
+      summary_ja: sumJa || art.summary,
+      shown: true,
+    };
+    renderArticles();
+  }
+
+  async function toggleModalTranslation() {
+    const item = state.activeModalItem;
+    const summary = state.activeModalSummary;
+    if (!item || !summary) return;
+
+    state.modalTranslated = !state.modalTranslated;
+    if (!state.modalTranslated) {
+      els.modalTranslateBtn.textContent = "🇯🇵 日本語訳を表示";
+      els.modalTitle.textContent = item.title || item.headline || item.keyword || "";
+      renderSummaryContent(summary, item, false);
+      return;
+    }
+
+    els.modalTranslateBtn.textContent = "翻訳中…";
+    els.modalTranslateBtn.disabled = true;
+
+    const origTitle = item.title || item.headline || item.keyword || "";
+    const origOverview = summary.overview || item.summary || "";
+    const origBullets = summary.bullets || [];
+
+    // Prefer pre-translated Japanese if available (works offline/GitHub Pages instantly!)
+    let titleJa = item.title_ja || item.headline_ja || item.keyword_ja || summary.title_ja || "";
+    let overviewJa = summary.overview_ja || item.pre_summary?.overview_ja || item.summary_ja || "";
+    let bulletsJa =
+      (summary.bullets_ja && summary.bullets_ja.length ? summary.bullets_ja : null) ||
+      (item.pre_summary?.bullets_ja && item.pre_summary.bullets_ja.length ? item.pre_summary.bullets_ja : null);
+
+    if (!titleJa || !overviewJa || !bulletsJa) {
+      const toTranslate = [origTitle, origOverview, ...origBullets];
+      const translated = await translateTexts(toTranslate);
+      titleJa = titleJa || translated[0] || origTitle;
+      overviewJa = overviewJa || translated[1] || origOverview;
+      bulletsJa = bulletsJa || translated.slice(2);
+    }
+
+    summary.title_ja = titleJa;
+    summary.overview_ja = overviewJa;
+    summary.bullets_ja = bulletsJa;
+
+    els.modalTranslateBtn.disabled = false;
+    els.modalTranslateBtn.textContent = "🇺🇸 英語原文に戻す";
+    els.modalTitle.textContent = titleJa;
+    renderSummaryContent(summary, item, true);
+  }
+
   // --- Summary Modal ---
-  function renderSummaryContent(summary, fallbackItem) {
-    els.summaryStatusBadge.textContent = summary.fetched_live
+  function renderSummaryContent(summary, fallbackItem, useJa = false) {
+    state.activeModalSummary = summary;
+    els.summaryStatusBadge.textContent = useJa
+      ? "🇯🇵 日本語訳を表示中"
+      : summary.fetched_live
       ? "✓ 記事本文・要旨から要約"
       : "✓ フィード・関連報道から要約";
-    els.modalOverview.textContent = summary.overview || fallbackItem.summary || "";
-    els.modalBullets.innerHTML = (summary.bullets || [])
+    els.modalOverview.textContent = useJa
+      ? summary.overview_ja || summary.overview || fallbackItem.summary || ""
+      : summary.overview || fallbackItem.summary || "";
+    const bullets = useJa
+      ? summary.bullets_ja || summary.bullets || []
+      : summary.bullets || [];
+    els.modalBullets.innerHTML = bullets
       .map((b) => `<li>${escapeHtml(b)}</li>`)
       .join("");
 
@@ -683,9 +806,18 @@
   async function openSummaryModal(item) {
     if (!item) return;
     state.activeModalItem = item;
+    state.activeModalSummary = null;
+    state.modalTranslated = false;
     const cats = state.data?.categories || {};
     const catMeta = cats[item.category] || { icon: "🔥", label: "トレンド" };
-    const regionLabel = state.region === "world" ? "🌍 世界" : "🇯🇵 日本";
+    const isWorld = state.region === "world" || item.region === "world";
+    const regionLabel = isWorld ? "🌍 世界" : "🇯🇵 日本";
+
+    if (els.modalTranslateBtn) {
+      els.modalTranslateBtn.classList.toggle("hidden", !isWorld);
+      els.modalTranslateBtn.textContent = "🇯🇵 日本語訳を表示";
+      els.modalTranslateBtn.disabled = false;
+    }
 
     els.modalBadges.innerHTML = `
       <span class="cat-badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</span>
@@ -707,20 +839,22 @@
     els.summaryModal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
 
-    // On GitHub Pages static mode, use pre-computed summary immediately!
     if (state.staticMode) {
       if (item.pre_summary) {
-        renderSummaryContent(item.pre_summary, item);
+        renderSummaryContent({ ...item.pre_summary }, item, false);
       } else {
         renderSummaryContent(
           {
             overview: item.summary || item.title,
+            overview_ja: item.summary_ja || item.title_ja || "",
             bullets: [item.summary || item.title],
+            bullets_ja: item.summary_ja ? [item.summary_ja] : null,
             tags: item.keyword ? [item.keyword] : [],
             related_articles: item.related_news || [],
             fetched_live: false,
           },
-          item
+          item,
+          false
         );
       }
       return;
@@ -746,7 +880,7 @@
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const summary = await resp.json();
       if (state.activeModalItem !== item) return;
-      renderSummaryContent(summary, item);
+      renderSummaryContent(summary, item, false);
     } catch {
       if (state.activeModalItem !== item) return;
       els.summaryStatusBadge.textContent = "RSS要約を表示中";
@@ -865,6 +999,7 @@
     }
     await loadEdition("", true);
     window.DailyEnglishApp?.reload();
+    window.DailyHubApps?.onDayRollover();
     state.rolloverPending = false;
   }
 
@@ -877,6 +1012,7 @@
       if (st.edition_date && state.editionDate && st.edition_date !== state.editionDate) {
         await loadEdition("", true);
         window.DailyEnglishApp?.reload();
+        window.DailyHubApps?.onDayRollover();
       }
     } catch {
       // ignore
@@ -885,19 +1021,20 @@
 
   // --- Event Listeners ---
   function bindEvents() {
-    // Portal & View Switching
-    els.launchNewsBtn.addEventListener("click", () => openView("news"));
-    els.launchEnglishBtn.addEventListener("click", () => openView("english"));
-    els.newsHomeBtn.addEventListener("click", () => openView("portal"));
-    els.engHomeBtn.addEventListener("click", () => openView("portal"));
-    els.switchToEnglishBtn.addEventListener("click", () => openView("english"));
-    els.switchToNewsBtn.addEventListener("click", () => openView("news"));
+    // Unified Portal & View Switching (all [data-open-view] buttons)
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-open-view]");
+      if (navBtn) {
+        openView(navBtn.dataset.openView);
+      }
+    });
     window.addEventListener("hashchange", syncViewFromHash);
 
     // Themes
     els.themeToggle.addEventListener("click", toggleTheme);
     els.portalThemeToggle.addEventListener("click", toggleTheme);
-    els.engThemeToggle.addEventListener("click", toggleTheme);
+    document.querySelectorAll(".theme-toggle-any").forEach((b) => b.addEventListener("click", toggleTheme));
+    els.modalTranslateBtn?.addEventListener("click", toggleModalTranslation);
 
     // Region & News Controls
     els.regionBtnJp.addEventListener("click", () => switchRegion("jp"));
@@ -980,6 +1117,12 @@
     });
 
     els.articlesGrid.addEventListener("click", (e) => {
+      const trBtn = e.target.closest("[data-translate-card]");
+      if (trBtn) {
+        e.stopPropagation();
+        toggleCardTranslation(trBtn.dataset.translateCard);
+        return;
+      }
       const bmBtn = e.target.closest("[data-bookmark-id]");
       if (bmBtn) {
         e.stopPropagation();
@@ -1046,6 +1189,7 @@
   tickClock();
   loadEdition("");
   window.DailyEnglishApp?.init();
+  window.DailyHubApps?.init();
   setInterval(tickClock, 1000);
   setInterval(backgroundSyncCheck, 60000);
 })();

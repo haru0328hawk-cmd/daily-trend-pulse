@@ -28,11 +28,13 @@ from fetcher import (
     REGION_META,
     extract_region_view,
     fetch_daily_snapshot,
+    fetch_job_hunting_news,
     list_available_dates,
     load_snapshot,
     save_snapshot,
 )
 from summarizer import TrendSummarizer
+from translator import EnToJaTranslator
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -66,6 +68,68 @@ def _attach_static_summaries(snapshot: dict[str, Any]) -> None:
                     "related_articles": s["related_articles"],
                     "fetched_live": s["fetched_live"],
                 }
+
+
+def _attach_world_translations(snapshot: dict[str, Any], data_dir: Path) -> None:
+    """Pre-translate World trend/article titles & summaries to Japanese for instant click-to-translate on GitHub Pages."""
+    world_view = extract_region_view(snapshot, "world")
+    if world_view.get("is_offline"):
+        return
+
+    translator = EnToJaTranslator(cache_path=data_dir / "trans_cache.json")
+    texts: list[str] = []
+
+    for tr in world_view.get("trends", []):
+        if tr.get("keyword") and not tr.get("keyword_ja"):
+            texts.append(tr["keyword"])
+        if tr.get("headline") and not tr.get("headline_ja"):
+            texts.append(tr["headline"])
+        if tr.get("summary") and not tr.get("summary_ja"):
+            texts.append(tr["summary"])
+
+    for art in world_view.get("articles", []):
+        if art.get("title") and not art.get("title_ja"):
+            texts.append(art["title"])
+        if art.get("summary") and not art.get("summary_ja"):
+            texts.append(art["summary"])
+        ps = art.get("pre_summary") or {}
+        if ps.get("overview") and not ps.get("overview_ja"):
+            texts.append(ps["overview"])
+        for b in ps.get("bullets", [])[:3]:
+            if b:
+                texts.append(b)
+
+    if not texts:
+        return
+
+    print(f"[BuildStatic] Translating {len(set(texts))} World English items to Japanese...", flush=True)
+    ja_map = translator.translate_batch(texts)
+
+    def _tr(val: str | None) -> str:
+        clean = " ".join((val or "").split()).strip()
+        return ja_map.get(clean, clean)
+
+    for tr in world_view.get("trends", []):
+        if tr.get("keyword"):
+            tr["keyword_ja"] = _tr(tr["keyword"])
+        if tr.get("headline"):
+            tr["headline_ja"] = _tr(tr["headline"])
+        if tr.get("summary"):
+            tr["summary_ja"] = _tr(tr["summary"])
+        ps = tr.get("pre_summary")
+        if ps:
+            ps["overview_ja"] = _tr(ps.get("overview", ""))
+            ps["bullets_ja"] = [_tr(b) for b in ps.get("bullets", [])]
+
+    for art in world_view.get("articles", []):
+        if art.get("title"):
+            art["title_ja"] = _tr(art["title"])
+        if art.get("summary"):
+            art["summary_ja"] = _tr(art["summary"])
+        ps = art.get("pre_summary")
+        if ps:
+            ps["overview_ja"] = _tr(ps.get("overview", ""))
+            ps["bullets_ja"] = [_tr(b) for b in ps.get("bullets", [])]
 
 
 def _prebuild_english_audio(lesson: dict[str, Any], data_dir: Path, docs_eng_audio: Path) -> None:
@@ -124,6 +188,13 @@ def build_static_site(
         save_snapshot(data_dir, snapshot)
 
     _attach_static_summaries(snapshot)
+    if not snapshot.get("job_news"):
+        try:
+            snapshot["job_news"] = fetch_job_hunting_news()
+        except Exception:
+            snapshot["job_news"] = []
+    if not skip_fetch or not any(a.get("title_ja") for a in extract_region_view(snapshot, "world").get("articles", [])[:5]):
+        _attach_world_translations(snapshot, data_dir)
     save_snapshot(data_dir, snapshot)
 
     # Generate & save today's English lesson enriched with today's World articles
@@ -195,6 +266,17 @@ def build_static_site(
     )
     (docs_data / "archive.json").write_text(
         json.dumps({"dates": archive_meta}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (docs_data / "job_news.json").write_text(
+        json.dumps(
+            {
+                "edition_date": today,
+                "updated_at": snapshot.get("updated_at"),
+                "items": snapshot.get("job_news", []),
+            },
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
 

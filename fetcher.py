@@ -283,6 +283,49 @@ FEEDS_BY_REGION: dict[str, list[dict[str, str]]] = {
 # Backwards-compatible alias
 FEEDS = FEEDS_BY_REGION["jp"]
 
+JOB_HUNTING_FEEDS: list[dict[str, str]] = [
+    {
+        "id": "job_intern_jp",
+        "name": "インターン・早期選考ニュース",
+        "category": "job_intern",
+        "url": _gnews_search_url(
+            "インターンシップ OR 早期選考 OR 新卒採用 OR 就活 27卒 OR 28卒",
+            "ja",
+            "JP",
+            "JP:ja",
+        ),
+        "kind": "google_news",
+    },
+    {
+        "id": "job_eng_jp",
+        "name": "理系・メーカー・初任給ニュース",
+        "category": "job_salary",
+        "url": _gnews_search_url(
+            "初任給 引き上げ OR 技術職 新卒採用 OR メーカー インターン OR エンジニア 新卒",
+            "ja",
+            "JP",
+            "JP:ja",
+        ),
+        "kind": "google_news",
+    },
+]
+
+
+def fetch_job_hunting_news(timeout: float = 8.0) -> list[dict[str, Any]]:
+    """Fetch daily job-hunting / internship / starting salary news in Japan."""
+    items: list[dict[str, Any]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        for res in pool.map(lambda cfg: fetch_single_feed(cfg, timeout), JOB_HUNTING_FEEDS):
+            items.extend(res.get("articles", []))
+    seen: set[str] = set()
+    deduped: list[dict[str, Any]] = []
+    for it in items:
+        key = re.sub(r"\W+", "", (it.get("title") or "").lower())[:44]
+        if key and key not in seen:
+            seen.add(key)
+            deduped.append(it)
+    return deduped[:20]
+
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 
@@ -807,12 +850,15 @@ def fetch_daily_snapshot(
     if feeds is not None:
         jp_data = fetch_region_data("jp", feeds=feeds, timeout=timeout)
         world_data = build_offline_region("world", edition_date, now_iso)
+        job_news: list[dict[str, Any]] = []
     else:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
             f_jp = pool.submit(fetch_region_data, "jp", None, timeout)
             f_world = pool.submit(fetch_region_data, "world", None, timeout)
+            f_job = pool.submit(fetch_job_hunting_news, timeout)
             jp_data = f_jp.result()
             world_data = f_world.result()
+            job_news = f_job.result()
 
     all_offline = jp_data["is_offline"] and world_data["is_offline"]
     total_articles = jp_data["summary"]["total_articles"] + world_data["summary"]["total_articles"]
@@ -835,6 +881,7 @@ def fetch_daily_snapshot(
             "jp": jp_data,
             "world": world_data,
         },
+        "job_news": job_news,
         # Legacy top-level mirror of 'jp' for backward compatibility
         "trends": jp_data["trends"],
         "articles": jp_data["articles"],

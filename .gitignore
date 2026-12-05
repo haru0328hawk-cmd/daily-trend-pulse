@@ -2,5 +2,7 @@ __pycache__/
 *.pyc
 *.tmp
 data/tts_cache/
+data/trans_cache.json
+data/user_workspace.json
 .DS_Store
 Thumbs.db
