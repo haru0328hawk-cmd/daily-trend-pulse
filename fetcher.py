@@ -326,6 +326,101 @@ def fetch_job_hunting_news(timeout: float = 8.0) -> list[dict[str, Any]]:
             deduped.append(it)
     return deduped[:20]
 
+
+def fetch_company_research(company_name: str, timeout: float = 8.0) -> dict[str, Any]:
+    """
+    Automatically search and structure internship, early/main selection, and salary/trend
+    information for a specific registered company (separate from user's manual fields).
+    """
+    clean_name = (company_name or "").strip()
+    now_iso = datetime.now().astimezone().isoformat()
+    if not clean_name:
+        return {"company": "", "fetched_at": now_iso, "intern": [], "selection": [], "news": [], "links": {}}
+
+    feeds = [
+        {
+            "id": "co_intern",
+            "name": "インターン情報",
+            "category": "intern",
+            "url": _gnews_search_url(
+                f'"{clean_name}" (インターン OR インターンシップ OR 1day OR 仕事体験)',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "co_selection",
+            "name": "選考・募集要項",
+            "category": "selection",
+            "url": _gnews_search_url(
+                f'"{clean_name}" (新卒採用 OR 早期選考 OR 本選考 OR 採用情報 OR 募集要項)',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
+        },
+        {
+            "id": "co_news",
+            "name": "待遇・事業動向",
+            "category": "news",
+            "url": _gnews_search_url(
+                f'"{clean_name}" (初任給 OR 賃上げ OR 年収 OR 新技術 OR 研究開発)',
+                "ja",
+                "JP",
+                "JP:ja",
+            ),
+            "kind": "google_news",
+        },
+    ]
+
+    grouped: dict[str, list[dict[str, Any]]] = {"intern": [], "selection": [], "news": []}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        for res in pool.map(lambda cfg: fetch_single_feed(cfg, timeout), feeds):
+            cat = res.get("category", "news")
+            items = []
+            for a in res.get("articles", [])[:6]:
+                items.append(
+                    {
+                        "title": a.get("title", ""),
+                        "url": a.get("url", ""),
+                        "source": a.get("source", ""),
+                        "published_at": a.get("published_at", ""),
+                    }
+                )
+            grouped[cat] = items
+
+    # Optional Wikipedia Japanese concise overview
+    wiki_summary = ""
+    try:
+        w_url = f"https://ja.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(clean_name)}"
+        req = urllib.request.Request(w_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            w_data = json.loads(resp.read().decode("utf-8"))
+            wiki_summary = (w_data.get("extract") or "")[:240]
+    except Exception:
+        wiki_summary = ""
+
+    q_enc = urllib.parse.quote(clean_name)
+    links = {
+        "official_recruit": f"https://www.google.com/search?q={q_enc}+%E6%96%B0%E5%8D%92%E6%8E%A1%E7%94%A8+%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85",
+        "intern_search": f"https://www.google.com/search?q={q_enc}+%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%83%E3%83%97",
+        "early_search": f"https://www.google.com/search?q={q_enc}+%E6%97%A9%E6%9C%9F%E9%81%B8%E8%80%83+ES+%E9%9D%A2%E6%8E%A5",
+        "salary_search": f"https://www.google.com/search?q={q_enc}+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5",
+    }
+
+    return {
+        "company": clean_name,
+        "fetched_at": now_iso,
+        "wiki_summary": wiki_summary,
+        "intern": grouped["intern"],
+        "selection": grouped["selection"],
+        "news": grouped["news"],
+        "links": links,
+    }
+
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 

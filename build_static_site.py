@@ -27,6 +27,7 @@ from fetcher import (
     CATEGORY_META,
     REGION_META,
     extract_region_view,
+    fetch_company_research,
     fetch_daily_snapshot,
     fetch_job_hunting_news,
     list_available_dates,
@@ -277,6 +278,43 @@ def build_static_site(
             },
             ensure_ascii=False,
         ),
+        encoding="utf-8",
+    )
+
+    # Refresh daily auto-research for tracked companies (saved in data/tracked_companies.json)
+    tracked_path = data_dir / "tracked_companies.json"
+    tracked_names: list[str] = []
+    if tracked_path.is_file():
+        try:
+            loaded = json.loads(tracked_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                tracked_names = [str(x).strip() for x in loaded if str(x).strip()]
+        except Exception:
+            tracked_names = []
+    if not tracked_names:
+        tracked_names = ["トヨタ自動車", "三菱電機", "デンソー", "日立製作所", "ソニーグループ", "パナソニック"]
+        tracked_path.parent.mkdir(parents=True, exist_ok=True)
+        tracked_path.write_text(json.dumps(tracked_names, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    cr_path = data_dir / "company_research.json"
+    cr_map: dict[str, Any] = {}
+    if cr_path.is_file():
+        try:
+            cr_map = json.loads(cr_path.read_text(encoding="utf-8"))
+        except Exception:
+            cr_map = {}
+
+    if not skip_fetch or not cr_map:
+        for cname in tracked_names[:15]:
+            try:
+                cr_map[cname] = fetch_company_research(cname, timeout=7.0)
+            except Exception:
+                continue
+        if cr_map:
+            cr_path.write_text(json.dumps(cr_map, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    (docs_data / "company_research.json").write_text(
+        json.dumps(cr_map, ensure_ascii=False),
         encoding="utf-8",
     )
 

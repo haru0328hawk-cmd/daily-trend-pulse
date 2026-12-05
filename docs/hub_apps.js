@@ -42,12 +42,14 @@
 
   function defaultWorkspace() {
     return {
-      events: [],        // { id, date, time, title, note }
-      deadlineTasks: [], // { id, dueDate, priority, title, done }
-      freeTasks: [],     // { id, priority, title, done }
-      companies: [],     // { id, name, industry, rating, internStatus, internDeadline, internDetail, earlyStatus, earlyDeadline, earlyDetail, mainStatus, mainDeadline, mainDetail, role, location, salary, holidays, mypageUrl, memo }
-      memos: [],         // { id, category, title, body, price, url, pinned, done, createdAt }
-      dailyLogs: {},     // { "YYYY-MM-DD": "..." }
+      events: [],
+      deadlineTasks: [],
+      freeTasks: [],
+      companies: [],
+      interviews: {},
+      customInterviewQuestions: {},
+      memos: [],
+      dailyLogs: {},
       updatedAt: new Date().toISOString(),
     };
   }
@@ -65,16 +67,23 @@
     return defaultWorkspace();
   }
 
+  const nowDt = new Date();
   const hubState = {
     data: loadWorkspace(),
-    selectedScheduleDate: localDateStr(),
+    selectedScheduleDate: localDateStr(nowDt),
+    scheduleViewMode: "day", // day | month | year
+    calYear: nowDt.getFullYear(),
+    calMonth: nowDt.getMonth() + 1, // 1..12
+    jobSubTab: "companies", // companies | interview
     jobFilter: "all", // all | intern | early | main
     jobViewMode: "cards", // cards | compare
     editingCompanyId: null,
     jobNews: [],
-    memoCategory: "all", // all | wishlist | idea | study | other
+    staticCompanyResearchMap: {},
+    researchLoadingIds: {},
+    memoCategory: "all", // all | story | wishlist | idea | study | other
     memoSearch: "",
-    editingMemoId: null,
+    spotlightStoryId: null,
     staticMode: false,
   };
 
@@ -87,7 +96,6 @@
       // ignore
     }
     updatePortalHubCards();
-    // Optional background sync to local Python server (ignored in GitHub Pages static mode)
     if (!hubState.staticMode) {
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
@@ -124,7 +132,7 @@
     }
   }
 
-  async function loadJobNews() {
+  async function loadJobNewsAndStaticResearch() {
     let payload = null;
     if (!hubState.staticMode) {
       try {
@@ -144,7 +152,106 @@
       }
     }
     hubState.jobNews = payload?.items || [];
+
+    // Load pre-fetched company_research.json (works on GitHub Pages daily build!)
+    try {
+      const crResp = await fetch("./data/company_research.json", { cache: "no-store" });
+      if (crResp.ok) {
+        hubState.staticCompanyResearchMap = await crResp.json();
+      }
+    } catch {
+      // ignore
+    }
+
     renderJobNewsSection();
+    // Auto-enrich any registered company that doesn't have autoResearch yet or is stale (older than today)
+    const today = localDateStr();
+    for (const c of hubState.data.companies) {
+      const fetchedDate = (c.autoResearch?.fetched_at || "").slice(0, 10);
+      if (!c.autoResearch || fetchedDate < today) {
+        fetchAndSaveCompanyResearch(c, true);
+      }
+    }
+  }
+
+  function buildCompanyDirectLinks(companyName) {
+    const q = encodeURIComponent(companyName);
+    return {
+      official_recruit: `https://www.google.com/search?q=${q}+%E6%96%B0%E5%8D%92%E6%8E%A1%E7%94%A8+%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85`,
+      intern_search: `https://www.google.com/search?q=${q}+%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%83%E3%83%97`,
+      early_search: `https://www.google.com/search?q=${q}+%E6%97%A9%E6%9C%9F%E9%81%B8%E8%80%83+ES+%E9%9D%A2%E6%8E%A5`,
+      salary_search: `https://www.google.com/search?q=${q}+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5`,
+    };
+  }
+
+  async function fetchAndSaveCompanyResearch(company, silent = false) {
+    if (!company || !company.name) return;
+    const cname = company.name.trim();
+    hubState.researchLoadingIds[company.id] = true;
+    renderJobApp();
+
+    let result = null;
+
+    // 1. Try local Python backend (direct Google News RSS + Wikipedia)
+    if (!hubState.staticMode) {
+      try {
+        const resp = await fetch(`/api/company-research?name=${encodeURIComponent(cname)}`, {
+          cache: "no-store",
+        });
+        if (resp.ok) {
+          result = await resp.json();
+        } else if (resp.status === 404) {
+          hubState.staticMode = true;
+        }
+      } catch {
+        hubState.staticMode = true;
+      }
+    }
+
+    // 2. Fallback for GitHub Pages static mode: match pre-fetched daily company_research.json + live Wikipedia CORS API
+    if (!result) {
+      const staticMap = hubState.staticCompanyResearchMap || {};
+      const matchKey = Object.keys(staticMap).find(
+        (k) => k === cname || cname.includes(k) || k.includes(cname)
+      );
+      if (matchKey) {
+        result = { ...staticMap[matchKey], company: cname };
+      } else {
+        let wikiSummary = "";
+        try {
+          const wResp = await fetch(
+            `https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cname)}`
+          );
+          if (wResp.ok) {
+            const wData = await wResp.json();
+            wikiSummary = (wData.extract || "").slice(0, 240);
+          }
+        } catch {
+          // ignore
+        }
+        // Also match any relevant articles from today's daily jobNews
+        const matchedNews = (hubState.jobNews || [])
+          .filter((n) => (n.title || "").includes(cname))
+          .slice(0, 5);
+        result = {
+          company: cname,
+          fetched_at: new Date().toISOString(),
+          wiki_summary: wikiSummary,
+          intern: [],
+          selection: matchedNews,
+          news: [],
+          links: buildCompanyDirectLinks(cname),
+        };
+      }
+    }
+
+    company.autoResearch = result;
+    delete hubState.researchLoadingIds[company.id];
+    saveWorkspace();
+    renderJobApp();
+    if (!silent) {
+      window.TrendPulseToast?.(`🔎 「${cname}」のインターン・選考情報を自動取得して保存しました`);
+    }
   }
 
   // ==================== PORTAL CARD SUMMARIES ====================
@@ -158,7 +265,7 @@
     const pSchedMeta = document.getElementById("portalScheduleMeta");
     const pSchedBadge = document.getElementById("portalScheduleBadge");
     if (pSchedMeta) {
-      pSchedMeta.textContent = `今日の予定 ${todayEvents}件 ／ 締切タスク ${activeDeadlines.length}件 ／ いつでもToDo ${activeFree}件`;
+      pSchedMeta.textContent = `今日 ${todayEvents}件 ／ 締切 ${activeDeadlines.length}件 ／ いつでも ${activeFree}件（日・月・年対応）`;
     }
     if (pSchedBadge) {
       if (urgentDeadlines > 0) {
@@ -183,8 +290,8 @@
     const pJobBadge = document.getElementById("portalJobBadge");
     if (pJobMeta) {
       pJobMeta.textContent = compCount
-        ? `登録企業 ${compCount}社${upcomingJobDeadlines ? `（7日以内の締切 ${upcomingJobDeadlines}社）` : ""}`
-        : "志望企業のインターン・早期・本選考・給料・休みを一元管理";
+        ? `登録 ${compCount}社・自動リサーチ＆面接対策ビルダー対応`
+        : "企業自動検索・インターン/選考・給料/休み・面接回答案作成";
     }
     if (pJobBadge) {
       if (upcomingJobDeadlines > 0) {
@@ -197,20 +304,38 @@
     }
 
     const memoCount = hubState.data.memos.length;
+    const storyCount = hubState.data.memos.filter((m) => m.category === "story").length;
     const wishCount = hubState.data.memos.filter((m) => m.category === "wishlist" && !m.done).length;
     const pMemoMeta = document.getElementById("portalMemoMeta");
     const pMemoBadge = document.getElementById("portalMemoBadge");
     if (pMemoMeta) {
       pMemoMeta.textContent = memoCount
-        ? `全メモ ${memoCount}件（🛒 ほしいもの未購入 ${wishCount}件）`
-        : "ほしいもの・アイデア・勉強メモ・今日のひとことログを自由に保存";
+        ? `全${memoCount}件（😄 話せるネタ ${storyCount}件 ／ 🛒 ほしいもの ${wishCount}件）`
+        : "面白かった話・ほしいもの・アイデア・今日のひとことログを保存";
     }
     if (pMemoBadge) {
       pMemoBadge.textContent = `${memoCount}件`;
     }
   }
 
-  // ==================== 1. SCHEDULE & TASKS ====================
+  // ==================== 1. SCHEDULE & TASKS (DAY / MONTH / YEAR) ====================
+  function getJobDeadlinesByDate() {
+    const map = {};
+    for (const c of hubState.data.companies) {
+      const tracks = [
+        { label: "インターン", date: c.internDeadline },
+        { label: "早期選考", date: c.earlyDeadline },
+        { label: "本選考", date: c.mainDeadline },
+      ];
+      for (const t of tracks) {
+        if (!t.date) continue;
+        map[t.date] = map[t.date] || [];
+        map[t.date].push({ company: c.name, label: t.label, date: t.date });
+      }
+    }
+    return map;
+  }
+
   function formatDueBadge(dueDate, done) {
     if (done) return `<span class="meta-chip">✓ 完了</span>`;
     const diff = diffDaysFromToday(dueDate);
@@ -228,42 +353,83 @@
   }
 
   function renderScheduleApp() {
-    const dateInput = document.getElementById("schedDatePicker");
+    const mode = hubState.scheduleViewMode;
+    document.querySelectorAll("[data-sched-mode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.schedMode === mode);
+    });
+
+    const daySec = document.getElementById("schedDaySection");
+    const monthSec = document.getElementById("schedMonthSection");
+    const yearSec = document.getElementById("schedYearSection");
+    daySec?.classList.toggle("hidden", mode !== "day");
+    monthSec?.classList.toggle("hidden", mode !== "month");
+    yearSec?.classList.toggle("hidden", mode !== "year");
+
     const dateBadge = document.getElementById("schedDateBadge");
     const today = localDateStr();
-    if (dateInput) dateInput.value = hubState.selectedScheduleDate;
     if (dateBadge) {
-      const suffix = hubState.selectedScheduleDate === today ? "（今日）" : "";
-      dateBadge.textContent = `${hubState.selectedScheduleDate}${suffix}`;
+      if (mode === "day") {
+        dateBadge.textContent = `${hubState.selectedScheduleDate}${hubState.selectedScheduleDate === today ? "（今日）" : ""}`;
+      } else if (mode === "month") {
+        dateBadge.textContent = `${hubState.calYear}年${hubState.calMonth}月`;
+      } else {
+        dateBadge.textContent = `${hubState.calYear}年（年間一覧）`;
+      }
     }
 
-    // 1) Events on selected date
+    if (mode === "day") renderScheduleDay();
+    else if (mode === "month") renderScheduleMonth();
+    else renderScheduleYear();
+  }
+
+  function renderScheduleDay() {
+    const dateInput = document.getElementById("schedDatePicker");
+    const today = localDateStr();
+    if (dateInput) dateInput.value = hubState.selectedScheduleDate;
+
+    const jobDeadlines = getJobDeadlinesByDate()[hubState.selectedScheduleDate] || [];
     const eventsEl = document.getElementById("schedEventsList");
     if (eventsEl) {
       const dayEvents = hubState.data.events
         .filter((e) => e.date === hubState.selectedScheduleDate)
         .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
-      eventsEl.innerHTML = dayEvents.length
-        ? dayEvents
-            .map(
-              (ev) => `
-          <div class="hub-list-item">
-            <div class="hub-item-main">
-              <div class="hub-item-top">
-                <span class="time-pill">${escapeHtml(ev.time || "終日")}</span>
-                <strong class="hub-item-title">${escapeHtml(ev.title)}</strong>
-              </div>
-              ${ev.note ? `<div class="hub-item-sub">${escapeHtml(ev.note)}</div>` : ""}
+
+      const jobBannerHtml = jobDeadlines
+        .map(
+          (j) => `
+        <div class="hub-list-item job-deadline-item">
+          <div class="hub-item-main">
+            <div class="hub-item-top">
+              <span class="due-pill today">💼 就活締切</span>
+              <strong class="hub-item-title">${escapeHtml(j.company)}（${escapeHtml(j.label)}）</strong>
             </div>
-            <button type="button" class="mini-btn" data-del-event="${escapeHtml(ev.id)}" title="削除">🗑️</button>
           </div>
-        `
-            )
-            .join("")
-        : `<div class="hub-empty">この日の予定はまだありません</div>`;
+        </div>
+      `
+        )
+        .join("");
+
+      const eventsHtml = dayEvents
+        .map(
+          (ev) => `
+        <div class="hub-list-item">
+          <div class="hub-item-main">
+            <div class="hub-item-top">
+              <span class="time-pill">${escapeHtml(ev.time || "終日")}</span>
+              <strong class="hub-item-title">${escapeHtml(ev.title)}</strong>
+            </div>
+            ${ev.note ? `<div class="hub-item-sub">${escapeHtml(ev.note)}</div>` : ""}
+          </div>
+          <button type="button" class="mini-btn" data-del-event="${escapeHtml(ev.id)}" title="削除">🗑️</button>
+        </div>
+      `
+        )
+        .join("");
+
+      eventsEl.innerHTML =
+        jobBannerHtml + eventsHtml || `<div class="hub-empty">この日の予定はまだありません</div>`;
     }
 
-    // 2) Deadline tasks ("その日までにやらないといけないこと")
     const deadlineEl = document.getElementById("schedDeadlineList");
     if (deadlineEl) {
       const sorted = [...hubState.data.deadlineTasks].sort((a, b) => {
@@ -293,7 +459,6 @@
         : `<div class="hub-empty">締切つきタスクはまだありません</div>`;
     }
 
-    // 3) Free tasks ("予定とは関係なくやらないといけないこと")
     const freeEl = document.getElementById("schedFreeList");
     if (freeEl) {
       const prioOrder = { high: 0, mid: 1, low: 2 };
@@ -323,11 +488,138 @@
         : `<div class="hub-empty">いつでもやることリストはまだありません</div>`;
     }
 
-    // Default due date input to today + 3 days if empty
     const dueInput = document.getElementById("deadlineDueInput");
     if (dueInput && !dueInput.value) {
       dueInput.value = addDays(today, 3);
     }
+  }
+
+  function renderScheduleMonth() {
+    const container = document.getElementById("schedMonthContainer");
+    const titleEl = document.getElementById("schedMonthLabel");
+    if (!container) return;
+
+    const y = hubState.calYear;
+    const m = hubState.calMonth;
+    if (titleEl) titleEl.textContent = `${y}年 ${m}月`;
+
+    const firstDay = new Date(y, m - 1, 1);
+    const startWeekday = firstDay.getDay(); // 0=Sun
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const today = localDateStr();
+    const jobMap = getJobDeadlinesByDate();
+
+    const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+    let cellsHtml = weekdays
+      .map((w, idx) => `<div class="cal-head ${idx === 0 ? "sun" : idx === 6 ? "sat" : ""}">${w}</div>`)
+      .join("");
+
+    for (let i = 0; i < startWeekday; i++) {
+      cellsHtml += `<div class="cal-cell empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const evs = hubState.data.events.filter((e) => e.date === iso);
+      const dls = hubState.data.deadlineTasks.filter((t) => t.dueDate === iso && !t.done);
+      const jobs = jobMap[iso] || [];
+      const isToday = iso === today;
+      const isSelected = iso === hubState.selectedScheduleDate;
+
+      const pills = [
+        ...evs.slice(0, 2).map((e) => `<span class="cal-tag ev">${escapeHtml((e.time ? e.time + " " : "") + e.title)}</span>`),
+        ...dls.slice(0, 2).map((t) => `<span class="cal-tag dl">⏰ ${escapeHtml(t.title)}</span>`),
+        ...jobs.slice(0, 1).map((j) => `<span class="cal-tag job">💼 ${escapeHtml(j.company)}</span>`),
+      ];
+      const total = evs.length + dls.length + jobs.length;
+      if (total > pills.length) {
+        pills.push(`<span class="cal-tag more">+${total - pills.length}件</span>`);
+      }
+
+      cellsHtml += `
+        <button type="button" class="cal-cell ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}" data-cal-pick-date="${iso}">
+          <span class="cal-day-num">${day}</span>
+          <div class="cal-tags">${pills.join("")}</div>
+        </button>
+      `;
+    }
+
+    // Selected day detail panel below calendar
+    const sel = hubState.selectedScheduleDate;
+    const selEvents = hubState.data.events.filter((e) => e.date === sel);
+    const selDls = hubState.data.deadlineTasks.filter((t) => t.dueDate === sel);
+    const selJobs = jobMap[sel] || [];
+
+    const detailItems = [
+      ...selEvents.map((e) => `<li>📅 <strong>${escapeHtml(e.time || "終日")}</strong> ${escapeHtml(e.title)}</li>`),
+      ...selDls.map((t) => `<li>⏰ [${t.done ? "完了" : "未完了"}] ${escapeHtml(t.title)}</li>`),
+      ...selJobs.map((j) => `<li>💼 <strong>就活締切:</strong> ${escapeHtml(j.company)}（${escapeHtml(j.label)}）</li>`),
+    ];
+
+    container.innerHTML = `
+      <div class="cal-grid">${cellsHtml}</div>
+      <div class="cal-selected-box">
+        <div class="job-toolbar-row">
+          <strong>📌 ${escapeHtml(sel)} の予定・締切（${detailItems.length}件）</strong>
+          <button type="button" class="btn btn-primary btn-small" data-jump-day="${escapeHtml(sel)}">この日の入力画面を開く →</button>
+        </div>
+        ${
+          detailItems.length
+            ? `<ul class="cal-detail-list">${detailItems.join("")}</ul>`
+            : `<p class="eng-subtext" style="margin:6px 0 0;">この日の予定・締切はありません。</p>`
+        }
+      </div>
+    `;
+  }
+
+  function renderScheduleYear() {
+    const container = document.getElementById("schedYearContainer");
+    const titleEl = document.getElementById("schedYearLabel");
+    if (!container) return;
+
+    const y = hubState.calYear;
+    if (titleEl) titleEl.textContent = `${y}年`;
+    const todayPrefix = localDateStr().slice(0, 7);
+    const jobMap = getJobDeadlinesByDate();
+
+    const cards = [];
+    for (let m = 1; m <= 12; m++) {
+      const prefix = `${y}-${String(m).padStart(2, "0")}`;
+      const evs = hubState.data.events.filter((e) => (e.date || "").startsWith(prefix));
+      const dls = hubState.data.deadlineTasks.filter((t) => (t.dueDate || "").startsWith(prefix));
+      const jobs = Object.entries(jobMap)
+        .filter(([d]) => d.startsWith(prefix))
+        .flatMap(([, list]) => list);
+
+      const highlights = [
+        ...jobs.slice(0, 2).map((j) => `💼 ${j.date.slice(8)}日 ${j.company}(${j.label})`),
+        ...dls.slice(0, 2).map((t) => `⏰ ${t.dueDate.slice(8)}日 ${t.title}`),
+        ...evs.slice(0, 2).map((e) => `📅 ${e.date.slice(8)}日 ${e.title}`),
+      ].slice(0, 3);
+
+      cards.push(`
+        <button type="button" class="year-month-card ${prefix === todayPrefix ? "is-current" : ""}" data-open-month="${m}">
+          <div class="year-month-head">
+            <strong>${m}月</strong>
+            <span class="meta-chip">計 ${evs.length + dls.length + jobs.length}件</span>
+          </div>
+          <div class="year-month-counts">
+            <span>📅 予定 ${evs.length}</span>
+            <span>⏰ 締切 ${dls.length}</span>
+            <span>💼 就活 ${jobs.length}</span>
+          </div>
+          <div class="year-month-highlights">
+            ${
+              highlights.length
+                ? highlights.map((h) => `<div>${escapeHtml(h)}</div>`).join("")
+                : `<span class="eng-hint-tag">予定なし</span>`
+            }
+          </div>
+        </button>
+      `);
+    }
+
+    container.innerHTML = `<div class="year-grid">${cards.join("")}</div>`;
   }
 
   // ==================== 2. JOB HUNTING TRACKER ====================
@@ -352,7 +644,75 @@
     return `<span class="meta-chip">📅 ${best.label}: ${best.date}</span>`;
   }
 
+  function renderAutoResearchBlock(c) {
+    const loading = Boolean(hubState.researchLoadingIds[c.id]);
+    const ar = c.autoResearch;
+    if (loading) {
+      return `
+        <div class="auto-research-box">
+          <div class="auto-research-head"><strong>🤖 自動リサーチ（インターン・選考情報）</strong><span>検索中…</span></div>
+          <p class="eng-subtext" style="margin:4px 0 0;">「${escapeHtml(c.name)}」のインターン・早期/本選考情報を自動検索しています…</p>
+        </div>
+      `;
+    }
+    if (!ar) {
+      return `
+        <div class="auto-research-box">
+          <div class="auto-research-head">
+            <strong>🤖 自動リサーチ（手入力とは別枠で自動保存）</strong>
+            <button type="button" class="mini-btn summary-trigger" data-research-company="${escapeHtml(c.id)}">🔎 今すぐ自動検索</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const fetchedDate = (ar.fetched_at || "").slice(0, 16).replace("T", " ");
+    const internLinks = (ar.intern || [])
+      .slice(0, 3)
+      .map((it) => `<li><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a> <span class="eng-hint-tag">(${escapeHtml(it.source || "")})</span></li>`)
+      .join("");
+    const selLinks = (ar.selection || [])
+      .slice(0, 3)
+      .map((it) => `<li><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a> <span class="eng-hint-tag">(${escapeHtml(it.source || "")})</span></li>`)
+      .join("");
+    const newsLinks = (ar.news || [])
+      .slice(0, 2)
+      .map((it) => `<li><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a></li>`)
+      .join("");
+    const links = ar.links || buildCompanyDirectLinks(c.name);
+
+    return `
+      <details class="auto-research-box" open>
+        <summary class="auto-research-head">
+          <span>🤖 自動取得・保存済み（インターン・選考情報） <small class="eng-hint-tag">更新: ${escapeHtml(fetchedDate)}</small></span>
+          <button type="button" class="mini-btn" data-research-company="${escapeHtml(c.id)}" title="最新情報を再検索">↻ 再検索</button>
+        </summary>
+        ${ar.wiki_summary ? `<p class="auto-wiki">${escapeHtml(ar.wiki_summary)}</p>` : ""}
+        ${internLinks ? `<div class="auto-sub-group"><strong>🎓 自動取得：インターン情報</strong><ul>${internLinks}</ul></div>` : ""}
+        ${selLinks ? `<div class="auto-sub-group"><strong>⚡ 自動取得：早期選考・本選考・採用</strong><ul>${selLinks}</ul></div>` : ""}
+        ${newsLinks ? `<div class="auto-sub-group"><strong>💰 自動取得：待遇・企業動向</strong><ul>${newsLinks}</ul></div>` : ""}
+        <div class="auto-quick-links">
+          <a class="mini-btn" href="${escapeHtml(links.official_recruit)}" target="_blank" rel="noopener noreferrer">採用公式 ↗</a>
+          <a class="mini-btn" href="${escapeHtml(links.intern_search)}" target="_blank" rel="noopener noreferrer">インターン検索 ↗</a>
+          <a class="mini-btn" href="${escapeHtml(links.early_search)}" target="_blank" rel="noopener noreferrer">早期選考・ES ↗</a>
+          <a class="mini-btn" href="${escapeHtml(links.salary_search)}" target="_blank" rel="noopener noreferrer">初任給・休日 ↗</a>
+        </div>
+      </details>
+    `;
+  }
+
   function renderJobApp() {
+    document.querySelectorAll("[data-job-subtab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.jobSubtab === hubState.jobSubTab);
+    });
+    document.getElementById("jobCompaniesPanel")?.classList.toggle("hidden", hubState.jobSubTab !== "companies");
+    document.getElementById("jobInterviewPanel")?.classList.toggle("hidden", hubState.jobSubTab !== "interview");
+
+    if (hubState.jobSubTab === "interview") {
+      window.InterviewPrepApp?.render();
+      return;
+    }
+
     const container = document.getElementById("jobCompaniesContainer");
     const countBadge = document.getElementById("jobCountBadge");
     if (!container) return;
@@ -381,7 +741,7 @@
         <div class="empty-state">
           <div class="empty-emoji">💼</div>
           <h3>登録されている企業がありません</h3>
-          <p>「＋ 企業を登録」から志望企業のインターン・早期選考・本選考・募集要項・給料・休みを追加できます。</p>
+          <p>「＋ 企業を登録」すると、手入力の選考・給料・休みに加えて<strong>インターンや選考情報を自動で検索＆保存</strong>します。</p>
           <div class="speak-actions" style="justify-content:center;">
             <button type="button" class="btn btn-primary" id="openNewCompanyEmptyBtn">＋ 企業を登録する</button>
             <button type="button" class="btn" id="seedSampleCompanyBtn">🧪 サンプル企業を入れて試す</button>
@@ -419,7 +779,10 @@
                   <td>${escapeHtml(c.mainStatus || "-")}<br/><span class="eng-hint-tag">${escapeHtml(c.mainDeadline || "")}</span></td>
                   <td>${escapeHtml(c.salary || "-")}</td>
                   <td>${escapeHtml(c.holidays || "-")}</td>
-                  <td><button type="button" class="mini-btn" data-edit-company="${escapeHtml(c.id)}">編集</button></td>
+                  <td>
+                    <button type="button" class="mini-btn" data-edit-company="${escapeHtml(c.id)}">編集</button>
+                    <button type="button" class="mini-btn summary-trigger" data-open-interview="${escapeHtml(c.id)}">🎤 面接</button>
+                  </td>
                 </tr>
               `
                 )
@@ -434,9 +797,7 @@
     container.innerHTML = `
       <div class="job-grid">
         ${list
-          .map((c) => {
-            const searchNewsUrl = `https://news.google.com/search?q=${encodeURIComponent(c.name + " 新卒 OR インターン OR 採用")}&hl=ja&gl=JP&ceid=JP:ja`;
-            return `
+          .map((c) => `
             <article class="job-card">
               <div class="job-card-head">
                 <div>
@@ -447,6 +808,7 @@
                   <div class="eng-hint-tag">${escapeHtml(c.industry || "業界未設定")} ${c.location ? `• 📍 ${escapeHtml(c.location)}` : ""}</div>
                 </div>
                 <div class="article-actions">
+                  <button type="button" class="mini-btn summary-trigger" data-open-interview="${escapeHtml(c.id)}">🎤 面接対策</button>
                   <button type="button" class="mini-btn" data-edit-company="${escapeHtml(c.id)}">✏️ 編集</button>
                   <button type="button" class="mini-btn" data-del-company="${escapeHtml(c.id)}">🗑️</button>
                 </div>
@@ -479,20 +841,18 @@
                 <div class="job-spec-row"><span class="job-spec-k">📋 募集要項</span><span class="job-spec-v">${escapeHtml(c.role || "未記入")}</span></div>
                 <div class="job-spec-row"><span class="job-spec-k">💰 給料・待遇</span><span class="job-spec-v">${escapeHtml(c.salary || "未記入")}</span></div>
                 <div class="job-spec-row"><span class="job-spec-k">🏖️ 休み・働き方</span><span class="job-spec-v">${escapeHtml(c.holidays || "未記入")}</span></div>
-                ${c.memo ? `<div class="job-spec-row"><span class="job-spec-k">📝 メモ</span><span class="job-spec-v">${escapeHtml(c.memo)}</span></div>` : ""}
+                ${c.memo ? `<div class="job-spec-row"><span class="job-spec-k">📝 自分メモ</span><span class="job-spec-v">${escapeHtml(c.memo)}</span></div>` : ""}
               </div>
 
-              <div class="job-card-footer">
-                ${
-                  c.mypageUrl
-                    ? `<a class="mini-btn summary-trigger" href="${escapeHtml(c.mypageUrl)}" target="_blank" rel="noopener noreferrer">採用・マイページ ↗</a>`
-                    : `<span></span>`
-                }
-                <a class="mini-btn" href="${escapeHtml(searchNewsUrl)}" target="_blank" rel="noopener noreferrer">🔍 最新選考ニュース</a>
-              </div>
+              ${renderAutoResearchBlock(c)}
+
+              ${
+                c.mypageUrl
+                  ? `<div class="job-card-footer"><a class="mini-btn summary-trigger" href="${escapeHtml(c.mypageUrl)}" target="_blank" rel="noopener noreferrer">採用・マイページを開く ↗</a></div>`
+                  : ""
+              }
             </article>
-          `;
-          })
+          `)
           .join("")}
       </div>
     `;
@@ -535,7 +895,7 @@
         }
       }
     } else {
-      if (titleEl) titleEl.textContent = "企業を登録（インターン・選考・給料・休み）";
+      if (titleEl) titleEl.textContent = "企業を登録（保存後にインターン・選考情報を自動検索します）";
       if (form.elements.rating) form.elements.rating.value = "3";
     }
     modal.classList.remove("hidden");
@@ -551,63 +911,86 @@
 
   function seedSampleCompanies() {
     const today = localDateStr();
-    hubState.data.companies.push(
-      {
-        id: uid("comp"),
-        name: "サンプル電機メーカー（例）",
-        industry: "重電・パワーエレクトロニクス",
-        rating: "3",
-        internStatus: "ES提出済",
-        internDeadline: addDays(today, 5),
-        internDetail: "5days 技術系インターン（SiCインバータ開発テーマ）",
-        earlyStatus: "案内待ち",
-        earlyDeadline: addDays(today, 30),
-        earlyDetail: "インターン参加者向けリクルーター面談あり",
-        mainStatus: "未応募",
-        mainDeadline: "",
-        mainDetail: "Webテスト(SPI) + 面接2回",
-        role: "研究開発・パワーエレクトロニクス設計（院卒/学部卒）",
-        location: "東京・神奈川・兵庫",
-        salary: "院卒月給 29.5万円 / 想定初年度年収 約520万円 / 賞与年2回 / 独身寮あり",
-        holidays: "年間休日 126日 / 完全週休2日制 / 有給取得率 82% / フレックス・在宅可",
-        mypageUrl: "",
-        memo: "DWPTやSiC関連の研究内容を軸にガクチカを整理する（自由に編集・削除してください）",
-      },
-      {
-        id: uid("comp"),
-        name: "サンプル自動車モビリティ（例）",
-        industry: "自動車・EV電動化",
-        rating: "3",
-        internStatus: "参加確定",
-        internDeadline: addDays(today, 14),
-        internDetail: "EV駆動・ワイヤレス給電システム体験ワーク",
-        earlyStatus: "書類通過",
-        earlyDeadline: addDays(today, 10),
-        earlyDetail: "一次技術面接（研究概要スライド5分）",
-        mainStatus: "未応募",
-        mainDeadline: "",
-        mainDetail: "",
-        role: "電動パワートレイン・車載インバータ開発",
-        location: "愛知・東京",
-        salary: "院卒月給 30万円 / 賞与5.5ヶ月分 / 住宅補助・食堂完備",
-        holidays: "年間休日 121日（GW・夏季・年末年始大型連休あり）/ リモート併用",
-        mypageUrl: "",
-        memo: "研究スライドを英語/日本語の両方で説明できるように準備",
-      }
-    );
+    const c1 = {
+      id: uid("comp"),
+      name: "三菱電機",
+      industry: "重電・パワーエレクトロニクス",
+      rating: "3",
+      internStatus: "ES提出済",
+      internDeadline: addDays(today, 5),
+      internDetail: "5days 技術系インターン（SiCパワーデバイス・電力変換）",
+      earlyStatus: "案内待ち",
+      earlyDeadline: addDays(today, 30),
+      earlyDetail: "インターン参加者向けリクルーター面談",
+      mainStatus: "未応募",
+      mainDeadline: "",
+      mainDetail: "Webテスト + 面接2回",
+      role: "研究開発・パワーエレクトロニクス設計",
+      location: "東京・神奈川・兵庫",
+      salary: "院卒月給 29万円〜 / 賞与年2回 / 独身寮・社宅制度あり",
+      holidays: "年間休日 126日 / 完全週休2日制 / フレックス・在宅勤務あり",
+      mypageUrl: "",
+      memo: "研究内容（パワエレ・DWPT）と親和性が高い",
+    };
+    const c2 = {
+      id: uid("comp"),
+      name: "トヨタ自動車",
+      industry: "自動車・EV電動化",
+      rating: "3",
+      internStatus: "参加確定",
+      internDeadline: addDays(today, 14),
+      internDetail: "EV駆動・電動化システム開発インターン",
+      earlyStatus: "書類通過",
+      earlyDeadline: addDays(today, 10),
+      earlyDetail: "一次技術面接（研究概要5分）",
+      mainStatus: "未応募",
+      mainDeadline: "",
+      mainDetail: "",
+      role: "電動パワートレイン・車載インバータ・給電システム開発",
+      location: "愛知・東京",
+      salary: "院卒月給 30万円〜 / 賞与高水準 / 福利厚生充実",
+      holidays: "年間休日 121日（GW・夏季・年末年始大型連休）/ 在宅併用",
+      mypageUrl: "",
+      memo: "面接対策タブで志望動機と研究説明をブラッシュアップする",
+    };
+    hubState.data.companies.push(c1, c2);
     saveWorkspace();
     renderJobApp();
-    window.TrendPulseToast?.("サンプル企業2社を追加しました（自由に編集・削除できます）");
+    fetchAndSaveCompanyResearch(c1, true);
+    fetchAndSaveCompanyResearch(c2, true);
+    window.TrendPulseToast?.("サンプル企業2社を追加し、インターン・選考情報を自動検索しています！");
   }
 
-  // ==================== 3. QUICK MEMO & WISHLIST ====================
+  // ==================== 3. QUICK MEMO & FUN STORIES / WISHLIST ====================
   const MEMO_CATS = {
     all: "✨ すべて",
+    story: "😄 面白かった・話せるネタ",
     wishlist: "🛒 ほしいもの",
     idea: "💡 アイデア",
     study: "📚 勉強・研究",
     other: "📌 なんでも",
   };
+
+  function syncMemoFormPlaceholders() {
+    const cat = document.getElementById("memoCatInput")?.value || "story";
+    const titleEl = document.getElementById("memoTitleInput");
+    const bodyEl = document.getElementById("memoBodyInput");
+    const extraEl = document.getElementById("memoExtraInput");
+    if (!titleEl || !bodyEl || !extraEl) return;
+    if (cat === "story") {
+      titleEl.placeholder = "話のタイトル（例: 電車で起きた面白い出来事、教授の名言）";
+      bodyEl.placeholder = "エピソードの流れ・オチ・ひとことポイント";
+      extraEl.placeholder = "誰に話したい？（例: 友達、飲み会、面接雑談）";
+    } else if (cat === "wishlist") {
+      titleEl.placeholder = "ほしいもの（例: ノイキャンイヤホン、技術書）";
+      bodyEl.placeholder = "欲しい理由・スペックメモ（任意）";
+      extraEl.placeholder = "用途・メモタグ（任意）";
+    } else {
+      titleEl.placeholder = "タイトル";
+      bodyEl.placeholder = "詳細メモ（任意）";
+      extraEl.placeholder = "タグ・補足（任意）";
+    }
+  }
 
   function renderMemoApp() {
     const today = localDateStr();
@@ -618,12 +1001,33 @@
       dailyInput.value = hubState.data.dailyLogs?.[today] || "";
     }
 
-    // Wishlist total calculation
     const wishItems = hubState.data.memos.filter((m) => m.category === "wishlist" && !m.done);
     const wishSum = wishItems.reduce((acc, m) => acc + (Number(m.price) || 0), 0);
+    const storyItems = hubState.data.memos.filter((m) => m.category === "story");
     const wishSummaryEl = document.getElementById("memoWishlistSummary");
     if (wishSummaryEl) {
-      wishSummaryEl.textContent = `🛒 ほしいもの未購入: ${wishItems.length}件（合計 ¥${wishSum.toLocaleString("ja-JP")}）`;
+      wishSummaryEl.textContent = `😄 話せるネタ ${storyItems.length}件 ／ 🛒 ほしいもの ¥${wishSum.toLocaleString("ja-JP")}`;
+    }
+
+    // Random story spotlight box
+    const spotEl = document.getElementById("memoStorySpotlight");
+    if (spotEl) {
+      const picked = hubState.spotlightStoryId
+        ? storyItems.find((x) => x.id === hubState.spotlightStoryId)
+        : null;
+      if (picked) {
+        spotEl.classList.remove("hidden");
+        spotEl.innerHTML = `
+          <div>
+            <strong>🎲 今日のトークネタ：${escapeHtml(picked.title)}</strong>
+            ${picked.extraTag ? `<span class="meta-chip" style="margin-left:6px;">👤 ${escapeHtml(picked.extraTag)}</span>` : ""}
+            ${picked.body ? `<p style="margin:6px 0 0; font-size:0.86rem;">${escapeHtml(picked.body).replace(/\n/g, "<br/>")}</p>` : ""}
+          </div>
+          <button type="button" class="mini-btn" id="closeStorySpotlightBtn">✕</button>
+        `;
+      } else {
+        spotEl.classList.add("hidden");
+      }
     }
 
     document.querySelectorAll("[data-memo-cat]").forEach((btn) => {
@@ -636,7 +1040,8 @@
       if (!q) return true;
       return (
         (m.title || "").toLowerCase().includes(q) ||
-        (m.body || "").toLowerCase().includes(q)
+        (m.body || "").toLowerCase().includes(q) ||
+        (m.extraTag || "").toLowerCase().includes(q)
       );
     });
 
@@ -649,30 +1054,31 @@
     const grid = document.getElementById("memoGrid");
     if (!grid) return;
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-state"><div class="empty-emoji">📝</div><h3>メモがまだありません</h3><p>上のフォームから「ほしいもの」「アイデア」「研究メモ」など何でも自由に記録できます。</p></div>`;
+      grid.innerHTML = `<div class="empty-state"><div class="empty-emoji">📝</div><h3>メモがまだありません</h3><p>「😄 面白かった・話せるネタ」「🛒 ほしいもの」「💡 アイデア」など何でも自由に保存できます。</p></div>`;
       return;
     }
 
     grid.innerHTML = list
       .map(
         (m) => `
-      <article class="memo-card ${m.pinned ? "pinned" : ""} ${m.done ? "is-done" : ""}">
+      <article class="memo-card ${m.category === "story" ? "story-card" : ""} ${m.pinned ? "pinned" : ""} ${m.done ? "is-done" : ""}">
         <div class="memo-card-top">
           <span class="cat-badge">${MEMO_CATS[m.category] || "📌 メモ"}</span>
           <div class="article-actions">
             ${m.price ? `<span class="metric-badge">¥${Number(m.price).toLocaleString("ja-JP")}</span>` : ""}
             <button type="button" class="mini-btn ${m.pinned ? "saved" : ""}" data-pin-memo="${escapeHtml(m.id)}" title="ピン留め">${m.pinned ? "📌" : "📍"}</button>
-            <button type="button" class="mini-btn" data-toggle-memo="${escapeHtml(m.id)}" title="完了/購入済み">${m.done ? "✓" : "○"}</button>
+            <button type="button" class="mini-btn" data-toggle-memo="${escapeHtml(m.id)}" title="話した/購入済">${m.done ? "✓" : "○"}</button>
             <button type="button" class="mini-btn" data-del-memo="${escapeHtml(m.id)}" title="削除">🗑️</button>
           </div>
         </div>
         <h3 class="memo-title">${escapeHtml(m.title)}</h3>
+        ${m.extraTag ? `<div class="eng-hint-tag">🏷 ${escapeHtml(m.extraTag)}</div>` : ""}
         ${m.body ? `<p class="memo-body">${escapeHtml(m.body).replace(/\n/g, "<br/>")}</p>` : ""}
         <div class="memo-footer">
           <span class="eng-hint-tag">${escapeHtml((m.createdAt || "").slice(0, 10))}</span>
           ${
             m.url
-              ? `<a class="mini-btn summary-trigger" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">リンクを開く ↗</a>`
+              ? `<a class="mini-btn summary-trigger" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">リンク ↗</a>`
               : ""
           }
         </div>
@@ -688,90 +1094,90 @@
     renderJobNewsSection();
     renderMemoApp();
     updatePortalHubCards();
+    window.InterviewPrepApp?.render();
   }
 
   // ==================== EVENT BINDING ====================
   function bindHubEvents() {
-    // Schedule date controls
-    document.getElementById("schedPrevDayBtn")?.addEventListener("click", () => {
-      hubState.selectedScheduleDate = addDays(hubState.selectedScheduleDate, -1);
-      renderScheduleApp();
-    });
-    document.getElementById("schedTodayBtn")?.addEventListener("click", () => {
-      hubState.selectedScheduleDate = localDateStr();
-      renderScheduleApp();
-    });
-    document.getElementById("schedNextDayBtn")?.addEventListener("click", () => {
-      hubState.selectedScheduleDate = addDays(hubState.selectedScheduleDate, 1);
-      renderScheduleApp();
-    });
-    document.getElementById("schedDatePicker")?.addEventListener("change", (e) => {
-      if (e.target.value) {
-        hubState.selectedScheduleDate = e.target.value;
-        renderScheduleApp();
-      }
-    });
-
-    // Add Event form
-    document.getElementById("addEventForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("eventTitleInput")?.value.trim();
-      const time = document.getElementById("eventTimeInput")?.value || "";
-      const note = document.getElementById("eventNoteInput")?.value.trim() || "";
-      if (!title) return;
-      hubState.data.events.push({
-        id: uid("ev"),
-        date: hubState.selectedScheduleDate,
-        time,
-        title,
-        note,
-      });
-      e.target.reset();
-      saveWorkspace();
-      renderScheduleApp();
-      window.TrendPulseToast?.("予定を追加しました");
-    });
-
-    // Add Deadline Task form
-    document.getElementById("addDeadlineForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("deadlineTitleInput")?.value.trim();
-      const dueDate = document.getElementById("deadlineDueInput")?.value || localDateStr();
-      const priority = document.getElementById("deadlinePrioInput")?.value || "mid";
-      if (!title) return;
-      hubState.data.deadlineTasks.push({
-        id: uid("dl"),
-        dueDate,
-        priority,
-        title,
-        done: false,
-      });
-      document.getElementById("deadlineTitleInput").value = "";
-      saveWorkspace();
-      renderScheduleApp();
-      window.TrendPulseToast?.(`締切タスクを追加しました（${dueDate}まで）`);
-    });
-
-    // Add Free Task form
-    document.getElementById("addFreeTaskForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("freeTaskTitleInput")?.value.trim();
-      const priority = document.getElementById("freeTaskPrioInput")?.value || "mid";
-      if (!title) return;
-      hubState.data.freeTasks.push({
-        id: uid("ft"),
-        priority,
-        title,
-        done: false,
-      });
-      document.getElementById("freeTaskTitleInput").value = "";
-      saveWorkspace();
-      renderScheduleApp();
-      window.TrendPulseToast?.("やることリストに追加しました");
-    });
-
-    // Schedule list delegation
+    // Schedule view mode (Day / Month / Year)
     document.getElementById("scheduleView")?.addEventListener("click", (e) => {
+      const modeBtn = e.target.closest("[data-sched-mode]");
+      if (modeBtn) {
+        hubState.scheduleViewMode = modeBtn.dataset.schedMode;
+        const [y, m] = hubState.selectedScheduleDate.split("-").map(Number);
+        if (y && m) {
+          hubState.calYear = y;
+          hubState.calMonth = m;
+        }
+        renderScheduleApp();
+        return;
+      }
+
+      const pickDate = e.target.closest("[data-cal-pick-date]");
+      if (pickDate) {
+        hubState.selectedScheduleDate = pickDate.dataset.calPickDate;
+        renderScheduleMonth();
+        return;
+      }
+
+      const jumpDay = e.target.closest("[data-jump-day]");
+      if (jumpDay) {
+        hubState.selectedScheduleDate = jumpDay.dataset.jumpDay;
+        hubState.scheduleViewMode = "day";
+        renderScheduleApp();
+        return;
+      }
+
+      const openMonth = e.target.closest("[data-open-month]");
+      if (openMonth) {
+        hubState.calMonth = Number(openMonth.dataset.openMonth);
+        hubState.scheduleViewMode = "month";
+        renderScheduleApp();
+        return;
+      }
+
+      if (e.target.closest("#schedPrevMonthBtn")) {
+        hubState.calMonth -= 1;
+        if (hubState.calMonth < 1) {
+          hubState.calMonth = 12;
+          hubState.calYear -= 1;
+        }
+        renderScheduleApp();
+        return;
+      }
+      if (e.target.closest("#schedThisMonthBtn")) {
+        const d = new Date();
+        hubState.calYear = d.getFullYear();
+        hubState.calMonth = d.getMonth() + 1;
+        hubState.selectedScheduleDate = localDateStr(d);
+        renderScheduleApp();
+        return;
+      }
+      if (e.target.closest("#schedNextMonthBtn")) {
+        hubState.calMonth += 1;
+        if (hubState.calMonth > 12) {
+          hubState.calMonth = 1;
+          hubState.calYear += 1;
+        }
+        renderScheduleApp();
+        return;
+      }
+      if (e.target.closest("#schedPrevYearBtn")) {
+        hubState.calYear -= 1;
+        renderScheduleApp();
+        return;
+      }
+      if (e.target.closest("#schedThisYearBtn")) {
+        hubState.calYear = new Date().getFullYear();
+        renderScheduleApp();
+        return;
+      }
+      if (e.target.closest("#schedNextYearBtn")) {
+        hubState.calYear += 1;
+        renderScheduleApp();
+        return;
+      }
+
       const delEv = e.target.closest("[data-del-event]");
       if (delEv) {
         hubState.data.events = hubState.data.events.filter((x) => x.id !== delEv.dataset.delEvent);
@@ -792,6 +1198,64 @@
         saveWorkspace();
         renderScheduleApp();
       }
+    });
+
+    // Day nav
+    document.getElementById("schedPrevDayBtn")?.addEventListener("click", () => {
+      hubState.selectedScheduleDate = addDays(hubState.selectedScheduleDate, -1);
+      renderScheduleApp();
+    });
+    document.getElementById("schedTodayBtn")?.addEventListener("click", () => {
+      hubState.selectedScheduleDate = localDateStr();
+      renderScheduleApp();
+    });
+    document.getElementById("schedNextDayBtn")?.addEventListener("click", () => {
+      hubState.selectedScheduleDate = addDays(hubState.selectedScheduleDate, 1);
+      renderScheduleApp();
+    });
+    document.getElementById("schedDatePicker")?.addEventListener("change", (e) => {
+      if (e.target.value) {
+        hubState.selectedScheduleDate = e.target.value;
+        renderScheduleApp();
+      }
+    });
+
+    document.getElementById("addEventForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("eventTitleInput")?.value.trim();
+      const time = document.getElementById("eventTimeInput")?.value || "";
+      const note = document.getElementById("eventNoteInput")?.value.trim() || "";
+      if (!title) return;
+      hubState.data.events.push({ id: uid("ev"), date: hubState.selectedScheduleDate, time, title, note });
+      e.target.reset();
+      saveWorkspace();
+      renderScheduleApp();
+      window.TrendPulseToast?.("予定を追加しました");
+    });
+
+    document.getElementById("addDeadlineForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("deadlineTitleInput")?.value.trim();
+      const dueDate = document.getElementById("deadlineDueInput")?.value || localDateStr();
+      const priority = document.getElementById("deadlinePrioInput")?.value || "mid";
+      if (!title) return;
+      hubState.data.deadlineTasks.push({ id: uid("dl"), dueDate, priority, title, done: false });
+      document.getElementById("deadlineTitleInput").value = "";
+      saveWorkspace();
+      renderScheduleApp();
+      window.TrendPulseToast?.(`締切タスクを追加しました（${dueDate}まで）`);
+    });
+
+    document.getElementById("addFreeTaskForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("freeTaskTitleInput")?.value.trim();
+      const priority = document.getElementById("freeTaskPrioInput")?.value || "mid";
+      if (!title) return;
+      hubState.data.freeTasks.push({ id: uid("ft"), priority, title, done: false });
+      document.getElementById("freeTaskTitleInput").value = "";
+      saveWorkspace();
+      renderScheduleApp();
+      window.TrendPulseToast?.("やることリストに追加しました");
     });
 
     document.getElementById("scheduleView")?.addEventListener("change", (e) => {
@@ -827,21 +1291,54 @@
       if (!record.name || !record.name.trim()) return;
       record.name = record.name.trim();
 
+      let savedCompany = null;
+      let shouldResearch = false;
       if (hubState.editingCompanyId) {
         const idx = hubState.data.companies.findIndex((c) => c.id === hubState.editingCompanyId);
         if (idx >= 0) {
+          const oldName = hubState.data.companies[idx].name;
           hubState.data.companies[idx] = { ...hubState.data.companies[idx], ...record };
+          savedCompany = hubState.data.companies[idx];
+          shouldResearch = oldName !== record.name || !savedCompany.autoResearch;
         }
       } else {
-        hubState.data.companies.push({ id: uid("comp"), ...record });
+        savedCompany = { id: uid("comp"), ...record };
+        hubState.data.companies.push(savedCompany);
+        shouldResearch = true;
       }
       saveWorkspace();
       closeCompanyModal();
       renderJobApp();
-      window.TrendPulseToast?.(`「${record.name}」を保存しました`);
+      window.InterviewPrepApp?.render();
+      if (savedCompany && shouldResearch) {
+        fetchAndSaveCompanyResearch(savedCompany, false);
+      } else {
+        window.TrendPulseToast?.(`「${record.name}」を保存しました`);
+      }
     });
 
     document.getElementById("jobView")?.addEventListener("click", (e) => {
+      const subBtn = e.target.closest("[data-job-subtab]");
+      if (subBtn) {
+        hubState.jobSubTab = subBtn.dataset.jobSubtab;
+        renderJobApp();
+        return;
+      }
+      const openIv = e.target.closest("[data-open-interview]");
+      if (openIv) {
+        hubState.jobSubTab = "interview";
+        renderJobApp();
+        window.InterviewPrepApp?.openForCompany(openIv.dataset.openInterview);
+        return;
+      }
+      const resBtn = e.target.closest("[data-research-company]");
+      if (resBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const c = hubState.data.companies.find((x) => x.id === resBtn.dataset.researchCompany);
+        if (c) fetchAndSaveCompanyResearch(c, false);
+        return;
+      }
       const fBtn = e.target.closest("[data-job-filter]");
       if (fBtn) {
         hubState.jobFilter = fBtn.dataset.jobFilter;
@@ -864,6 +1361,7 @@
         hubState.data.companies = hubState.data.companies.filter((c) => c.id !== delBtn.dataset.delCompany);
         saveWorkspace();
         renderJobApp();
+        window.InterviewPrepApp?.render();
         window.TrendPulseToast?.("企業を削除しました");
         return;
       }
@@ -877,12 +1375,16 @@
     });
 
     // Memo Controls
+    document.getElementById("memoCatInput")?.addEventListener("change", syncMemoFormPlaceholders);
+    syncMemoFormPlaceholders();
+
     document.getElementById("addMemoForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const title = document.getElementById("memoTitleInput")?.value.trim();
       const body = document.getElementById("memoBodyInput")?.value.trim() || "";
-      const category = document.getElementById("memoCatInput")?.value || "wishlist";
+      const category = document.getElementById("memoCatInput")?.value || "story";
       const priceRaw = document.getElementById("memoPriceInput")?.value.trim() || "";
+      const extraTag = document.getElementById("memoExtraInput")?.value.trim() || "";
       const url = document.getElementById("memoUrlInput")?.value.trim() || "";
       if (!title) return;
       hubState.data.memos.unshift({
@@ -891,6 +1393,7 @@
         title,
         body,
         price: priceRaw ? Number(priceRaw) : null,
+        extraTag,
         url,
         pinned: false,
         done: false,
@@ -898,6 +1401,7 @@
       });
       e.target.reset();
       document.getElementById("memoCatInput").value = category;
+      syncMemoFormPlaceholders();
       saveWorkspace();
       renderMemoApp();
       window.TrendPulseToast?.("メモを保存しました");
@@ -915,7 +1419,23 @@
       renderMemoApp();
     });
 
+    document.getElementById("randomStoryBtn")?.addEventListener("click", () => {
+      const stories = hubState.data.memos.filter((m) => m.category === "story");
+      if (!stories.length) {
+        window.TrendPulseToast?.("まだ「😄 面白かった・話せるネタ」が登録されていません！");
+        return;
+      }
+      const chosen = stories[Math.floor(Math.random() * stories.length)];
+      hubState.spotlightStoryId = chosen.id;
+      renderMemoApp();
+    });
+
     document.getElementById("memoView")?.addEventListener("click", (e) => {
+      if (e.target.closest("#closeStorySpotlightBtn")) {
+        hubState.spotlightStoryId = null;
+        renderMemoApp();
+        return;
+      }
       const catBtn = e.target.closest("[data-memo-cat]");
       if (catBtn) {
         hubState.memoCategory = catBtn.dataset.memoCat;
@@ -943,11 +1463,10 @@
         hubState.data.memos = hubState.data.memos.filter((x) => x.id !== delBtn.dataset.delMemo);
         saveWorkspace();
         renderMemoApp();
-        return;
       }
     });
 
-    // Global Workspace Backup Export / Import (Schedule + Jobs + Memos)
+    // Global Workspace Backup Export / Import
     document.getElementById("exportHubBackupBtn")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(hubState.data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -956,7 +1475,7 @@
       a.download = `daily-hub-backup-${localDateStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      window.TrendPulseToast?.("スケジュール・就活・メモの全データをバックアップしました");
+      window.TrendPulseToast?.("スケジュール・就活・面接回答案・メモをすべてバックアップしました");
     });
 
     document.getElementById("importHubBackupInput")?.addEventListener("change", (e) => {
@@ -981,15 +1500,22 @@
   window.DailyHubApps = {
     init: () => {
       bindHubEvents();
+      window.InterviewPrepApp?.init({
+        getWorkspace: () => hubState.data,
+        saveWorkspace,
+      });
       renderAllHubApps();
       tryLoadServerWorkspace();
-      loadJobNews();
+      loadJobNewsAndStaticResearch();
     },
     onDayRollover: () => {
-      hubState.selectedScheduleDate = localDateStr();
+      const d = new Date();
+      hubState.selectedScheduleDate = localDateStr(d);
+      hubState.calYear = d.getFullYear();
+      hubState.calMonth = d.getMonth() + 1;
       renderAllHubApps();
-      loadJobNews();
+      loadJobNewsAndStaticResearch();
     },
-    refreshJobNews: loadJobNews,
+    refreshJobNews: loadJobNewsAndStaticResearch,
   };
 })();

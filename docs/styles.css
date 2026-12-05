@@ -2481,3 +2481,396 @@ a {
   .job-spec-row { grid-template-columns: 1fr; gap: 2px; }
   .memo-grid { grid-template-columns: 1fr; }
 }
+
+/* ==================== SCHEDULE MONTH / YEAR, AUTO-RESEARCH, INTERVIEW PREP, STORY MEMO ==================== */
+.sched-subbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sched-period-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  padding: 0 8px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+}
+
+.cal-head {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 6px 0;
+  color: var(--text-secondary);
+}
+
+.cal-head.sun { color: #dc2626; }
+.cal-head.sat { color: var(--accent); }
+
+.cal-cell {
+  min-height: 88px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.cal-cell.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-cell:not(.empty):hover {
+  border-color: var(--accent);
+}
+
+.cal-cell.is-today {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cal-cell.is-selected {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.cal-day-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+.cal-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.cal-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-tag.ev { background: var(--accent-soft); color: var(--accent); }
+.cal-tag.dl { background: var(--hot-soft); color: var(--hot); }
+.cal-tag.job { background: rgba(168, 85, 247, 0.16); color: #9333ea; }
+.cal-tag.more { color: var(--text-muted); }
+
+.cal-selected-box {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.cal-detail-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.year-month-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.year-month-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.year-month-card.is-current {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--accent-soft));
+}
+
+.year-month-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.year-month-counts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.year-month-highlights {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.job-deadline-item {
+  border-color: color-mix(in srgb, var(--hot) 45%, var(--border));
+  background: color-mix(in srgb, var(--hot-soft) 45%, var(--bg-subtle));
+}
+
+/* Job Auto-Research Box */
+.job-sub-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+
+.auto-research-box {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-subtle));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  font-size: 0.82rem;
+}
+
+.auto-research-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.auto-wiki {
+  margin: 8px 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.auto-sub-group {
+  margin-top: 8px;
+}
+
+.auto-sub-group ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auto-sub-group a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.auto-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Interview Prep Builder */
+.iv-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.iv-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 680px;
+  overflow-y: auto;
+}
+
+.iv-q-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.iv-q-btn:hover {
+  border-color: var(--accent);
+}
+
+.iv-q-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.iv-q-btn.active .iv-q-cat {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.iv-q-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.iv-q-cat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.iv-active-q {
+  margin: 6px 0 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.iv-aim-box {
+  margin: 10px 0;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.85rem;
+}
+
+.iv-example-text {
+  margin: 8px 0 0;
+  font-size: 0.87rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.iv-step-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.iv-step-title {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.iv-prompts-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.iv-draft-box {
+  font-size: 0.93rem;
+  line-height: 1.75;
+}
+
+.iv-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.iv-saved-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.iv-saved-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.iv-saved-answer {
+  margin: 6px 0;
+  font-size: 0.89rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* Story Memo Spotlight */
+.story-spotlight {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.14), rgba(245, 158, 11, 0.14));
+  border: 1px solid rgba(236, 72, 153, 0.35);
+}
+
+.memo-card.story-card {
+  border-left: 4px solid #ec4899;
+}
+
+@media (max-width: 960px) {
+  .year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .iv-layout { grid-template-columns: 1fr; }
+  .iv-q-list { max-height: 260px; }
+}
+
+@media (max-width: 640px) {
+  .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-cell { min-height: 62px; padding: 4px; }
+  .cal-tag { font-size: 0.6rem; }
+}

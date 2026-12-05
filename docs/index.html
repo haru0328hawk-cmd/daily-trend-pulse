@@ -375,7 +375,7 @@
     </main>
   </div>
 
-  <!-- ==================== VIEW 4: SCHEDULE & TASKS ==================== -->
+  <!-- ==================== VIEW 4: SCHEDULE & TASKS (DAY / MONTH / YEAR) ==================== -->
   <div id="scheduleView" class="hidden">
     <header class="site-header">
       <div class="container header-inner">
@@ -387,80 +387,108 @@
               <h1 class="brand-title">スケジュール＆タスク</h1>
               <span class="edition-badge" id="schedDateBadge">今日</span>
             </div>
-            <p class="brand-subtitle">予定・締切タスク・予定とは無関係のやること（毎日0:00自動更新）</p>
+            <p class="brand-subtitle">日・月・年表示対応／予定・締切・いつでもやること（毎日0:00自動更新）</p>
           </div>
         </div>
         <div class="header-controls">
-          <div class="control-group">
-            <button id="schedPrevDayBtn" class="btn btn-small" type="button">◀ 前日</button>
-            <input id="schedDatePicker" type="date" class="archive-select" aria-label="表示日付" />
-            <button id="schedTodayBtn" class="btn btn-small" type="button">今日</button>
-            <button id="schedNextDayBtn" class="btn btn-small" type="button">翌日 ▶</button>
-            <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
-              <span class="theme-icon-sync">🌙</span>
-            </button>
+          <div class="region-switcher" role="group" aria-label="表示単位切替">
+            <button type="button" class="region-btn active" data-sched-mode="day">📆 日</button>
+            <button type="button" class="region-btn" data-sched-mode="month">📅 月</button>
+            <button type="button" class="region-btn" data-sched-mode="year">🗓️ 年</button>
           </div>
+          <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
+            <span class="theme-icon-sync">🌙</span>
+          </button>
         </div>
       </div>
     </header>
 
     <main class="container main-content">
-      <div class="hub-three-col">
-        <!-- Col 1: Daily Events -->
-        <section class="hub-panel">
-          <h2 class="hub-panel-title">📅 予定（タイムスケジュール）</h2>
-          <form id="addEventForm" class="hub-form">
-            <div class="hub-form-row">
-              <input id="eventTimeInput" type="time" class="hub-input hub-input-time" />
-              <input id="eventTitleInput" type="text" class="hub-input" placeholder="予定を入力（例: ゼミ発表、面談）" required />
-            </div>
-            <div class="hub-form-row">
-              <input id="eventNoteInput" type="text" class="hub-input" placeholder="場所・URL・メモ（任意）" />
-              <button type="submit" class="btn btn-primary btn-small">追加</button>
-            </div>
-          </form>
-          <div id="schedEventsList" class="hub-list"></div>
-        </section>
+      <!-- DAY VIEW -->
+      <div id="schedDaySection">
+        <div class="sched-subbar">
+          <button id="schedPrevDayBtn" class="btn btn-small" type="button">◀ 前日</button>
+          <input id="schedDatePicker" type="date" class="archive-select" aria-label="表示日付" />
+          <button id="schedTodayBtn" class="btn btn-small" type="button">今日</button>
+          <button id="schedNextDayBtn" class="btn btn-small" type="button">翌日 ▶</button>
+        </div>
 
-        <!-- Col 2: Deadline Tasks -->
-        <section class="hub-panel">
-          <h2 class="hub-panel-title">⏰ その日までにやること（締切あり）</h2>
-          <form id="addDeadlineForm" class="hub-form">
-            <input id="deadlineTitleInput" type="text" class="hub-input" placeholder="例: ES提出、実験レポート提出" required />
-            <div class="hub-form-row">
-              <input id="deadlineDueInput" type="date" class="hub-input" required />
-              <select id="deadlinePrioInput" class="hub-input hub-input-sm">
-                <option value="high">優先: 高</option>
-                <option value="mid" selected>優先: 中</option>
-                <option value="low">優先: 低</option>
-              </select>
-              <button type="submit" class="btn btn-primary btn-small">追加</button>
-            </div>
-          </form>
-          <div id="schedDeadlineList" class="hub-list"></div>
-        </section>
+        <div class="hub-three-col">
+          <section class="hub-panel">
+            <h2 class="hub-panel-title">📅 予定（タイムスケジュール）</h2>
+            <form id="addEventForm" class="hub-form">
+              <div class="hub-form-row">
+                <input id="eventTimeInput" type="time" class="hub-input hub-input-time" />
+                <input id="eventTitleInput" type="text" class="hub-input" placeholder="予定を入力（例: ゼミ発表、面談）" required />
+              </div>
+              <div class="hub-form-row">
+                <input id="eventNoteInput" type="text" class="hub-input" placeholder="場所・URL・メモ（任意）" />
+                <button type="submit" class="btn btn-primary btn-small">追加</button>
+              </div>
+            </form>
+            <div id="schedEventsList" class="hub-list"></div>
+          </section>
 
-        <!-- Col 3: Free Tasks (Independent of Schedule) -->
-        <section class="hub-panel">
-          <h2 class="hub-panel-title">📌 予定と関係なくやること（いつでもToDo）</h2>
-          <form id="addFreeTaskForm" class="hub-form">
-            <input id="freeTaskTitleInput" type="text" class="hub-input" placeholder="例: 部屋片付け、論文整理、証明写真" required />
-            <div class="hub-form-row">
-              <select id="freeTaskPrioInput" class="hub-input">
-                <option value="high">優先度: 高</option>
-                <option value="mid" selected>優先度: 中</option>
-                <option value="low">優先度: 低</option>
-              </select>
-              <button type="submit" class="btn btn-primary btn-small">追加</button>
-            </div>
-          </form>
-          <div id="schedFreeList" class="hub-list"></div>
-        </section>
+          <section class="hub-panel">
+            <h2 class="hub-panel-title">⏰ その日までにやること（締切あり）</h2>
+            <form id="addDeadlineForm" class="hub-form">
+              <input id="deadlineTitleInput" type="text" class="hub-input" placeholder="例: ES提出、実験レポート提出" required />
+              <div class="hub-form-row">
+                <input id="deadlineDueInput" type="date" class="hub-input" required />
+                <select id="deadlinePrioInput" class="hub-input hub-input-sm">
+                  <option value="high">優先: 高</option>
+                  <option value="mid" selected>優先: 中</option>
+                  <option value="low">優先: 低</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-small">追加</button>
+              </div>
+            </form>
+            <div id="schedDeadlineList" class="hub-list"></div>
+          </section>
+
+          <section class="hub-panel">
+            <h2 class="hub-panel-title">📌 予定と関係なくやること（いつでもToDo）</h2>
+            <form id="addFreeTaskForm" class="hub-form">
+              <input id="freeTaskTitleInput" type="text" class="hub-input" placeholder="例: 部屋片付け、論文整理、証明写真" required />
+              <div class="hub-form-row">
+                <select id="freeTaskPrioInput" class="hub-input">
+                  <option value="high">優先度: 高</option>
+                  <option value="mid" selected>優先度: 中</option>
+                  <option value="low">優先度: 低</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-small">追加</button>
+              </div>
+            </form>
+            <div id="schedFreeList" class="hub-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- MONTH VIEW -->
+      <div id="schedMonthSection" class="hidden">
+        <div class="sched-subbar">
+          <button id="schedPrevMonthBtn" class="btn btn-small" type="button">◀ 前月</button>
+          <strong id="schedMonthLabel" class="sched-period-title">2026年 12月</strong>
+          <button id="schedThisMonthBtn" class="btn btn-small" type="button">今月</button>
+          <button id="schedNextMonthBtn" class="btn btn-small" type="button">翌月 ▶</button>
+        </div>
+        <div id="schedMonthContainer"></div>
+      </div>
+
+      <!-- YEAR VIEW -->
+      <div id="schedYearSection" class="hidden">
+        <div class="sched-subbar">
+          <button id="schedPrevYearBtn" class="btn btn-small" type="button">◀ 前年</button>
+          <strong id="schedYearLabel" class="sched-period-title">2026年</strong>
+          <button id="schedThisYearBtn" class="btn btn-small" type="button">今年</button>
+          <button id="schedNextYearBtn" class="btn btn-small" type="button">翌年 ▶</button>
+        </div>
+        <div id="schedYearContainer"></div>
       </div>
     </main>
   </div>
 
-  <!-- ==================== VIEW 5: JOB HUNTING TRACKER ==================== -->
+  <!-- ==================== VIEW 5: JOB HUNTING TRACKER & INTERVIEW PREP ==================== -->
   <div id="jobView" class="hidden">
     <header class="site-header">
       <div class="container header-inner">
@@ -472,7 +500,7 @@
               <h1 class="brand-title">就活管理</h1>
               <span class="edition-badge" id="jobCountBadge">0社</span>
             </div>
-            <p class="brand-subtitle">インターン・早期選考・本選考・募集要項・給料・休み＆毎日最新就活ニュース</p>
+            <p class="brand-subtitle">企業自動検索（インターン・選考）・給料/休み・面接対策回答案ビルダー</p>
           </div>
         </div>
         <div class="header-controls">
@@ -485,31 +513,45 @@
     </header>
 
     <main class="container main-content">
-      <section class="toolbar-section">
-        <div class="job-toolbar-row">
-          <div class="category-tabs">
-            <button type="button" class="cat-tab active" data-job-filter="all">✨ すべて</button>
-            <button type="button" class="cat-tab" data-job-filter="intern">🎓 インターン</button>
-            <button type="button" class="cat-tab" data-job-filter="early">⚡ 早期選考</button>
-            <button type="button" class="cat-tab" data-job-filter="main">🏁 本選考</button>
-          </div>
-          <div class="region-switcher">
-            <button type="button" class="region-btn active" data-job-view="cards">🃏 カード</button>
-            <button type="button" class="region-btn" data-job-view="compare">📊 給料・休日比較</button>
-          </div>
-        </div>
-      </section>
+      <!-- Top Sub-Tabs: Companies vs Interview Prep -->
+      <nav class="eng-tabs job-sub-tabs" role="tablist">
+        <button type="button" class="eng-tab active" data-job-subtab="companies">🏢 登録企業・自動検索</button>
+        <button type="button" class="eng-tab" data-job-subtab="interview">🎤 面接対策・回答案作成</button>
+      </nav>
 
-      <section id="jobCompaniesContainer" style="margin-bottom: 28px;"></section>
+      <!-- SUB-TAB 1: COMPANIES & AUTO-RESEARCH -->
+      <div id="jobCompaniesPanel">
+        <section class="toolbar-section">
+          <div class="job-toolbar-row">
+            <div class="category-tabs">
+              <button type="button" class="cat-tab active" data-job-filter="all">✨ すべて</button>
+              <button type="button" class="cat-tab" data-job-filter="intern">🎓 インターン</button>
+              <button type="button" class="cat-tab" data-job-filter="early">⚡ 早期選考</button>
+              <button type="button" class="cat-tab" data-job-filter="main">🏁 本選考</button>
+            </div>
+            <div class="region-switcher">
+              <button type="button" class="region-btn active" data-job-view="cards">🃏 カード</button>
+              <button type="button" class="region-btn" data-job-view="compare">📊 給料・休日比較</button>
+            </div>
+          </div>
+        </section>
 
-      <section class="hub-panel">
-        <h2 class="hub-panel-title">📰 今日の就活・インターン・初任給最新ニュース（毎日 0:00 自動更新）</h2>
-        <div id="jobDailyNewsList" class="job-news-list"></div>
-      </section>
+        <section id="jobCompaniesContainer" style="margin-bottom: 28px;"></section>
+
+        <section class="hub-panel">
+          <h2 class="hub-panel-title">📰 今日の就活・インターン・初任給最新ニュース（毎日 0:00 自動更新）</h2>
+          <div id="jobDailyNewsList" class="job-news-list"></div>
+        </section>
+      </div>
+
+      <!-- SUB-TAB 2: INTERVIEW PREP & ANSWER BUILDER -->
+      <div id="jobInterviewPanel" class="hidden">
+        <div id="jobInterviewContainer"></div>
+      </div>
     </main>
   </div>
 
-  <!-- ==================== VIEW 6: QUICK MEMO & WISHLIST ==================== -->
+  <!-- ==================== VIEW 6: QUICK MEMO & FUN STORIES / WISHLIST ==================== -->
   <div id="memoView" class="hidden">
     <header class="site-header">
       <div class="container header-inner">
@@ -519,12 +561,13 @@
           <div>
             <div class="brand-title-row">
               <h1 class="brand-title">なんでもメモ</h1>
-              <span class="edition-badge" id="memoWishlistSummary">🛒 ほしいもの 0件</span>
+              <span class="edition-badge" id="memoWishlistSummary">😄 話せるネタ 0件</span>
             </div>
-            <p class="brand-subtitle">ほしいものリスト・アイデア・研究メモ・今日のひとことログ</p>
+            <p class="brand-subtitle">面白かった話・ほしいもの・アイデア・研究メモ・今日のひとことログ</p>
           </div>
         </div>
         <div class="header-controls">
+          <button id="randomStoryBtn" class="btn btn-primary btn-small" type="button">🎲 話せるネタを引く</button>
           <button class="btn btn-icon-only theme-toggle-any" type="button" title="テーマ切替" aria-label="テーマ切替">
             <span class="theme-icon-sync">🌙</span>
           </button>
@@ -533,43 +576,45 @@
     </header>
 
     <main class="container main-content">
-      <!-- Daily Quick Log (auto-switches at 00:00) -->
+      <div id="memoStorySpotlight" class="story-spotlight hidden"></div>
+
       <section class="hub-panel" style="margin-bottom: 18px;">
         <h2 class="hub-panel-title" id="memoDailyDateLabel">今日のひとことメモ（毎日自動切替）</h2>
         <textarea
           id="memoDailyLogInput"
           class="hub-textarea"
           rows="2"
-          placeholder="今日気づいたこと、やりたいこと、ちょっとしたメモを自由に書いてください（自動保存）…"
+          placeholder="今日あった面白いこと、気づいたこと、ちょっとしたメモを自由に書いてください（自動保存）…"
         ></textarea>
       </section>
 
-      <!-- Add Memo Form -->
       <section class="hub-panel" style="margin-bottom: 18px;">
-        <h2 class="hub-panel-title">＋ 新しいメモ・ほしいものを追加</h2>
+        <h2 class="hub-panel-title">＋ 新しいメモを追加（面白かった話・ほしいもの・アイデアなど）</h2>
         <form id="addMemoForm" class="hub-form">
           <div class="hub-form-row">
             <select id="memoCatInput" class="hub-input hub-input-sm">
+              <option value="story">😄 面白かった・話せるネタ</option>
               <option value="wishlist">🛒 ほしいもの</option>
               <option value="idea">💡 アイデア</option>
               <option value="study">📚 勉強・研究</option>
               <option value="other">📌 なんでも</option>
             </select>
-            <input id="memoTitleInput" type="text" class="hub-input" placeholder="タイトル（例: ノイキャンイヤホン、欲しい本、アイデア）" required />
+            <input id="memoTitleInput" type="text" class="hub-input" placeholder="タイトル" required />
             <input id="memoPriceInput" type="number" min="0" class="hub-input hub-input-sm" placeholder="金額 ¥（任意）" />
           </div>
-          <textarea id="memoBodyInput" class="hub-textarea" rows="2" placeholder="詳細メモ（任意）"></textarea>
+          <textarea id="memoBodyInput" class="hub-textarea" rows="2" placeholder="エピソードの流れ・オチ・詳細メモ（任意）"></textarea>
           <div class="hub-form-row">
+            <input id="memoExtraInput" type="text" class="hub-input" placeholder="誰に話したい？（例: 友達、飲み会、面接雑談）" />
             <input id="memoUrlInput" type="url" class="hub-input" placeholder="参考URL・商品リンク（任意）" />
             <button type="submit" class="btn btn-primary">メモを保存</button>
           </div>
         </form>
       </section>
 
-      <!-- Filter + Search -->
       <section class="toolbar-section">
         <div class="category-tabs">
           <button type="button" class="cat-tab active" data-memo-cat="all">✨ すべて</button>
+          <button type="button" class="cat-tab" data-memo-cat="story">😄 面白かった・話せるネタ</button>
           <button type="button" class="cat-tab" data-memo-cat="wishlist">🛒 ほしいもの</button>
           <button type="button" class="cat-tab" data-memo-cat="idea">💡 アイデア</button>
           <button type="button" class="cat-tab" data-memo-cat="study">📚 勉強・研究</button>
@@ -577,7 +622,7 @@
         </div>
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input id="memoSearchInput" type="search" placeholder="メモを検索…" autocomplete="off" />
+          <input id="memoSearchInput" type="search" placeholder="メモ・話せるネタ・タグを検索…" autocomplete="off" />
         </div>
       </section>
 
@@ -746,6 +791,7 @@
   <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
 
   <script src="./english.js"></script>
+  <script src="./interview.js"></script>
   <script src="./hub_apps.js"></script>
   <script src="./app.js"></script>
 </body>

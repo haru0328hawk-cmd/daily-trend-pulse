@@ -33,6 +33,7 @@ from fetcher import (
     CATEGORY_META,
     REGION_META,
     extract_region_view,
+    fetch_company_research,
     fetch_daily_snapshot,
     list_available_dates,
     load_snapshot,
@@ -222,6 +223,29 @@ class TrendPulseHandler(BaseHTTPRequestHandler):
         if path.startswith("/static/"):
             rel = path[len("/static/") :]
             self._send_file(self.server.static_dir / rel)
+            return
+
+        if path == "/api/company-research":
+            name_param = (params.get("name", [""])[0] or "").strip()
+            if not name_param:
+                self._send_json({"error": "Missing company name"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            research = fetch_company_research(name_param)
+            # Persist into local company_research.json cache so it's saved & refreshed daily
+            cr_path = self.server.scheduler.data_dir / "company_research.json"
+            existing: dict[str, Any] = {}
+            if cr_path.is_file():
+                try:
+                    existing = json.loads(cr_path.read_text(encoding="utf-8"))
+                except Exception:
+                    existing = {}
+            existing[name_param] = research
+            try:
+                cr_path.parent.mkdir(parents=True, exist_ok=True)
+                cr_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+            except OSError:
+                pass
+            self._send_json(research)
             return
 
         if path == "/api/job-news":
