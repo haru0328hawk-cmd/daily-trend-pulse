@@ -1,0 +1,17 @@
+{
+  "name": "TrendPulse — 日本＆世界のトレンド・パワエレ・DWPT",
+  "short_name": "TrendPulse",
+  "description": "毎日0:00自動更新の日本・世界トレンド＆パワエレ・DWPTニュースアプリ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c111d",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

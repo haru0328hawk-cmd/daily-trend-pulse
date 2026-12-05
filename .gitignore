@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp
+data/tts_cache/
+.DS_Store
+Thumbs.db

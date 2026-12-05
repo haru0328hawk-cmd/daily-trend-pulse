@@ -1,0 +1,1051 @@
+(() => {
+  "use strict";
+
+  const STORAGE_THEME = "trendpulse_theme";
+  const STORAGE_REGION = "trendpulse_region";
+  const STORAGE_BOOKMARKS = "trendpulse_bookmarks_v1";
+
+  const state = {
+    activeView: "portal", // portal | news | english
+    staticMode: false,
+    region: localStorage.getItem(STORAGE_REGION) === "world" ? "world" : "jp",
+    editionDate: null,
+    selectedDate: "", // "" means today (latest)
+    category: "all",
+    searchQuery: "",
+    sort: "hot",
+    data: null,
+    staticFullSnapshot: null,
+    staticArchiveDates: [],
+    bookmarks: loadBookmarks(),
+    activeModalItem: null,
+    rolloverPending: false,
+    isRefreshing: false,
+  };
+
+  const els = {
+    // Views
+    portalView: document.getElementById("portalView"),
+    newsView: document.getElementById("newsView"),
+    englishView: document.getElementById("englishView"),
+    // Portal
+    portalDateBadge: document.getElementById("portalDateBadge"),
+    portalCountdown: document.getElementById("portalCountdown"),
+    portalMobileBtn: document.getElementById("portalMobileBtn"),
+    portalThemeToggle: document.getElementById("portalThemeToggle"),
+    launchNewsBtn: document.getElementById("launchNewsBtn"),
+    launchEnglishBtn: document.getElementById("launchEnglishBtn"),
+    portalNewsMeta: document.getElementById("portalNewsMeta"),
+    portalNewsBadge: document.getElementById("portalNewsBadge"),
+    // Navigation buttons
+    newsHomeBtn: document.getElementById("newsHomeBtn"),
+    engHomeBtn: document.getElementById("engHomeBtn"),
+    switchToEnglishBtn: document.getElementById("switchToEnglishBtn"),
+    switchToNewsBtn: document.getElementById("switchToNewsBtn"),
+    engThemeToggle: document.getElementById("engThemeToggle"),
+    // News Header & Controls
+    brandTitle: document.getElementById("brandTitle"),
+    editionDateBadge: document.getElementById("editionDateBadge"),
+    regionBtnJp: document.getElementById("regionBtnJp"),
+    regionBtnWorld: document.getElementById("regionBtnWorld"),
+    liveDot: document.getElementById("liveDot"),
+    midnightCountdown: document.getElementById("midnightCountdown"),
+    archiveSelect: document.getElementById("archiveSelect"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    refreshIcon: document.getElementById("refreshIcon"),
+    mobileBtn: document.getElementById("mobileBtn"),
+    themeToggle: document.getElementById("themeToggle"),
+    statusBanner: document.getElementById("statusBanner"),
+    statusBannerText: document.getElementById("statusBannerText"),
+    bannerRetryBtn: document.getElementById("bannerRetryBtn"),
+    trendsHeading: document.getElementById("trendsHeading"),
+    trendsStrip: document.getElementById("trendsStrip"),
+    trendCountChip: document.getElementById("trendCountChip"),
+    lastUpdatedMeta: document.getElementById("lastUpdatedMeta"),
+    categoryTabs: document.getElementById("categoryTabs"),
+    domainSpotlight: document.getElementById("domainSpotlight"),
+    searchInput: document.getElementById("searchInput"),
+    clearSearchBtn: document.getElementById("clearSearchBtn"),
+    sortSelect: document.getElementById("sortSelect"),
+    newsHeading: document.getElementById("newsHeading"),
+    articleCountChip: document.getElementById("articleCountChip"),
+    activeFilterNote: document.getElementById("activeFilterNote"),
+    articlesGrid: document.getElementById("articlesGrid"),
+    emptyState: document.getElementById("emptyState"),
+    resetFilterBtn: document.getElementById("resetFilterBtn"),
+    feedHealthSummary: document.getElementById("feedHealthSummary"),
+    feedSourcesHeading: document.getElementById("feedSourcesHeading"),
+    feedStatusList: document.getElementById("feedStatusList"),
+    updateLogList: document.getElementById("updateLogList"),
+    footerClock: document.getElementById("footerClock"),
+    toastContainer: document.getElementById("toastContainer"),
+    // Summary Modal
+    summaryModal: document.getElementById("summaryModal"),
+    modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalBadges: document.getElementById("modalBadges"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalMeta: document.getElementById("modalMeta"),
+    summaryStatusBadge: document.getElementById("summaryStatusBadge"),
+    modalOverview: document.getElementById("modalOverview"),
+    modalBullets: document.getElementById("modalBullets"),
+    modalTagsSection: document.getElementById("modalTagsSection"),
+    modalTags: document.getElementById("modalTags"),
+    modalRelatedSection: document.getElementById("modalRelatedSection"),
+    modalRelatedList: document.getElementById("modalRelatedList"),
+    modalBookmarkBtn: document.getElementById("modalBookmarkBtn"),
+    modalExternalLink: document.getElementById("modalExternalLink"),
+    // Mobile QR Modal
+    mobileModal: document.getElementById("mobileModal"),
+    mobileModalCloseBtn: document.getElementById("mobileModalCloseBtn"),
+    mobileQrContainer: document.getElementById("mobileQrContainer"),
+    mobileLanUrl: document.getElementById("mobileLanUrl"),
+    copyLanUrlBtn: document.getElementById("copyLanUrlBtn"),
+  };
+
+  // --- Utilities ---
+  function loadBookmarks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_BOOKMARKS);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveBookmarks() {
+    try {
+      localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify(state.bookmarks));
+    } catch {
+      // ignore
+    }
+  }
+
+  function localDateStr(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatJapaneseDate(isoDateStr) {
+    if (!isoDateStr) return "";
+    const [y, m, d] = isoDateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+    return `${y}年${m}月${d}日 (${weekdays[dt.getDay()]})`;
+  }
+
+  function formatRelativeTime(isoStr) {
+    if (!isoStr) return "";
+    const dt = new Date(isoStr);
+    if (Number.isNaN(dt.getTime())) return "";
+    const diffSec = Math.floor((Date.now() - dt.getTime()) / 1000);
+    if (diffSec < 60) return "たった今";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分前`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}時間前`;
+    return `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function formatTimeHM(isoStr) {
+    if (!isoStr) return "--:--";
+    const dt = new Date(isoStr);
+    if (Number.isNaN(dt.getTime())) return "--:--";
+    return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    els.toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transition = "opacity 0.25s ease";
+      setTimeout(() => toast.remove(), 260);
+    }, 4200);
+  }
+  window.TrendPulseToast = showToast;
+
+  // --- View Switching (Portal <-> News <-> English) ---
+  function openView(viewName, updateHash = true) {
+    const valid = ["portal", "news", "english"].includes(viewName) ? viewName : "portal";
+    state.activeView = valid;
+    els.portalView.classList.toggle("hidden", valid !== "portal");
+    els.newsView.classList.toggle("hidden", valid !== "news");
+    els.englishView.classList.toggle("hidden", valid !== "english");
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    if (updateHash) {
+      const targetHash = valid === "portal" ? "" : `#${valid}`;
+      if (window.location.hash !== targetHash) {
+        history.pushState({ view: valid }, "", targetHash || window.location.pathname);
+      }
+    }
+    if (valid === "english") {
+      window.DailyEnglishApp?.updatePortalSummary();
+    }
+  }
+
+  function syncViewFromHash() {
+    const h = window.location.hash.replace("#", "").toLowerCase();
+    if (h === "news" || h === "english") {
+      openView(h, false);
+    } else {
+      openView("portal", false);
+    }
+  }
+
+  // --- Theme & Region ---
+  function initTheme() {
+    const saved = localStorage.getItem(STORAGE_THEME);
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved || (prefersDark ? "dark" : "light"));
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme-icon-sync").forEach((el) => {
+      el.textContent = theme === "dark" ? "☀️" : "🌙";
+    });
+    localStorage.setItem(STORAGE_THEME, theme);
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  }
+
+  function updateRegionUI() {
+    const isWorld = state.region === "world";
+    els.regionBtnJp.classList.toggle("active", !isWorld);
+    els.regionBtnWorld.classList.toggle("active", isWorld);
+    els.brandTitle.textContent = isWorld ? "TrendPulse Global" : "TrendPulse JP";
+    els.trendsHeading.textContent = isWorld ? "🔥 世界の急上昇トレンド" : "🔥 日本の急上昇トレンド";
+    els.feedSourcesHeading.textContent = isWorld
+      ? "🌍 接続中の世界ソース（パワエレ・DWPT・arXiv含む）"
+      : "🇯🇵 接続中の日本ソース（パワエレ・DWPT・arXiv含む）";
+  }
+
+  async function switchRegion(newRegion) {
+    if (newRegion !== "jp" && newRegion !== "world") return;
+    if (state.region === newRegion) return;
+    state.region = newRegion;
+    localStorage.setItem(STORAGE_REGION, newRegion);
+    updateRegionUI();
+    await loadEdition(state.selectedDate);
+    showToast(newRegion === "world" ? "🌍 世界トレンドへ切り替えました" : "🇯🇵 日本トレンドへ切り替えました");
+  }
+
+  // --- Dual-Mode Data Fetching (Local Python Server OR Static GitHub Pages) ---
+  function normalizeStaticSnapshot(rawSnap, regionParam, availableDates) {
+    const reg = regionParam === "world" ? "world" : "jp";
+    const view = (rawSnap.regions && rawSnap.regions[reg]) || {
+      region: "jp",
+      is_offline: rawSnap.is_offline || false,
+      summary: rawSnap.summary || {},
+      trends: rawSnap.trends || [],
+      articles: rawSnap.articles || [],
+      feed_status: rawSnap.feed_status || [],
+    };
+    const articles = view.articles || [];
+    const category_counts = { all: articles.length };
+    for (const a of articles) {
+      const c = a.category || "top";
+      category_counts[c] = (category_counts[c] || 0) + 1;
+    }
+    return {
+      edition_date: rawSnap.edition_date,
+      updated_at: rawSnap.updated_at,
+      region: reg,
+      is_offline: view.is_offline || false,
+      summary: view.summary || {},
+      categories: rawSnap.categories || {
+        all: { label: "すべて", icon: "✨" },
+        trends: { label: "急上昇", icon: "🔥" },
+        power_electronics: { label: "パワエレ", icon: "⚡" },
+        dwpt: { label: "DWPT", icon: "🔋" },
+        top: { label: "総合", icon: "📰" },
+        tech: { label: "テクノロジー", icon: "💻" },
+        business: { label: "ビジネス", icon: "💼" },
+        entertainment: { label: "エンタメ", icon: "🎬" },
+        sports: { label: "スポーツ", icon: "⚽" },
+      },
+      category_counts,
+      trends: view.trends || [],
+      articles,
+      feed_status: view.feed_status || [],
+      status: {
+        available_dates: availableDates.length ? availableDates : [rawSnap.edition_date],
+        recent_logs: [{ at: rawSnap.updated_at, reason: "github_pages", message: "GitHub Actions 毎日自動更新版" }],
+      },
+    };
+  }
+
+  function applyStaticModeUI() {
+    if (!state.staticMode) return;
+    // Hide local-only refresh & LAN QR buttons on static GitHub Pages
+    els.refreshBtn.classList.add("hidden");
+    els.mobileBtn.classList.add("hidden");
+    els.portalMobileBtn.classList.add("hidden");
+  }
+
+  async function fetchTrends(dateParam = "", regionParam = state.region) {
+    if (!state.staticMode) {
+      try {
+        const qp = new URLSearchParams();
+        qp.set("region", regionParam);
+        if (dateParam) qp.set("date", dateParam);
+        const resp = await fetch(`/api/trends?${qp.toString()}`, { cache: "no-store" });
+        if (resp.ok) {
+          return resp.json();
+        }
+        if (resp.status === 404) {
+          state.staticMode = true;
+          applyStaticModeUI();
+        }
+      } catch {
+        state.staticMode = true;
+        applyStaticModeUI();
+      }
+    }
+
+    // Static mode (GitHub Pages): load ./data/latest.json or ./data/YYYY-MM-DD.json
+    const url = dateParam ? `./data/${encodeURIComponent(dateParam)}.json` : "./data/latest.json";
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const rawSnap = await resp.json();
+    state.staticFullSnapshot = rawSnap;
+    if (rawSnap.available_dates && rawSnap.available_dates.length) {
+      state.staticArchiveDates = rawSnap.available_dates;
+    } else if (!state.staticArchiveDates.length) {
+      try {
+        const archResp = await fetch("./data/archive.json", { cache: "no-store" });
+        if (archResp.ok) {
+          const arch = await archResp.json();
+          state.staticArchiveDates = (arch.dates || []).map((x) => x.date);
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return normalizeStaticSnapshot(rawSnap, regionParam, state.staticArchiveDates);
+  }
+
+  async function triggerManualRefresh() {
+    if (state.staticMode || state.isRefreshing) return;
+    state.isRefreshing = true;
+    els.refreshBtn.disabled = true;
+    els.refreshIcon.classList.add("spinning");
+
+    try {
+      const resp = await fetch("/api/refresh", { method: "POST" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      state.selectedDate = "";
+      await loadEdition("");
+      window.DailyEnglishApp?.reload();
+      showToast("日本＆世界の最新トレンド・パワエレ・DWPTニュースを更新しました");
+    } catch (err) {
+      showToast(`更新に失敗しました: ${err.message}`);
+    } finally {
+      state.isRefreshing = false;
+      els.refreshBtn.disabled = false;
+      els.refreshIcon.classList.remove("spinning");
+    }
+  }
+
+  async function loadEdition(dateParam = "", isAutoRollover = false) {
+    try {
+      const payload = await fetchTrends(dateParam, state.region);
+      state.data = payload;
+      state.editionDate = payload.edition_date;
+      renderAll();
+      if (isAutoRollover) {
+        showToast(`🌅 日付が変わりました！ ${formatJapaneseDate(payload.edition_date)}の最新ニュースに自動更新しました`);
+      }
+    } catch (err) {
+      showToast(`データ読み込みエラー: ${err.message}`);
+    }
+  }
+
+  // --- Rendering ---
+  function renderAll() {
+    if (!state.data) return;
+    const { edition_date, updated_at, is_offline, status, category_counts } = state.data;
+
+    updateRegionUI();
+
+    const today = localDateStr();
+    const isToday = edition_date === today;
+    const jpDate = formatJapaneseDate(edition_date);
+    els.editionDateBadge.textContent = `${jpDate}${isToday ? "・最新号" : "・アーカイブ"}`;
+    els.portalDateBadge.textContent = jpDate;
+    els.lastUpdatedMeta.textContent = `最終更新: ${formatTimeHM(updated_at)}`;
+    els.liveDot.classList.toggle("offline", Boolean(is_offline));
+
+    // Update Portal News launcher card summary
+    const peCount = category_counts?.power_electronics ?? 0;
+    const dwptCount = category_counts?.dwpt ?? 0;
+    const allCount = category_counts?.all ?? 0;
+    els.portalNewsMeta.textContent = `${jpDate}号・全${allCount}件（⚡パワエレ ${peCount}件 / 🔋DWPT ${dwptCount}件）`;
+
+    if (is_offline) {
+      els.statusBanner.classList.remove("hidden");
+      els.statusBannerText.textContent =
+        "現在オフラインまたはフィード未接続のため待機表示中です。インターネット接続後に「再取得する」を押すと最新ニュースを取得します。";
+    } else {
+      els.statusBanner.classList.add("hidden");
+    }
+
+    renderArchiveOptions(status?.available_dates || [edition_date], today);
+    renderTrends(state.data.trends || []);
+    renderCategoryTabs();
+    renderDomainSpotlight();
+    renderArticles();
+    renderSystemPanel();
+  }
+
+  function renderArchiveOptions(dates, today) {
+    const uniqueDates = Array.from(new Set([today, ...dates])).sort().reverse();
+    const currentSelection = state.selectedDate || "";
+    els.archiveSelect.innerHTML = uniqueDates
+      .map((d) => {
+        const val = d === today ? "" : d;
+        const label = d === today ? `${d} (今日)` : d;
+        const selected = val === currentSelection ? "selected" : "";
+        return `<option value="${escapeHtml(val)}" ${selected}>${escapeHtml(label)}</option>`;
+      })
+      .join("");
+  }
+
+  function renderTrends(trends) {
+    els.trendCountChip.textContent = `${trends.length}件`;
+    if (!trends.length) {
+      els.trendsStrip.innerHTML = `<div class="empty-state">急上昇トレンドデータがありません</div>`;
+      return;
+    }
+
+    els.trendsStrip.innerHTML = trends
+      .slice(0, 12)
+      .map(
+        (t, idx) => `
+      <button type="button" class="trend-card" data-trend-idx="${idx}">
+        <div class="trend-top">
+          <span class="trend-rank">#${idx + 1}</span>
+          <span class="trend-traffic">${escapeHtml(t.traffic || "急上昇")}</span>
+        </div>
+        <div class="trend-keyword">${escapeHtml(t.keyword)}</div>
+        <div class="trend-headline">${escapeHtml(t.headline || t.source || "")}</div>
+        <div class="trend-cta">📝 要約を見る →</div>
+      </button>
+    `
+      )
+      .join("");
+  }
+
+  function renderCategoryTabs() {
+    const cats = state.data.categories || {};
+    const counts = state.data.category_counts || {};
+    const bookmarkCount = Object.keys(state.bookmarks).length;
+
+    const order = [
+      "all",
+      "trends",
+      "power_electronics",
+      "dwpt",
+      "top",
+      "tech",
+      "business",
+      "entertainment",
+      "sports",
+    ];
+
+    const tabsHtml = order
+      .filter((key) => cats[key])
+      .map((key) => {
+        const meta = cats[key];
+        const count = counts[key] ?? 0;
+        const active = state.category === key ? "active" : "";
+        const specialClass =
+          key === "power_electronics" ? "special-pe" : key === "dwpt" ? "special-dwpt" : "";
+        return `
+          <button class="cat-tab ${specialClass} ${active}" role="tab" type="button" data-category="${key}">
+            <span>${meta.icon} ${escapeHtml(meta.label)}</span>
+            <span class="cat-count">${count}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    const bookmarkActive = state.category === "bookmarks" ? "active" : "";
+    const bookmarkTab = `
+      <button class="cat-tab ${bookmarkActive}" role="tab" type="button" data-category="bookmarks">
+        <span>🔖 あとで読む</span>
+        <span class="cat-count">${bookmarkCount}</span>
+      </button>
+    `;
+
+    els.categoryTabs.innerHTML = tabsHtml + bookmarkTab;
+  }
+
+  function renderDomainSpotlight() {
+    const regionLabel = state.region === "world" ? "🌍 世界" : "🇯🇵 日本";
+    if (state.category === "power_electronics") {
+      els.domainSpotlight.className = "domain-spotlight pe";
+      els.domainSpotlight.innerHTML = `
+        <span><strong>⚡ パワーエレクトロニクス トレンド（${regionLabel}）</strong> — SiC / GaN パワー半導体・インバータ・DC-DCコンバータ・EV電力変換の最新ニュース＆arXiv論文</span>
+        <span class="meta-chip">記事クリックで要約表示</span>
+      `;
+      els.newsHeading.textContent = `⚡ パワエレのトレンド（${regionLabel}）`;
+    } else if (state.category === "dwpt") {
+      els.domainSpotlight.className = "domain-spotlight dwpt";
+      els.domainSpotlight.innerHTML = `
+        <span><strong>🔋 DWPT トレンド（${regionLabel}）</strong> — 走行中ワイヤレス給電（Dynamic Wireless Power Transfer）・非接触給電道路・磁界共鳴給電の最新ニュース＆arXiv論文</span>
+        <span class="meta-chip">記事クリックで要約表示</span>
+      `;
+      els.newsHeading.textContent = `🔋 DWPTのトレンド（${regionLabel}）`;
+    } else {
+      els.domainSpotlight.className = "domain-spotlight hidden";
+      els.newsHeading.textContent =
+        state.region === "world" ? "📰 世界のトレンドニュース" : "📰 日本のトレンドニュース";
+    }
+  }
+
+  function getFilteredArticles() {
+    const rawArticles =
+      state.category === "bookmarks"
+        ? Object.values(state.bookmarks)
+        : state.data?.articles || [];
+
+    const q = state.searchQuery.trim().toLowerCase();
+    let list = rawArticles.filter((a) => {
+      if (state.category !== "all" && state.category !== "bookmarks") {
+        if (a.category !== state.category) return false;
+      }
+      if (!q) return true;
+      return (
+        (a.title || "").toLowerCase().includes(q) ||
+        (a.summary || "").toLowerCase().includes(q) ||
+        (a.source || "").toLowerCase().includes(q) ||
+        (a.trend_keyword || "").toLowerCase().includes(q)
+      );
+    });
+
+    if (state.sort === "latest") {
+      list = [...list].sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
+    } else {
+      list = [...list].sort((a, b) => (b.score || 0) - (a.score || 0));
+    }
+    return list;
+  }
+
+  function renderArticles() {
+    const articles = getFilteredArticles();
+    const cats = state.data?.categories || {};
+    els.articleCountChip.textContent = `${articles.length}件`;
+
+    const filterParts = [];
+    if (state.category === "bookmarks") {
+      filterParts.push("🔖 あとで読む");
+    } else if (state.category !== "all" && cats[state.category]) {
+      filterParts.push(`${cats[state.category].icon} ${cats[state.category].label}`);
+    }
+    if (state.searchQuery.trim()) {
+      filterParts.push(`検索: 「${state.searchQuery.trim()}」`);
+    }
+    els.activeFilterNote.textContent = filterParts.length ? `絞り込み中: ${filterParts.join(" / ")}` : "";
+
+    if (!articles.length) {
+      els.articlesGrid.innerHTML = "";
+      els.emptyState.classList.remove("hidden");
+      return;
+    }
+
+    els.emptyState.classList.add("hidden");
+    els.articlesGrid.innerHTML = articles
+      .map((art, index) => {
+        const catMeta = cats[art.category] || { icon: "📰", label: "ニュース" };
+        const isFeatured = index === 0 && !state.searchQuery && state.category !== "bookmarks";
+        const isSaved = Boolean(state.bookmarks[art.id]);
+        const catClass =
+          art.category === "power_electronics" ? "pe" : art.category === "dwpt" ? "dwpt" : "";
+        const thumbHtml = art.image
+          ? `<div class="article-thumb-wrap" data-article-id="${escapeHtml(art.id)}"><img class="article-thumb" src="${escapeHtml(art.image)}" alt="" loading="lazy" onerror="this.parentElement.remove()" /></div>`
+          : "";
+
+        return `
+          <article class="article-card ${isFeatured ? "featured" : ""}">
+            <div>
+              ${thumbHtml}
+              <div class="article-body" data-article-id="${escapeHtml(art.id)}">
+                <div class="article-meta-top">
+                  <span class="cat-badge ${catClass}">${catMeta.icon} ${escapeHtml(catMeta.label)}</span>
+                  <span class="metric-badge">${escapeHtml(art.metric_label || "")}</span>
+                </div>
+                <button type="button" class="article-title-btn" data-article-id="${escapeHtml(art.id)}">
+                  ${escapeHtml(art.title)}
+                </button>
+                ${art.summary ? `<p class="article-summary">${escapeHtml(art.summary)}</p>` : ""}
+              </div>
+            </div>
+            <div class="article-footer">
+              <span class="article-source" title="${escapeHtml(art.source)}">${escapeHtml(art.source)}</span>
+              <div class="article-actions">
+                <span>${escapeHtml(formatRelativeTime(art.published_at))}</span>
+                <button class="mini-btn summary-trigger" type="button" data-article-id="${escapeHtml(art.id)}">📝 要約</button>
+                <button class="mini-btn ${isSaved ? "saved" : ""}" type="button" data-bookmark-id="${escapeHtml(art.id)}">
+                  ${isSaved ? "★" : "☆"}
+                </button>
+                <a class="mini-btn" href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" title="元記事を直接開く">↗</a>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderSystemPanel() {
+    const feeds = state.data?.feed_status || [];
+    const summary = state.data?.summary || {};
+    const logs = state.data?.status?.recent_logs || [];
+
+    els.feedHealthSummary.textContent = `正常取得: ${summary.feeds_ok ?? 0} / ${summary.feeds_total ?? feeds.length} ソース`;
+
+    els.feedStatusList.innerHTML = feeds
+      .map(
+        (f) => `
+        <div class="feed-pill" title="${escapeHtml(f.error || "OK")}">
+          <span>${escapeHtml(f.name)}</span>
+          <span class="${f.ok ? "ok" : "fail"}">${f.ok ? `OK (${f.count})` : "未接続"}</span>
+        </div>
+      `
+      )
+      .join("");
+
+    els.updateLogList.innerHTML = logs.length
+      ? logs
+          .slice()
+          .reverse()
+          .map((l) => `<li><code>${escapeHtml(formatTimeHM(l.at))}</code> [${escapeHtml(l.reason)}] ${escapeHtml(l.message)}</li>`)
+          .join("")
+      : "<li>まだ更新ログはありません</li>";
+  }
+
+  // --- Summary Modal ---
+  function renderSummaryContent(summary, fallbackItem) {
+    els.summaryStatusBadge.textContent = summary.fetched_live
+      ? "✓ 記事本文・要旨から要約"
+      : "✓ フィード・関連報道から要約";
+    els.modalOverview.textContent = summary.overview || fallbackItem.summary || "";
+    els.modalBullets.innerHTML = (summary.bullets || [])
+      .map((b) => `<li>${escapeHtml(b)}</li>`)
+      .join("");
+
+    if (summary.tags && summary.tags.length) {
+      els.modalTagsSection.classList.remove("hidden");
+      els.modalTags.innerHTML = summary.tags
+        .map(
+          (tag) =>
+            `<button type="button" class="modal-tag-btn" data-tag="${escapeHtml(tag)}"># ${escapeHtml(tag)}</button>`
+        )
+        .join("");
+    } else {
+      els.modalTagsSection.classList.add("hidden");
+    }
+
+    if (summary.related_articles && summary.related_articles.length) {
+      els.modalRelatedSection.classList.remove("hidden");
+      els.modalRelatedList.innerHTML = summary.related_articles
+        .map(
+          (r) => `
+        <li class="modal-related-item">
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>
+          <span class="modal-related-src">${escapeHtml(r.source || "")}</span>
+        </li>
+      `
+        )
+        .join("");
+    } else {
+      els.modalRelatedSection.classList.add("hidden");
+    }
+  }
+
+  async function openSummaryModal(item) {
+    if (!item) return;
+    state.activeModalItem = item;
+    const cats = state.data?.categories || {};
+    const catMeta = cats[item.category] || { icon: "🔥", label: "トレンド" };
+    const regionLabel = state.region === "world" ? "🌍 世界" : "🇯🇵 日本";
+
+    els.modalBadges.innerHTML = `
+      <span class="cat-badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</span>
+      <span class="cat-badge">${regionLabel}</span>
+      ${item.metric_label || item.traffic ? `<span class="metric-badge">${escapeHtml(item.metric_label || item.traffic)}</span>` : ""}
+    `;
+    els.modalTitle.textContent = item.title || item.headline || item.keyword || "トピック要約";
+    els.modalMeta.textContent = [
+      item.source ? `出典: ${item.source}` : "",
+      item.published_at ? `公開: ${formatRelativeTime(item.published_at)}` : "",
+      item.keyword ? `トレンドワード: #${item.keyword}` : "",
+    ]
+      .filter(Boolean)
+      .join("  •  ");
+
+    els.modalExternalLink.href = item.url || "#";
+    syncModalBookmarkButton();
+
+    els.summaryModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+
+    // On GitHub Pages static mode, use pre-computed summary immediately!
+    if (state.staticMode) {
+      if (item.pre_summary) {
+        renderSummaryContent(item.pre_summary, item);
+      } else {
+        renderSummaryContent(
+          {
+            overview: item.summary || item.title,
+            bullets: [item.summary || item.title],
+            tags: item.keyword ? [item.keyword] : [],
+            related_articles: item.related_news || [],
+            fetched_live: false,
+          },
+          item
+        );
+      }
+      return;
+    }
+
+    els.summaryStatusBadge.textContent = "本文から要約を生成中…";
+    els.modalOverview.textContent = item.summary || "記事本文と関連報道を読み込んで要約を作成しています…";
+    els.modalBullets.innerHTML = `<li>要約を抽出しています…</li>`;
+    els.modalTagsSection.classList.add("hidden");
+    els.modalRelatedSection.classList.add("hidden");
+
+    try {
+      const qp = new URLSearchParams();
+      qp.set("region", state.region);
+      if (state.selectedDate) qp.set("date", state.selectedDate);
+      if (item.id) qp.set("id", item.id);
+      if (item.url) qp.set("url", item.url);
+      if (item.title || item.headline) qp.set("title", item.title || item.headline);
+      if (item.keyword || item.trend_keyword) qp.set("keyword", item.keyword || item.trend_keyword);
+      if (item.source) qp.set("source", item.source);
+
+      const resp = await fetch(`/api/summarize?${qp.toString()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const summary = await resp.json();
+      if (state.activeModalItem !== item) return;
+      renderSummaryContent(summary, item);
+    } catch {
+      if (state.activeModalItem !== item) return;
+      els.summaryStatusBadge.textContent = "RSS要約を表示中";
+      els.modalBullets.innerHTML = `<li>${escapeHtml(item.summary || item.title || "")}</li>`;
+    }
+  }
+
+  function closeSummaryModal() {
+    els.summaryModal.classList.add("hidden");
+    document.body.style.overflow = "";
+    state.activeModalItem = null;
+  }
+
+  async function openMobileModal() {
+    els.mobileModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    els.mobileQrContainer.textContent = "QRコードを生成中…";
+    els.mobileLanUrl.textContent = "取得中…";
+    try {
+      const resp = await fetch("/api/network", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const net = await resp.json();
+      if (net.lan_url && net.qr_svg) {
+        els.mobileQrContainer.innerHTML = net.qr_svg;
+        els.mobileLanUrl.textContent = net.lan_url;
+      } else {
+        els.mobileQrContainer.textContent = "LAN IP を取得できませんでした";
+        els.mobileLanUrl.textContent = net.local_url || window.location.origin;
+      }
+    } catch {
+      els.mobileQrContainer.textContent = "ネットワーク情報の取得に失敗しました";
+      els.mobileLanUrl.textContent = window.location.origin;
+    }
+  }
+
+  function closeMobileModal() {
+    els.mobileModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function syncModalBookmarkButton() {
+    const item = state.activeModalItem;
+    if (!item || !item.id) return;
+    const saved = Boolean(state.bookmarks[item.id]);
+    els.modalBookmarkBtn.textContent = saved ? "★ あとで読むに保存済" : "☆ あとで読む";
+  }
+
+  function toggleBookmarkById(id, fallbackItem = null) {
+    if (!id) return;
+    if (state.bookmarks[id]) {
+      delete state.bookmarks[id];
+      showToast("「あとで読む」から削除しました");
+    } else {
+      const found = (state.data?.articles || []).find((a) => a.id === id) || fallbackItem;
+      if (found) {
+        state.bookmarks[id] = {
+          ...found,
+          title: found.title || found.headline || found.keyword,
+        };
+        showToast("「あとで読む」に保存しました");
+      }
+    }
+    saveBookmarks();
+    renderCategoryTabs();
+    renderArticles();
+    syncModalBookmarkButton();
+  }
+
+  // --- Live Midnight Countdown & Automatic Daily Rollover ---
+  function tickClock() {
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    const diffMs = Math.max(0, nextMidnight.getTime() - now.getTime());
+    const totalSec = Math.floor(diffMs / 1000);
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    const clockStr = `${h}:${m}:${s}`;
+
+    if (els.midnightCountdown) els.midnightCountdown.textContent = clockStr;
+    if (els.portalCountdown) els.portalCountdown.textContent = clockStr;
+    if (els.footerClock) els.footerClock.textContent = `現在時刻: ${now.toLocaleString("ja-JP")}`;
+
+    const todayNow = localDateStr(now);
+    if (
+      state.editionDate &&
+      !state.selectedDate &&
+      todayNow !== state.editionDate &&
+      !state.rolloverPending
+    ) {
+      handleMidnightRollover(todayNow);
+    }
+  }
+
+  async function handleMidnightRollover(expectedDate) {
+    state.rolloverPending = true;
+    showToast("🕛 日付が変わりました！新しい日のデータへ更新しています…");
+    if (!state.staticMode) {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          const statusResp = await fetch("/api/status", { cache: "no-store" });
+          if (statusResp.ok) {
+            const st = await statusResp.json();
+            if (st.edition_date === expectedDate && !st.is_updating) {
+              await loadEdition("", true);
+              window.DailyEnglishApp?.reload();
+              state.rolloverPending = false;
+              return;
+            }
+          }
+        } catch {
+          // retry
+        }
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+    }
+    await loadEdition("", true);
+    window.DailyEnglishApp?.reload();
+    state.rolloverPending = false;
+  }
+
+  async function backgroundSyncCheck() {
+    if (state.staticMode || state.selectedDate || state.rolloverPending) return;
+    try {
+      const resp = await fetch("/api/status", { cache: "no-store" });
+      if (!resp.ok) return;
+      const st = await resp.json();
+      if (st.edition_date && state.editionDate && st.edition_date !== state.editionDate) {
+        await loadEdition("", true);
+        window.DailyEnglishApp?.reload();
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // --- Event Listeners ---
+  function bindEvents() {
+    // Portal & View Switching
+    els.launchNewsBtn.addEventListener("click", () => openView("news"));
+    els.launchEnglishBtn.addEventListener("click", () => openView("english"));
+    els.newsHomeBtn.addEventListener("click", () => openView("portal"));
+    els.engHomeBtn.addEventListener("click", () => openView("portal"));
+    els.switchToEnglishBtn.addEventListener("click", () => openView("english"));
+    els.switchToNewsBtn.addEventListener("click", () => openView("news"));
+    window.addEventListener("hashchange", syncViewFromHash);
+
+    // Themes
+    els.themeToggle.addEventListener("click", toggleTheme);
+    els.portalThemeToggle.addEventListener("click", toggleTheme);
+    els.engThemeToggle.addEventListener("click", toggleTheme);
+
+    // Region & News Controls
+    els.regionBtnJp.addEventListener("click", () => switchRegion("jp"));
+    els.regionBtnWorld.addEventListener("click", () => switchRegion("world"));
+    els.refreshBtn.addEventListener("click", triggerManualRefresh);
+    els.bannerRetryBtn.addEventListener("click", triggerManualRefresh);
+
+    // Mobile QR Modal
+    els.mobileBtn.addEventListener("click", openMobileModal);
+    els.portalMobileBtn.addEventListener("click", openMobileModal);
+    els.mobileModalCloseBtn.addEventListener("click", closeMobileModal);
+    els.mobileModal.addEventListener("click", (e) => {
+      if (e.target === els.mobileModal) closeMobileModal();
+    });
+    els.copyLanUrlBtn.addEventListener("click", async () => {
+      const urlText = els.mobileLanUrl.textContent || "";
+      if (!urlText.startsWith("http")) return;
+      try {
+        await navigator.clipboard.writeText(urlText);
+        showToast(`URLをコピーしました: ${urlText}`);
+      } catch {
+        showToast(urlText);
+      }
+    });
+
+    els.archiveSelect.addEventListener("change", (e) => {
+      state.selectedDate = e.target.value;
+      loadEdition(state.selectedDate);
+    });
+
+    els.categoryTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-tab");
+      if (!btn) return;
+      state.category = btn.dataset.category || "all";
+      renderCategoryTabs();
+      renderDomainSpotlight();
+      renderArticles();
+    });
+
+    els.searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      els.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+      renderArticles();
+    });
+
+    els.clearSearchBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      els.searchInput.value = "";
+      els.clearSearchBtn.classList.add("hidden");
+      renderArticles();
+    });
+
+    els.sortSelect.addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderArticles();
+    });
+
+    els.resetFilterBtn.addEventListener("click", () => {
+      state.category = "all";
+      state.searchQuery = "";
+      els.searchInput.value = "";
+      els.clearSearchBtn.classList.add("hidden");
+      renderCategoryTabs();
+      renderDomainSpotlight();
+      renderArticles();
+    });
+
+    els.trendsStrip.addEventListener("click", (e) => {
+      const card = e.target.closest(".trend-card");
+      if (!card) return;
+      const idx = Number(card.dataset.trendIdx);
+      const trend = (state.data?.trends || [])[idx];
+      if (trend) {
+        openSummaryModal({
+          ...trend,
+          title: trend.headline || trend.keyword,
+          metric_label: trend.traffic ? `🔥 ${trend.traffic}` : "🔥 急上昇",
+        });
+      }
+    });
+
+    els.articlesGrid.addEventListener("click", (e) => {
+      const bmBtn = e.target.closest("[data-bookmark-id]");
+      if (bmBtn) {
+        e.stopPropagation();
+        toggleBookmarkById(bmBtn.dataset.bookmarkId);
+        return;
+      }
+      if (e.target.closest("a")) return;
+      const trigger = e.target.closest("[data-article-id]");
+      if (!trigger) return;
+      const id = trigger.dataset.articleId;
+      const pool =
+        state.category === "bookmarks"
+          ? Object.values(state.bookmarks)
+          : state.data?.articles || [];
+      const found = pool.find((a) => a.id === id);
+      if (found) openSummaryModal(found);
+    });
+
+    els.modalCloseBtn.addEventListener("click", closeSummaryModal);
+    els.summaryModal.addEventListener("click", (e) => {
+      if (e.target === els.summaryModal) closeSummaryModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!els.summaryModal.classList.contains("hidden")) closeSummaryModal();
+        if (!els.mobileModal.classList.contains("hidden")) closeMobileModal();
+      }
+    });
+
+    els.modalBookmarkBtn.addEventListener("click", () => {
+      if (state.activeModalItem) {
+        toggleBookmarkById(state.activeModalItem.id, state.activeModalItem);
+      }
+    });
+
+    els.modalTags.addEventListener("click", (e) => {
+      const btn = e.target.closest(".modal-tag-btn");
+      if (!btn) return;
+      const tag = btn.dataset.tag || "";
+      closeSummaryModal();
+      state.category = "all";
+      state.searchQuery = tag;
+      els.searchInput.value = tag;
+      els.clearSearchBtn.classList.remove("hidden");
+      renderCategoryTabs();
+      renderDomainSpotlight();
+      renderArticles();
+      showToast(`「${tag}」でニュースを絞り込みました`);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        tickClock();
+        backgroundSyncCheck();
+      }
+    });
+  }
+
+  // --- Boot ---
+  initTheme();
+  updateRegionUI();
+  bindEvents();
+  syncViewFromHash();
+  tickClock();
+  loadEdition("");
+  window.DailyEnglishApp?.init();
+  setInterval(tickClock, 1000);
+  setInterval(backgroundSyncCheck, 60000);
+})();
