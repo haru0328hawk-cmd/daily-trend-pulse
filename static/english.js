@@ -260,6 +260,12 @@
     listeningAnswers: {},
     speakingResults: {},
     testSessionFeedback: {},
+    aiReadingExplain: null,
+    aiReadingLoading: false,
+    aiCoachInput: "",
+    aiCoachResult: null,
+    aiCoachLoading: false,
+    aiCustomLoading: false,
     staticMode: false,
   };
 
@@ -592,9 +598,24 @@
           <div class="eng-audio-controls">
             <button type="button" class="btn btn-primary btn-small" data-speak-text="${escapeHtml(r.passage)}">🔊 英文を聞く</button>
             <button type="button" class="btn btn-small" data-speak-slow="${escapeHtml(r.passage)}">🐢 ゆっくり</button>
+            <button type="button" class="btn btn-small" id="engAiExplainBtn" ${engState.aiReadingLoading ? "disabled" : ""}>${engState.aiReadingLoading ? "✨ AI解説中…" : "✨ AI文法・表現解説"}</button>
           </div>
         </div>
         <p class="eng-passage">${escapeHtml(r.passage)}</p>
+        ${
+          engState.aiReadingExplain
+            ? `<div class="ai-brief-box" style="margin:12px 0;">
+                <div class="ai-brief-head">
+                  <strong>✨ Gemini AI 文法・ニュアンス解説</strong>
+                </div>
+                <p style="margin:6px 0; font-size:0.86rem;">${escapeHtml(engState.aiReadingExplain.summary || "")}</p>
+                <ul class="ai-brief-list">
+                  ${(engState.aiReadingExplain.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+                </ul>
+                ${engState.aiReadingExplain.studyTip ? `<div class="ai-brief-tip">🎧 <strong>上達のコツ:</strong> ${escapeHtml(engState.aiReadingExplain.studyTip)}</div>` : ""}
+              </div>`
+            : ""
+        }
         <details class="translation-details">
           <summary>🇯🇵 日本語訳を見る</summary>
           <p class="eng-translation">${escapeHtml(r.translation_ja)}</p>
@@ -620,6 +641,21 @@
       </div>
 
       ${bonusHtml}
+
+      <div class="eng-card">
+        <h3 class="eng-card-title">🤖 好きなテーマで AI オリジナルレッスンを作る</h3>
+        <p class="eng-subtext">自分の興味や目的に合わせて「読む・聞く・話す＋7日後テスト問題」を Gemini AI がその場で作成します。</p>
+        <div class="speak-actions" style="margin-bottom:8px;">
+          <button type="button" class="mini-btn" data-ai-topic-preset="DWPT（走行中ワイヤレス給電）の国際学会Q&A">DWPT学会Q&A</button>
+          <button type="button" class="mini-btn" data-ai-topic-preset="パワーエレクトロニクス（SiC/インバータ）の技術面接">パワエレ技術面接</button>
+          <button type="button" class="mini-btn" data-ai-topic-preset="海外出張でのホテル・空港・レストラン会話">海外出張会話</button>
+          <button type="button" class="mini-btn" data-ai-topic-preset="海外エンジニアとの雑談・スモールトーク">雑談トーク</button>
+        </div>
+        <form id="engAiCustomForm" class="hub-form-row">
+          <input id="engAiCustomTopicInput" type="text" class="hub-input" placeholder="テーマを入力（例: 国際学会でのポスター発表、TOEICビジネス会話）" required />
+          <button type="submit" class="btn btn-primary btn-small" ${engState.aiCustomLoading ? "disabled" : ""}>${engState.aiCustomLoading ? "✨ 生成中…" : "✨ AIレッスン生成"}</button>
+        </form>
+      </div>
     `;
   }
 
@@ -723,6 +759,47 @@
           `;
         })
         .join("")}
+
+      <div class="eng-card">
+        <div class="eng-card-header">
+          <div>
+            <span class="cat-badge">✨ Gemini AI 英会話コーチ</span>
+            <h3 class="eng-card-title">💬 自分の英語をAIに添削＆会話してもらう</h3>
+          </div>
+        </div>
+        <p class="eng-subtext">今日のテーマ（${escapeHtml(engState.lesson.theme_ja)}）や言いたいことを英語で話すか入力すると、ネイティブ表現への添削＋英語での自然な返しをくれます。</p>
+        <textarea id="engAiCoachInput" class="hub-textarea" rows="3" placeholder="例: Today I studied power electronics and I want to improve inverter efficiency.">${escapeHtml(engState.aiCoachInput)}</textarea>
+        <div class="speak-actions">
+          <button type="button" class="btn" id="engAiCoachMicBtn">🎙️ マイクで英語入力</button>
+          <button type="button" class="btn btn-primary" id="engAiCoachSubmitBtn" ${engState.aiCoachLoading ? "disabled" : ""}>${engState.aiCoachLoading ? "✨ AIコーチ添削中…" : "✨ AIに添削＆返信してもらう"}</button>
+        </div>
+        ${
+          engState.aiCoachResult
+            ? `<div class="ai-brief-box" style="margin-top:10px;">
+                <div class="ai-brief-head">
+                  <strong>✨ AIコーチのフィードバック（スコア目安: ${escapeHtml(engState.aiCoachResult.score ?? "-")}点）</strong>
+                </div>
+                <p style="margin:6px 0; font-size:0.86rem;">👍 ${escapeHtml(engState.aiCoachResult.praise || "")}</p>
+                <div class="story-outline-mini" style="margin:8px 0;">
+                  <div class="eng-card-header" style="margin-bottom:4px;">
+                    <strong>✅ より自然なネイティブ表現</strong>
+                    <button type="button" class="mini-btn" data-speak-text="${escapeHtml(engState.aiCoachResult.naturalEn || "")}">🔊 聞く</button>
+                  </div>
+                  <div style="font-family:Inter,sans-serif; font-weight:700; font-size:0.95rem;">${escapeHtml(engState.aiCoachResult.naturalEn || "")}</div>
+                  <div style="margin-top:4px; color:var(--text-secondary);">${escapeHtml(engState.aiCoachResult.explanationJa || "")}</div>
+                </div>
+                <div class="story-script-box">
+                  <div class="eng-card-header" style="margin-bottom:4px;">
+                    <strong>💬 AI講師からの返し（続けて答えてみよう！）</strong>
+                    <button type="button" class="mini-btn" data-speak-text="${escapeHtml(engState.aiCoachResult.replyEn || "")}">🔊 聞く</button>
+                  </div>
+                  <div style="font-family:Inter,sans-serif; font-weight:700;">${escapeHtml(engState.aiCoachResult.replyEn || "")}</div>
+                  <div style="margin-top:4px; font-size:0.82rem; color:var(--text-secondary);">${escapeHtml(engState.aiCoachResult.replyJa || "")}</div>
+                </div>
+              </div>`
+            : ""
+        }
+      </div>
     `;
   }
 
@@ -878,7 +955,133 @@
       els.completeBtn.addEventListener("click", completeTodayLesson);
     }
 
+    els.panel.addEventListener("input", (e) => {
+      if (e.target.id === "engAiCoachInput") {
+        engState.aiCoachInput = e.target.value;
+      }
+    });
+
+    els.panel.addEventListener("submit", async (e) => {
+      if (e.target.id === "engAiCustomForm") {
+        e.preventDefault();
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("⚙️ AI設定で Gemini API キーを設定するとカスタムレッスンを作れます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        const topic = document.getElementById("engAiCustomTopicInput")?.value.trim();
+        if (!topic) return;
+        engState.aiCustomLoading = true;
+        renderPanel();
+        try {
+          const customLesson = await window.DailyHubAI.generateCustomEnglishLessonWithAI({
+            topic,
+            editionDate: localDateStr(),
+          });
+          engState.lesson = customLesson;
+          engState.readingQuizAnswered = null;
+          engState.aiReadingExplain = null;
+          engState.listeningAnswers = {};
+          engState.speakingResults = {};
+          renderAllEnglish();
+          window.TrendPulseToast?.(`✨ 「${topic}」のAIオリジナルレッスンを作成しました！`);
+        } catch (err) {
+          window.TrendPulseToast?.(`AIレッスン生成エラー: ${err.message}`);
+        } finally {
+          engState.aiCustomLoading = false;
+          renderPanel();
+        }
+      }
+    });
+
     els.panel.addEventListener("click", (e) => {
+      const topicPreset = e.target.closest("[data-ai-topic-preset]");
+      if (topicPreset) {
+        const inp = document.getElementById("engAiCustomTopicInput");
+        if (inp) inp.value = topicPreset.dataset.aiTopicPreset;
+        return;
+      }
+
+      if (e.target.closest("#engAiExplainBtn")) {
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("⚙️ AI設定で Gemini API キーを設定すると文法解説が使えます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        engState.aiReadingLoading = true;
+        renderPanel();
+        window.DailyHubAI.explainEnglishReadingWithAI({
+          title: engState.lesson.reading.title,
+          passage: engState.lesson.reading.passage,
+        })
+          .then((res) => {
+            engState.aiReadingExplain = res;
+          })
+          .catch((err) => {
+            window.TrendPulseToast?.(`AI解説エラー: ${err.message}`);
+          })
+          .finally(() => {
+            engState.aiReadingLoading = false;
+            renderPanel();
+          });
+        return;
+      }
+
+      if (e.target.closest("#engAiCoachMicBtn")) {
+        if (!SpeechRecognitionCtor) {
+          window.TrendPulseToast?.("このブラウザは音声認識非対応です。テキスト欄に直接入力してください。");
+          return;
+        }
+        const btn = document.getElementById("engAiCoachMicBtn");
+        btn.disabled = true;
+        btn.textContent = "🎙️ 聞き取り中…";
+        startSpeakingCheck(
+          "free speech",
+          (transcript) => {
+            engState.aiCoachInput = transcript;
+            const ta = document.getElementById("engAiCoachInput");
+            if (ta) ta.value = transcript;
+          },
+          (errMsg) => window.TrendPulseToast?.(errMsg),
+          () => {
+            btn.disabled = false;
+            btn.textContent = "🎙️ マイクで英語入力";
+          }
+        );
+        return;
+      }
+
+      if (e.target.closest("#engAiCoachSubmitBtn")) {
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("⚙️ AI設定で Gemini API キーを設定するとAI英会話コーチが使えます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        const text = (engState.aiCoachInput || document.getElementById("engAiCoachInput")?.value || "").trim();
+        if (!text) {
+          window.TrendPulseToast?.("英語を話すか入力してから押してください");
+          return;
+        }
+        engState.aiCoachInput = text;
+        engState.aiCoachLoading = true;
+        renderPanel();
+        window.DailyHubAI.coachEnglishSpeakingWithAI({
+          theme: engState.lesson?.theme_ja || "日常英会話",
+          userSentence: text,
+        })
+          .then((res) => {
+            engState.aiCoachResult = res;
+          })
+          .catch((err) => {
+            window.TrendPulseToast?.(`AIコーチエラー: ${err.message}`);
+          })
+          .finally(() => {
+            engState.aiCoachLoading = false;
+            renderPanel();
+          });
+        return;
+      }
+
       const speakBtn = e.target.closest("[data-speak-text]");
       if (speakBtn) {
         speakEnglish(speakBtn.dataset.speakText);

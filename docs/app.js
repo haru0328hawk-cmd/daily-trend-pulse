@@ -58,6 +58,8 @@
     bannerRetryBtn: document.getElementById("bannerRetryBtn"),
     trendsHeading: document.getElementById("trendsHeading"),
     trendHintChip: document.getElementById("trendHintChip"),
+    aiBriefTrendsBtn: document.getElementById("aiBriefTrendsBtn"),
+    aiBriefBox: document.getElementById("aiBriefBox"),
     trendsStrip: document.getElementById("trendsStrip"),
     trendCountChip: document.getElementById("trendCountChip"),
     lastUpdatedMeta: document.getElementById("lastUpdatedMeta"),
@@ -81,6 +83,7 @@
     // Summary Modal
     summaryModal: document.getElementById("summaryModal"),
     modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalAiDeepBtn: document.getElementById("modalAiDeepBtn"),
     modalTranslateBtn: document.getElementById("modalTranslateBtn"),
     modalBadges: document.getElementById("modalBadges"),
     modalTitle: document.getElementById("modalTitle"),
@@ -88,6 +91,7 @@
     summaryStatusBadge: document.getElementById("summaryStatusBadge"),
     modalOverview: document.getElementById("modalOverview"),
     modalBullets: document.getElementById("modalBullets"),
+    modalAiAngleBox: document.getElementById("modalAiAngleBox"),
     modalTagsSection: document.getElementById("modalTagsSection"),
     modalTags: document.getElementById("modalTags"),
     modalRelatedSection: document.getElementById("modalRelatedSection"),
@@ -756,6 +760,111 @@
     renderSummaryContent(summary, item, true);
   }
 
+  // --- AI Daily Trends 30-sec Briefing & AI Deep Article Summary ---
+  const aiBriefCache = {};
+
+  async function runAiDailyBriefing() {
+    if (!state.data) return;
+    if (!window.DailyHubAI?.hasKey()) {
+      showToast("⚙️ AI設定で Gemini API キーを設定すると、今日のトレンドを30秒で総まとめできます！");
+      window.DailyHubAI?.openSettingsModal();
+      return;
+    }
+    const regionLabel = state.region === "world" ? "世界" : "日本";
+    const cats = state.data.categories || {};
+    const catLabel =
+      state.category === "all"
+        ? "全カテゴリ"
+        : cats[state.category]?.label || state.category;
+    const cacheKey = `${state.editionDate}|${state.region}|${state.category}`;
+
+    if (aiBriefCache[cacheKey]) {
+      renderAiBriefBox(aiBriefCache[cacheKey], regionLabel, catLabel);
+      return;
+    }
+
+    const btn = els.aiBriefTrendsBtn;
+    btn.disabled = true;
+    btn.textContent = "✨ AIまとめ作成中…";
+    els.aiBriefBox.classList.remove("hidden");
+    els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">✨ Gemini AI が今日の「${escapeHtml(regionLabel)} / ${escapeHtml(catLabel)}」を30秒ブリーフィングにまとめています…</div>`;
+
+    try {
+      const brief = await window.DailyHubAI.briefTodayTrendsWithAI({
+        regionLabel,
+        categoryLabel: catLabel,
+        editionDate: state.editionDate,
+        trends: state.data.trends || [],
+        articles: getFilteredArticles().slice(0, 14),
+      });
+      aiBriefCache[cacheKey] = brief;
+      renderAiBriefBox(brief, regionLabel, catLabel);
+    } catch (err) {
+      els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">❌ AIまとめに失敗しました: ${escapeHtml(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ AIで今日の30秒まとめ";
+    }
+  }
+
+  function renderAiBriefBox(brief, regionLabel, catLabel) {
+    els.aiBriefBox.classList.remove("hidden");
+    els.aiBriefBox.innerHTML = `
+      <div class="ai-brief-head">
+        <div>
+          <span class="cat-badge">✨ Gemini AI デイリーブリーフィング（${escapeHtml(regionLabel)}・${escapeHtml(catLabel)}）</span>
+          <h3 class="ai-brief-title">${escapeHtml(brief.headline || "今日の注目まとめ")}</h3>
+        </div>
+        <button type="button" class="mini-btn" id="closeAiBriefBtn">✕</button>
+      </div>
+      <ul class="ai-brief-list">
+        ${(brief.topTopics || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+      </ul>
+      ${brief.talkTip ? `<div class="ai-brief-tip">💬 <strong>雑談・就活の話題ヒント:</strong> ${escapeHtml(brief.talkTip)}</div>` : ""}
+    `;
+    document.getElementById("closeAiBriefBtn")?.addEventListener("click", () => {
+      els.aiBriefBox.classList.add("hidden");
+    });
+  }
+
+  async function runModalAiDeepSummary() {
+    const item = state.activeModalItem;
+    const summary = state.activeModalSummary;
+    if (!item) return;
+    if (!window.DailyHubAI?.hasKey()) {
+      showToast("⚙️ AI設定で Gemini API キーを設定すると深掘り解説が使えます！");
+      window.DailyHubAI?.openSettingsModal();
+      return;
+    }
+    const btn = els.modalAiDeepBtn;
+    btn.disabled = true;
+    btn.textContent = "✨ AI解析中…";
+    els.summaryStatusBadge.textContent = "✨ Gemini AI が深掘り解説を作成中…";
+    try {
+      const res = await window.DailyHubAI.summarizeArticleWithAI({
+        title: item.title || item.headline || item.keyword || "",
+        summary: summary?.overview || item.summary || item.full_abstract || "",
+        source: item.source || "",
+        category: item.category || "",
+        region: state.region === "world" ? "世界" : "日本",
+        bullets: summary?.bullets || [],
+      });
+      if (state.activeModalItem !== item) return;
+      els.summaryStatusBadge.textContent = "✨ Gemini AI 深掘り解説";
+      els.modalOverview.textContent = res.overview || "";
+      els.modalBullets.innerHTML = (res.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
+      if (res.angle && els.modalAiAngleBox) {
+        els.modalAiAngleBox.classList.remove("hidden");
+        els.modalAiAngleBox.innerHTML = `<strong>⚡ 技術・就活・雑談目線の注目点:</strong> ${escapeHtml(res.angle)}`;
+      }
+    } catch (err) {
+      showToast(`AI解説エラー: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ AI深掘り解説";
+    }
+  }
+
   // --- Summary Modal ---
   function renderSummaryContent(summary, fallbackItem, useJa = false) {
     state.activeModalSummary = summary;
@@ -813,6 +922,10 @@
     const isWorld = state.region === "world" || item.region === "world";
     const regionLabel = isWorld ? "🌍 世界" : "🇯🇵 日本";
 
+    if (els.modalAiAngleBox) {
+      els.modalAiAngleBox.classList.add("hidden");
+      els.modalAiAngleBox.innerHTML = "";
+    }
     if (els.modalTranslateBtn) {
       els.modalTranslateBtn.classList.toggle("hidden", !isWorld);
       els.modalTranslateBtn.textContent = "🇯🇵 日本語訳を表示";
@@ -1035,6 +1148,8 @@
     els.portalThemeToggle.addEventListener("click", toggleTheme);
     document.querySelectorAll(".theme-toggle-any").forEach((b) => b.addEventListener("click", toggleTheme));
     els.modalTranslateBtn?.addEventListener("click", toggleModalTranslation);
+    els.modalAiDeepBtn?.addEventListener("click", runModalAiDeepSummary);
+    els.aiBriefTrendsBtn?.addEventListener("click", runAiDailyBriefing);
 
     // Region & News Controls
     els.regionBtnJp.addEventListener("click", () => switchRegion("jp"));

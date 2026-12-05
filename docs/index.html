@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261205c" />
 </head>
 <body>
   <!-- ==================== VIEW 1: PORTAL / 5-APP LAUNCHER ==================== -->
@@ -203,8 +203,12 @@
             <span class="meta-chip" id="trendCountChip">0件</span>
             <span class="hint-chip" id="trendHintChip">クリックで要約を表示</span>
           </div>
-          <div class="section-meta" id="lastUpdatedMeta">最終更新: --:--</div>
+          <div class="article-actions">
+            <button id="aiBriefTrendsBtn" class="btn btn-primary btn-small" type="button">✨ AIで今日の30秒まとめ</button>
+            <div class="section-meta" id="lastUpdatedMeta">最終更新: --:--</div>
+          </div>
         </div>
+        <div id="aiBriefBox" class="ai-brief-box hidden"></div>
         <div id="trendsStrip" class="trends-strip" aria-live="polite">
           <div class="skeleton-card"></div>
           <div class="skeleton-card"></div>
@@ -639,6 +643,7 @@
       <div class="modal-header">
         <div class="modal-badges" id="modalBadges"></div>
         <div class="article-actions">
+          <button id="modalAiDeepBtn" class="btn btn-primary btn-small" type="button">✨ AI深掘り解説</button>
           <button id="modalTranslateBtn" class="btn btn-small hidden" type="button">🇯🇵 日本語訳を表示</button>
           <button id="modalCloseBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
         </div>
@@ -657,6 +662,7 @@
           <h3 class="summary-subheading">💡 主なポイント</h3>
           <ul id="modalBullets" class="modal-bullets"></ul>
         </div>
+        <div id="modalAiAngleBox" class="iv-aim-box hidden"></div>
         <div id="modalTagsSection" class="summary-section hidden">
           <h3 class="summary-subheading">🏷 関連キーワード（クリックで絞り込み）</h3>
           <div id="modalTags" class="modal-tags"></div>
@@ -856,10 +862,10 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
 
-  <script src="./ai_helper.js?v=20261205b"></script>
-  <script src="./english.js?v=20261205b"></script>
-  <script src="./interview.js?v=20261205b"></script>
-  <script src="./hub_apps.js?v=20261205b"></script>
-  <script src="./app.js?v=20261205b"></script>
+  <script src="./ai_helper.js?v=20261205c"></script>
+  <script src="./english.js?v=20261205c"></script>
+  <script src="./interview.js?v=20261205c"></script>
+  <script src="./hub_apps.js?v=20261205c"></script>
+  <script src="./app.js?v=20261205c"></script>
 </body>
 </html>

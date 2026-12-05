@@ -3010,3 +3010,43 @@ a {
   font-size: 0.78rem;
   color: var(--text-secondary);
 }
+
+/* AI Briefing Box */
+.ai-brief-box {
+  margin-bottom: 16px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 80%, var(--bg-elevated)), color-mix(in srgb, rgba(16, 185, 129, 0.12) 70%, var(--bg-elevated)));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.ai-brief-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-brief-title {
+  margin: 6px 0 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.ai-brief-list {
+  margin: 6px 0 10px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.ai-brief-tip {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
