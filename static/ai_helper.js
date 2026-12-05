@@ -3,7 +3,7 @@
 
   const STORAGE_GEMINI_KEY = "daily_hub_gemini_key_v1";
   const STORAGE_GEMINI_MODEL = "daily_hub_gemini_model_v1";
-  const DEFAULT_MODEL = "gemini-2.5-flash";
+  const DEFAULT_MODEL = "gemini-3.8-flash";
 
   function getApiKey() {
     try {
@@ -39,6 +39,32 @@
     }
   }
 
+  async function discoverAvailableFlashModels(apiKey) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      );
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      const models = (data.models || [])
+        .filter(
+          (m) =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            /gemini/i.test(m.name || "")
+        )
+        .map((m) => (m.name || "").replace(/^models\//, ""));
+      // Prefer newest flash models first
+      const flash = models
+        .filter((n) => /flash/i.test(n) && !/image|audio|tts|live|embedding/i.test(n))
+        .sort()
+        .reverse();
+      return flash.length ? flash : models.slice(0, 5);
+    } catch {
+      return [];
+    }
+  }
+
   async function callGemini(prompt, { expectJson = false } = {}) {
     const apiKey = getApiKey();
     if (!apiKey) {
@@ -46,54 +72,76 @@
     }
 
     const primaryModel = getModel();
-    const candidates = Array.from(new Set([primaryModel, "gemini-2.5-flash", "gemini-2.0-flash"]));
+    const initialCandidates = Array.from(
+      new Set(
+        [primaryModel, "gemini-3.8-flash", "gemini-2.5-flash"].filter(
+          (m) => m && m !== "gemini-2.0-flash"
+        )
+      )
+    );
     let lastError = null;
 
-    for (const model of candidates) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const tryModels = async (modelList) => {
+      for (const model of modelList) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          model
+        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      const body = {
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.75,
-          ...(expectJson ? { responseMimeType: "application/json" } : {}),
-        },
-      };
+        const body = {
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.75,
+            ...(expectJson ? { responseMimeType: "application/json" } : {}),
+          },
+        };
 
-      try {
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          const msg = data?.error?.message || `HTTP ${resp.status}`;
-          // If API key itself is invalid, stop immediately
-          if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
-            if (/api key|permission|invalid/i.test(msg)) {
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            const msg = data?.error?.message || `HTTP ${resp.status}`;
+            if ((resp.status === 400 || resp.status === 401 || resp.status === 403) && /api key|permission/i.test(msg)) {
               throw new Error(`APIキーエラー: ${msg}`);
             }
+            lastError = new Error(msg);
+            continue;
           }
-          lastError = new Error(msg);
-          continue;
+          const text =
+            data?.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("")
+              .trim() || "";
+          if (!text) {
+            lastError = new Error("AIからの応答が空でした");
+            continue;
+          }
+          // Remember the working model automatically
+          if (model !== getModel()) {
+            setModel(model);
+          }
+          return text;
+        } catch (err) {
+          if (String(err.message || "").startsWith("APIキーエラー")) throw err;
+          lastError = err;
         }
-        const text =
-          data?.candidates?.[0]?.content?.parts
-            ?.map((p) => p.text || "")
-            .join("")
-            .trim() || "";
-        if (!text) {
-          lastError = new Error("AIからの応答が空でした");
-          continue;
-        }
-        return text;
-      } catch (err) {
-        if (String(err.message || "").startsWith("APIキーエラー")) throw err;
-        lastError = err;
       }
+      return null;
+    };
+
+    const firstRes = await tryModels(initialCandidates);
+    if (firstRes !== null) return firstRes;
+
+    // Auto-discover currently available Gemini models for this key if fixed candidates failed
+    const discovered = (await discoverAvailableFlashModels(apiKey)).filter(
+      (m) => !initialCandidates.includes(m)
+    );
+    if (discovered.length) {
+      const secondRes = await tryModels(discovered.slice(0, 4));
+      if (secondRes !== null) return secondRes;
     }
 
     throw lastError || new Error("Gemini API 呼び出しに失敗しました");
