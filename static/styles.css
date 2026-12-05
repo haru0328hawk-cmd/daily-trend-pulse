@@ -3172,3 +3172,88 @@ a {
 .ai-deep-dive-box {
   margin-top: 4px;
 }
+
+/* ==================== AI CITATIONS & REGISTERED COMPANIES TAB ==================== */
+.cat-tab.special-job {
+  background: rgba(234, 88, 12, 0.13);
+  color: #ea580c;
+  border-color: rgba(234, 88, 12, 0.32);
+}
+.cat-tab.special-job.active {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #fff;
+}
+
+.domain-spotlight.sns-job {
+  background: rgba(234, 88, 12, 0.09);
+  border-left: 4px solid #ea580c;
+}
+
+.ai-citations-box {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.ai-citations-head {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.ai-citations-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.citation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.citation-idx {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.citation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.citation-title {
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.citation-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.citation-url {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  word-break: break-all;
+  opacity: 0.9;
+}
+
+.citation-url:hover {
+  text-decoration: underline;
+}

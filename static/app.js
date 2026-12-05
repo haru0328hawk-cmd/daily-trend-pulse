@@ -18,6 +18,7 @@
     staticFullSnapshot: null,
     staticArchiveDates: [],
     bookmarks: loadBookmarks(),
+    selectedJobCompanyFilter: "all", // for "my_companies" tab
     activeModalItem: null,
     activeModalSummary: null,
     modalTranslated: false,
@@ -205,6 +206,13 @@
     }
     if (valid === "english") {
       window.DailyEnglishApp?.updatePortalSummary();
+    }
+    if (valid === "news" && state.data) {
+      renderCategoryTabs();
+      if (state.category === "my_companies") {
+        renderDomainSpotlight();
+        renderArticles();
+      }
     }
   }
 
@@ -470,10 +478,90 @@
       .join("");
   }
 
+  // --- Registered Job-Hunting Companies News Aggregator ---
+  function getRegisteredCompanies() {
+    try {
+      const raw = localStorage.getItem("daily_hub_workspace_v1");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed?.companies) ? parsed.companies : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function buildRegisteredCompaniesArticles() {
+    const companies = getRegisteredCompanies();
+    if (!companies.length) return [];
+
+    const out = [];
+    const seen = new Set();
+    const pushArt = (art) => {
+      const key = (art.url || art.title || "").trim().toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      out.push(art);
+    };
+
+    const allCurrentArticles = state.data?.articles || [];
+    for (const c of companies) {
+      const cname = (c.name || "").trim();
+      if (!cname) continue;
+      if (state.selectedJobCompanyFilter !== "all" && state.selectedJobCompanyFilter !== cname) {
+        continue;
+      }
+
+      const ar = c.autoResearch || {};
+      const buckets = [
+        { list: ar.intern || [], badge: `🎓 ${cname} インターン`, score: 920 },
+        { list: ar.selection || [], badge: `⚡ ${cname} 選考`, score: 900 },
+        { list: ar.news || [], badge: `💼 ${cname} 動向`, score: 850 },
+      ];
+      for (const b of buckets) {
+        for (const it of b.list) {
+          if (!it.title) continue;
+          pushArt({
+            id: `co-${cname}-${(it.url || it.title).slice(-14)}`,
+            title: it.title,
+            summary: ar.wiki_summary ? `${cname}に関する自動収集記事` : "",
+            url: it.url || "",
+            source: it.source || cname,
+            category: "my_companies",
+            company_name: cname,
+            published_at: it.published_at || ar.fetched_at || state.data?.updated_at || "",
+            metric_label: b.badge,
+            score: b.score,
+            image: "",
+          });
+        }
+      }
+
+      // Also match today's general/tech/power-electronics articles mentioning this company
+      const lowName = cname.toLowerCase();
+      for (const art of allCurrentArticles) {
+        const hay = `${art.title || ""} ${art.summary || ""}`.toLowerCase();
+        if (hay.includes(lowName)) {
+          pushArt({
+            ...art,
+            category: "my_companies",
+            company_name: cname,
+            metric_label: `💼 ${cname}`,
+          });
+        }
+      }
+    }
+
+    return out;
+  }
+
   function renderCategoryTabs() {
     const cats = state.data.categories || {};
     const counts = state.data.category_counts || {};
     const bookmarkCount = Object.keys(state.bookmarks).length;
+    const prevFilter = state.selectedJobCompanyFilter;
+    state.selectedJobCompanyFilter = "all";
+    const myCompCount = buildRegisteredCompaniesArticles().length;
+    state.selectedJobCompanyFilter = prevFilter;
 
     const order = [
       "all",
@@ -514,6 +602,14 @@
       })
       .join("");
 
+    const myCompActive = state.category === "my_companies" ? "active" : "";
+    const myCompTab = `
+      <button class="cat-tab special-job ${myCompActive}" role="tab" type="button" data-category="my_companies">
+        <span>💼 就活登録企業</span>
+        <span class="cat-count">${myCompCount}</span>
+      </button>
+    `;
+
     const bookmarkActive = state.category === "bookmarks" ? "active" : "";
     const bookmarkTab = `
       <button class="cat-tab ${bookmarkActive}" role="tab" type="button" data-category="bookmarks">
@@ -522,12 +618,17 @@
       </button>
     `;
 
-    els.categoryTabs.innerHTML = tabsHtml + bookmarkTab;
+    els.categoryTabs.innerHTML = tabsHtml + myCompTab + bookmarkTab;
     updateCatAiBarLabel();
   }
 
   function getActiveCategoryDisplayLabel() {
     if (state.category === "bookmarks") return "🔖 あとで読む";
+    if (state.category === "my_companies") {
+      return state.selectedJobCompanyFilter !== "all"
+        ? `💼 ${state.selectedJobCompanyFilter}`
+        : "💼 就活登録企業";
+    }
     const meta = state.data?.categories?.[state.category];
     return meta ? `${meta.icon} ${meta.label}` : "✨ すべて";
   }
@@ -575,6 +676,33 @@
         <a class="mini-btn" href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/ja" target="_blank" rel="noopener noreferrer">TikTok公式トレンドを開く ↗</a>
       `;
       els.newsHeading.textContent = `🎵 TikTok の話題（${regionLabel}）`;
+    } else if (state.category === "my_companies") {
+      const companies = getRegisteredCompanies();
+      els.domainSpotlight.className = "domain-spotlight sns-job";
+      if (!companies.length) {
+        els.domainSpotlight.innerHTML = `
+          <span><strong>💼 就活登録企業ニュース</strong> — まだ就活画面に企業が登録されていません。企業を登録すると自動で最新ニュース・インターン情報がここに集まります。</span>
+          <button type="button" class="btn btn-primary btn-small" data-open-view="job">💼 就活画面で企業を登録する →</button>
+        `;
+      } else {
+        const pills = [
+          `<button type="button" class="mini-btn ${state.selectedJobCompanyFilter === "all" ? "saved" : ""}" data-job-co-filter="all">すべて (${companies.length}社)</button>`,
+          ...companies.map(
+            (c) =>
+              `<button type="button" class="mini-btn ${state.selectedJobCompanyFilter === c.name ? "saved" : ""}" data-job-co-filter="${escapeHtml(c.name)}">🏢 ${escapeHtml(c.name)}</button>`
+          ),
+        ].join("");
+        els.domainSpotlight.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>💼 就活登録企業のニュース・インターン・選考まとめ</strong>
+              <button type="button" class="mini-btn" data-open-view="job">💼 就活管理を開く →</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">${pills}</div>
+          </div>
+        `;
+      }
+      els.newsHeading.textContent = "💼 就活登録企業のニュース";
     } else {
       els.domainSpotlight.className = "domain-spotlight hidden";
       els.newsHeading.textContent =
@@ -586,11 +714,13 @@
     const rawArticles =
       state.category === "bookmarks"
         ? Object.values(state.bookmarks)
+        : state.category === "my_companies"
+        ? buildRegisteredCompaniesArticles()
         : state.data?.articles || [];
 
     const q = state.searchQuery.trim().toLowerCase();
     let list = rawArticles.filter((a) => {
-      if (state.category !== "all" && state.category !== "bookmarks") {
+      if (state.category !== "all" && state.category !== "bookmarks" && state.category !== "my_companies") {
         if (a.category !== state.category) return false;
       }
       if (!q) return true;
@@ -874,11 +1004,35 @@
     }
   }
 
+  function renderCitationsHtml(citations) {
+    if (!citations || !citations.length) return "";
+    const rows = citations
+      .map(
+        (c) => `
+      <li class="citation-item">
+        <span class="citation-idx">[${escapeHtml(c.index)}]</span>
+        <div class="citation-body">
+          <a class="citation-title" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.title)} <span class="eng-hint-tag">(${escapeHtml(c.source || "出典")}) ↗</span></a>
+          <a class="citation-url" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.url)}</a>
+        </div>
+      </li>
+    `
+      )
+      .join("");
+    return `
+      <div class="ai-citations-box">
+        <div class="ai-citations-head">🔗 引用元サイト・参照URL（${citations.length}件）</div>
+        <ul class="ai-citations-list">${rows}</ul>
+      </div>
+    `;
+  }
+
   function renderAiBriefBox(brief, regionLabel, catLabel, durLabel = "30秒") {
     els.aiBriefBox.classList.remove("hidden");
     const deepHtml = brief.deepReport
       ? `<div class="ai-deep-report">${escapeHtml(brief.deepReport).replace(/\n/g, "<br/>")}</div>`
       : "";
+    const citeHtml = renderCitationsHtml(brief.citations || []);
     els.aiBriefBox.innerHTML = `
       <div class="ai-brief-head">
         <div>
@@ -892,6 +1046,7 @@
       </ul>
       ${deepHtml}
       ${brief.talkTip ? `<div class="ai-brief-tip">💬 <strong>雑談・就活の話題ヒント:</strong> ${escapeHtml(brief.talkTip)}</div>` : ""}
+      ${citeHtml}
     `;
     document.getElementById("closeAiBriefBtn")?.addEventListener("click", () => {
       els.aiBriefBox.classList.add("hidden");
@@ -920,20 +1075,28 @@
         title: item.title || item.headline || item.keyword || "",
         summary: summary?.overview || item.summary || item.full_abstract || "",
         source: item.source || "",
+        url: item.url || "",
         category: item.category || "",
         region: state.region === "world" ? "世界" : "日本",
         bullets: summary?.bullets || [],
+        relatedArticles: summary?.related_articles || item.related_news || [],
         duration,
       });
       if (state.activeModalItem !== item) return;
       els.summaryStatusBadge.textContent = `✨ Gemini AI 解説【${durLabel}版】`;
       els.modalOverview.textContent = res.overview || "";
       els.modalBullets.innerHTML = (res.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
-      if (res.deepDive && els.modalAiDeepDiveBox) {
+      if (els.modalAiDeepDiveBox) {
+        const citeHtml = renderCitationsHtml(res.citations || []);
         els.modalAiDeepDiveBox.classList.remove("hidden");
         els.modalAiDeepDiveBox.innerHTML = `
-          <h4 class="summary-subheading" style="margin-bottom:6px;">📖 ${escapeHtml(durLabel)}版 深掘り解説</h4>
-          <div class="ai-deep-report" style="margin:0;">${escapeHtml(res.deepDive).replace(/\n/g, "<br/>")}</div>
+          ${
+            res.deepDive
+              ? `<h4 class="summary-subheading" style="margin-bottom:6px;">📖 ${escapeHtml(durLabel)}版 深掘り解説</h4>
+                 <div class="ai-deep-report" style="margin:0;">${escapeHtml(res.deepDive).replace(/\n/g, "<br/>")}</div>`
+              : ""
+          }
+          ${citeHtml}
         `;
       }
       if (res.angle && els.modalAiAngleBox) {
@@ -1270,6 +1433,16 @@
       loadEdition(state.selectedDate);
     });
 
+    els.domainSpotlight?.addEventListener("click", (e) => {
+      const coBtn = e.target.closest("[data-job-co-filter]");
+      if (!coBtn) return;
+      state.selectedJobCompanyFilter = coBtn.dataset.jobCoFilter || "all";
+      els.aiBriefBox?.classList.add("hidden");
+      updateCatAiBarLabel();
+      renderDomainSpotlight();
+      renderArticles();
+    });
+
     els.categoryTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".cat-tab");
       if (!btn) return;
@@ -1343,6 +1516,8 @@
       const pool =
         state.category === "bookmarks"
           ? Object.values(state.bookmarks)
+          : state.category === "my_companies"
+          ? buildRegisteredCompaniesArticles()
           : state.data?.articles || [];
       const found = pool.find((a) => a.id === id);
       if (found) openSummaryModal(found);

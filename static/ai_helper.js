@@ -338,15 +338,36 @@ ${currentDraft || "（なし）"}
     title,
     summary,
     source,
+    url = "",
     category,
     region,
     bullets = [],
+    relatedArticles = [],
     duration = "30s",
   }) {
     const spec = DURATION_SPECS[duration] || DURATION_SPECS["30s"];
+    const sourceList = [];
+    if (url) {
+      sourceList.push({ index: 1, title: title || source || "元記事", source: source || "元サイト", url });
+    }
+    for (const r of (relatedArticles || []).slice(0, 4)) {
+      if (r.url && !sourceList.some((x) => x.url === r.url)) {
+        sourceList.push({
+          index: sourceList.length + 1,
+          title: r.title || r.source || "関連報道",
+          source: r.source || "関連サイト",
+          url: r.url,
+        });
+      }
+    }
+    const sourcesText = sourceList
+      .map((s) => `[${s.index}] ${s.source}: ${s.title} (${s.url})`)
+      .join("\n");
+
     const prompt = `あなたはテクノロジー・SNSトレンド・経済に詳しいプロ解説者です。
 以下の記事・トレンド情報について、読む時間の目安【${spec.label}】（${spec.chars}）に合わせた日本語の解説を作成してください。
 深掘り方針: ${spec.depth}
+本文やポイントの中で参照した情報には必ず [1], [2] のように引用番号を付けてください。
 
 【対象記事】
 - タイトル: ${title || ""}
@@ -354,16 +375,20 @@ ${currentDraft || "（なし）"}
 - 概要・抜粋: ${summary || ""}
 - 既存ポイント: ${(bullets || []).join(" / ")}
 
+【参照可能な引用元ソース】
+${sourcesText || "（なし）"}
+
 【出力ルール（JSONのみ・コードブロック不要）】
 {
   "overview": "ひとことで言うと何か（英語記事の場合は自然な日本語で）",
   "bullets": [
-    "核心ポイント1",
+    "核心ポイント1 [1]",
     "核心ポイント2",
     "核心ポイント3"
   ],
-  "deepDive": "${duration === "30s" ? "簡潔な補足（1〜2文）" : `【${spec.label}版の詳細解説本文】段落分け（\\n\\n）や見出し（■）を使って読みやすく${spec.chars}のボリュームで詳述`}",
-  "angle": "エンジニア・研究・就活・雑談の視点で押さえておきたい注目ポイント"
+  "deepDive": "${duration === "30s" ? "簡潔な補足（1〜2文）" : `【${spec.label}版の詳細解説本文】段落分け（\\n\\n）や見出し（■）を使って読みやすく${spec.chars}のボリュームで詳述し、適宜 [1] 等の引用番号を記載`}",
+  "angle": "エンジニア・研究・就活・雑談の視点で押さえておきたい注目ポイント",
+  "citedIndices": [1]
 }`;
     const raw = await callGemini(prompt, {
       expectJson: true,
@@ -371,6 +396,8 @@ ${currentDraft || "（なし）"}
       timeoutMs: spec.timeoutMs,
     });
     const parsed = parseJsonLoose(raw);
+    const citedSet = new Set(Array.isArray(parsed.citedIndices) ? parsed.citedIndices.map(Number) : []);
+    const citations = sourceList.filter((s) => citedSet.has(s.index));
     return {
       duration,
       durationLabel: spec.label,
@@ -378,6 +405,7 @@ ${currentDraft || "（なし）"}
       bullets: Array.isArray(parsed.bullets) ? parsed.bullets : [],
       deepDive: parsed.deepDive || "",
       angle: parsed.angle || "",
+      citations: citations.length ? citations : sourceList,
     };
   }
 
@@ -390,35 +418,59 @@ ${currentDraft || "（なし）"}
     duration = "30s",
   }) {
     const spec = DURATION_SPECS[duration] || DURATION_SPECS["30s"];
-    const trendLines = trends
-      .slice(0, 12)
-      .map((t, i) => `${i + 1}. ${t.keyword} (${t.traffic || ""}) - ${t.headline || ""}`)
-      .join("\n");
-    const artLines = articles
-      .slice(0, duration === "15m" || duration === "5m" ? 25 : 14)
-      .map((a, i) => `${i + 1}. [${a.source}] ${a.title}${a.summary ? " : " + a.summary.slice(0, 80) : ""}`)
+    const maxArts = duration === "15m" || duration === "5m" ? 24 : 14;
+    const sourceList = [];
+    const seenUrls = new Set();
+
+    for (const a of (articles || []).slice(0, maxArts)) {
+      if (!a.title) continue;
+      const u = a.url || "";
+      if (u && seenUrls.has(u)) continue;
+      if (u) seenUrls.add(u);
+      sourceList.push({
+        index: sourceList.length + 1,
+        title: a.title,
+        source: a.source || "ニュース",
+        url: u,
+        summary: (a.summary || "").slice(0, 90),
+      });
+    }
+    for (const t of (trends || []).slice(0, 8)) {
+      const u = t.url || "";
+      if (u && seenUrls.has(u)) continue;
+      if (u) seenUrls.add(u);
+      sourceList.push({
+        index: sourceList.length + 1,
+        title: `${t.keyword}: ${t.headline || ""}`.trim(),
+        source: t.source || "急上昇トレンド",
+        url: u,
+        summary: t.traffic ? `検索ボリューム ${t.traffic}` : "",
+      });
+    }
+
+    const artLines = sourceList
+      .map((s) => `[${s.index}] [${s.source}] ${s.title}${s.summary ? " : " + s.summary : ""}`)
       .join("\n");
 
     const prompt = `あなたはプロのニュース・SNSトレンドアナリストです。
 ${editionDate} の「${regionLabel} / ${categoryLabel}」について、読む時間【${spec.label}】（${spec.chars}）に合わせた日本語まとめを作成してください。
 深掘り方針: ${spec.depth}
+各トピックや解説の中で参照した記事には、必ず下のリストの番号 [1], [2] などを明記し、実際に引用した番号を citedIndices に列挙してください。存在しないURLや記事は作らないでください。
 
-【関連トレンド】
-${trendLines || "（なし）"}
-
-【「${categoryLabel}」の最新記事一覧】
+【参照ソース一覧（番号付き）】
 ${artLines || "（なし）"}
 
 【出力ルール（JSONのみ・コードブロック不要）】
 {
   "headline": "今日の『${categoryLabel}』を一言で表すキャッチコピー（35文字以内）",
   "topTopics": [
-    "主要トピック1（要点をわかりやすく）",
-    "主要トピック2（要点をわかりやすく）",
-    "主要トピック3（要点をわかりやすく）"
+    "主要トピック1（要点をわかりやすく）[1]",
+    "主要トピック2（要点をわかりやすく）[2]",
+    "主要トピック3（要点をわかりやすく）[3]"
   ],
-  "deepReport": "${duration === "30s" ? "" : `【${spec.label}版の深掘り解説本文】見出し（■）と改行（\\n\\n）を使って、${spec.chars}の充実した解説を書く`}",
-  "talkTip": "今日、研究室や友人・面接の雑談で使えそうなひとこと話題（1〜2文）"
+  "deepReport": "${duration === "30s" ? "" : `【${spec.label}版の深掘り解説本文】見出し（■）と改行（\\n\\n）を使って、${spec.chars}の充実した解説を書き、根拠記事に [1] 等の引用番号を付ける`}",
+  "talkTip": "今日、研究室や友人・面接の雑談で使えそうなひとこと話題（1〜2文）",
+  "citedIndices": [1, 2, 3]
 }`;
     const raw = await callGemini(prompt, {
       expectJson: true,
@@ -426,7 +478,26 @@ ${artLines || "（なし）"}
       timeoutMs: spec.timeoutMs,
     });
     const parsed = parseJsonLoose(raw);
-    return { ...parsed, duration, durationLabel: spec.label };
+    const citedSet = new Set(Array.isArray(parsed.citedIndices) ? parsed.citedIndices.map(Number) : []);
+    // Also detect inline [12] references in text in case model forgot citedIndices
+    const fullText = `${parsed.headline || ""} ${(parsed.topTopics || []).join(" ")} ${parsed.deepReport || ""}`;
+    for (const m of fullText.matchAll(/\[(\d{1,2})\]/g)) {
+      citedSet.add(Number(m[1]));
+    }
+    const citedSources = sourceList
+      .filter((s) => s.url && citedSet.has(s.index))
+      .map(({ index, title, source, url }) => ({ index, title, source, url }));
+    const fallbackSources = sourceList
+      .filter((s) => s.url)
+      .slice(0, 6)
+      .map(({ index, title, source, url }) => ({ index, title, source, url }));
+
+    return {
+      ...parsed,
+      duration,
+      durationLabel: spec.label,
+      citations: citedSources.length ? citedSources : fallbackSources,
+    };
   }
 
   // --- English Study AI ---
