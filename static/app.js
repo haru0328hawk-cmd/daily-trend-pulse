@@ -760,8 +760,24 @@
     renderSummaryContent(summary, item, true);
   }
 
-  // --- AI Daily Trends 30-sec Briefing & AI Deep Article Summary ---
-  const aiBriefCache = {};
+  // --- AI Daily Trends 30-sec Briefing & AI Deep Article Summary (persisted in localStorage) ---
+  const STORAGE_AI_BRIEF = "trendpulse_ai_brief_cache_v1";
+  let aiBriefCache = {};
+  try {
+    aiBriefCache = JSON.parse(localStorage.getItem(STORAGE_AI_BRIEF) || "{}") || {};
+  } catch {
+    aiBriefCache = {};
+  }
+  function saveAiBriefCache() {
+    try {
+      const keys = Object.keys(aiBriefCache).slice(-12);
+      const trimmed = {};
+      for (const k of keys) trimmed[k] = aiBriefCache[k];
+      localStorage.setItem(STORAGE_AI_BRIEF, JSON.stringify(trimmed));
+    } catch {
+      // ignore
+    }
+  }
 
   async function runAiDailyBriefing() {
     if (!state.data) return;
@@ -798,6 +814,7 @@
         articles: getFilteredArticles().slice(0, 14),
       });
       aiBriefCache[cacheKey] = brief;
+      saveAiBriefCache();
       renderAiBriefBox(brief, regionLabel, catLabel);
     } catch (err) {
       els.aiBriefBox.innerHTML = `<div class="eng-subtext" style="margin:0;">❌ AIまとめに失敗しました: ${escapeHtml(err.message)}</div>`;

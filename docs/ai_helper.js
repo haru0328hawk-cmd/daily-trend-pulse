@@ -71,7 +71,7 @@
     }
   }
 
-  async function callGemini(prompt, { expectJson = false } = {}) {
+  async function callGemini(prompt, { expectJson = false, maxOutputTokens = 750 } = {}) {
     const apiKey = getApiKey();
     if (!apiKey) {
       throw new Error("NO_API_KEY");
@@ -81,58 +81,85 @@
     const initialCandidates = Array.from(
       new Set(
         [primaryModel, "gemini-3.8-flash", "gemini-2.5-flash"].filter(
-          (m) => m && m !== "gemini-2.0-flash"
+          (m) => m && !/gemini-2\.0|gemini-1\./i.test(m)
         )
       )
     );
     let lastError = null;
 
+    const invokeOnce = async (model, disableThinking) => {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const generationConfig = {
+        temperature: 0.7,
+        maxOutputTokens,
+        ...(expectJson ? { responseMimeType: "application/json" } : {}),
+        ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      };
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig,
+          }),
+          signal: controller.signal,
+        });
+        const data = await resp.json();
+        return { ok: resp.ok, status: resp.status, data };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
     const tryModels = async (modelList) => {
       for (const model of modelList) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          model
-        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const body = {
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.75,
-            ...(expectJson ? { responseMimeType: "application/json" } : {}),
-          },
-        };
-
         try {
-          const resp = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            const msg = data?.error?.message || `HTTP ${resp.status}`;
-            if ((resp.status === 400 || resp.status === 401 || resp.status === 403) && /api key|permission/i.test(msg)) {
+          // Try fast low-latency mode (thinkingBudget: 0) first
+          let res = await invokeOnce(model, true);
+          // If this specific model doesn't allow thinkingBudget: 0, retry same model with default config
+          if (
+            !res.ok &&
+            res.status === 400 &&
+            /thinking/i.test(res.data?.error?.message || "")
+          ) {
+            res = await invokeOnce(model, false);
+          }
+
+          if (!res.ok) {
+            const msg = res.data?.error?.message || `HTTP ${res.status}`;
+            if (
+              (res.status === 400 || res.status === 401 || res.status === 403) &&
+              /api key|permission/i.test(msg)
+            ) {
               throw new Error(`APIキーエラー: ${msg}`);
             }
-            lastError = new Error(msg);
+            lastError = new Error(`[${model}] ${msg}`);
             continue;
           }
+
           const text =
-            data?.candidates?.[0]?.content?.parts
+            res.data?.candidates?.[0]?.content?.parts
               ?.map((p) => p.text || "")
               .join("")
               .trim() || "";
           if (!text) {
-            lastError = new Error("AIからの応答が空でした");
+            lastError = new Error(`[${model}] AIからの応答が空でした`);
             continue;
           }
-          // Remember the working model automatically
           if (model !== getModel()) {
             setModel(model);
           }
           return text;
         } catch (err) {
           if (String(err.message || "").startsWith("APIキーエラー")) throw err;
-          lastError = err;
+          lastError = err.name === "AbortError" ? new Error(`[${model}] タイムアウトしました`) : err;
         }
       }
       return null;
@@ -141,12 +168,11 @@
     const firstRes = await tryModels(initialCandidates);
     if (firstRes !== null) return firstRes;
 
-    // Auto-discover currently available Gemini models for this key if fixed candidates failed
     const discovered = (await discoverAvailableFlashModels(apiKey)).filter(
       (m) => !initialCandidates.includes(m)
     );
     if (discovered.length) {
-      const secondRes = await tryModels(discovered.slice(0, 4));
+      const secondRes = await tryModels(discovered.slice(0, 3));
       if (secondRes !== null) return secondRes;
     }
 
@@ -369,7 +395,7 @@ ${userSentence}
     {"en": "声に出して練習したい実践フレーズ2", "ja": "日本語訳", "situation": "使う場面", "tip": "発音・リズムのコツ"}
   ]
 }`;
-    const raw = await callGemini(prompt, { expectJson: true });
+    const raw = await callGemini(prompt, { expectJson: true, maxOutputTokens: 1600 });
     const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
     const tpl = JSON.parse(cleaned);
     const idPrefix = `${editionDate}-ai-${Date.now().toString(36).slice(-4)}`;
