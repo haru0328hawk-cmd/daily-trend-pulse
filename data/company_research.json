@@ -1,8 +1,8 @@
 {
   "トヨタ自動車": {
     "company": "トヨタ自動車",
-    "fetched_at": "2026-12-05T22:28:15.764302+09:00",
-    "wiki_summary": "トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。豊田自動織機（本社:愛知県刈谷市）を源流とするトヨタグループの中核企業。ダイハツ工業の親会社であり、SUBARUの筆頭株主。通称はトヨタ、TMC。",
+    "fetched_at": "2026-12-05T22:33:50.584891+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "【文系】トップ３商社独占、【理系】トヨタが首位躍進 ２８年卒就職人気ランキング中間発表[Sponsored]",
@@ -126,7 +126,7 @@
   },
   "三菱電機": {
     "company": "三菱電機",
-    "fetched_at": "2026-12-05T22:28:16.389301+09:00",
+    "fetched_at": "2026-12-05T22:33:51.041697+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -251,7 +251,7 @@
   },
   "デンソー": {
     "company": "デンソー",
-    "fetched_at": "2026-12-05T22:28:16.752166+09:00",
+    "fetched_at": "2026-12-05T22:33:51.523590+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -361,10 +361,10 @@
         "published_at": "2026-08-26T16:00:00+09:00"
       },
       {
-        "title": "EVの弱点は補えるのか デンソーと東大が挑む新技術 一筆多論 論説副委員長・高橋俊一",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9Iclgtc25yU1ZfQV9wSGRPX2dfLVk3RVY1aGxxazkzN3BwTlRRVkVMT21aYlhCaTNfdGEzM3RQd2hNSUh1YUFOWFB3bWRwU1pxaDJLUlNqNHNVUURnWEJwbXctZjlZb1Q4blVmRGpiUXE3Wlpvd0E?oc=5",
-        "source": "産経ニュース",
-        "published_at": "2026-05-26T16:00:00+09:00"
+        "title": "デンソーの60代前半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
+        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1fUldQeGFNUVluNjFyb1NzaG5YQ2Y1WExMWEEtX29sQi1aQzRIeDB6STU0LXdoYnN2TXRDREZ6VGVMczAwelh5eG5vUHI?oc=5",
+        "source": "ダイヤモンド・オンライン",
+        "published_at": "2026-10-16T16:00:00+09:00"
       }
     ],
     "links": {
@@ -376,7 +376,7 @@
   },
   "日立製作所": {
     "company": "日立製作所",
-    "fetched_at": "2026-12-05T22:28:17.098130+09:00",
+    "fetched_at": "2026-12-05T22:33:51.999844+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -501,7 +501,7 @@
   },
   "ソニーグループ": {
     "company": "ソニーグループ",
-    "fetched_at": "2026-12-05T22:28:17.764834+09:00",
+    "fetched_at": "2026-12-05T22:33:52.452678+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -626,8 +626,8 @@
   },
   "パナソニック": {
     "company": "パナソニック",
-    "fetched_at": "2026-12-05T22:28:18.237985+09:00",
-    "wiki_summary": "パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。エアコンや洗濯機などの白物家電をはじめ、照明器具・配線器具、B2B向けの空調事業などの分野などに重点を置く、パナソニックグループの主要事業会社である。登記上の本店は大阪府門真市に、本社は東京都品川区西五反田のパナソニック目黒ビルにある。",
+    "fetched_at": "2026-12-05T22:33:52.929936+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "2026年度 第8回 1Dayプレミアムクリニック 開催のお知らせ",
