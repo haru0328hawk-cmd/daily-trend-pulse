@@ -25,7 +25,9 @@
 
   function getModel() {
     try {
-      return (localStorage.getItem(STORAGE_GEMINI_MODEL) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      const saved = (localStorage.getItem(STORAGE_GEMINI_MODEL) || "").trim();
+      if (!saved || /gemini-2\.0|gemini-1\./i.test(saved)) return DEFAULT_MODEL;
+      return saved;
     } catch {
       return DEFAULT_MODEL;
     }
@@ -54,12 +56,16 @@
             /gemini/i.test(m.name || "")
         )
         .map((m) => (m.name || "").replace(/^models\//, ""));
-      // Prefer newest flash models first
+      // Prefer newest flash models first, excluding retired 1.x/2.0 models
       const flash = models
-        .filter((n) => /flash/i.test(n) && !/image|audio|tts|live|embedding/i.test(n))
+        .filter(
+          (n) =>
+            /flash/i.test(n) &&
+            !/image|audio|tts|live|embedding|gemini-1\.|gemini-2\.0/i.test(n)
+        )
         .sort()
         .reverse();
-      return flash.length ? flash : models.slice(0, 5);
+      return flash.length ? flash : models.filter((n) => !/gemini-1\.|gemini-2\.0/i.test(n)).slice(0, 5);
     } catch {
       return [];
     }
