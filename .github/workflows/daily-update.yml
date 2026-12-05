@@ -1,29 +1,17 @@
-name: Daily Auto Update & Deploy to GitHub Pages
+name: Daily Auto Update (Trends, English, Company Research)
 
 on:
   schedule:
     # 毎日 日本時間 00:05 (UTC 15:05) に自動更新
     - cron: '5 15 * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages-deploy
-  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  daily-update:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     env:
       TZ: Asia/Tokyo
     steps:
@@ -35,10 +23,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Fetch daily trends (JP/World, Power Electronics, DWPT) & generate Daily English Lesson
+      - name: Fetch daily trends (JP/World + JA translations), English lesson, & company research
         run: python build_static_site.py
 
-      - name: Commit updated daily snapshots & docs
+      - name: Commit updated daily snapshots & docs (auto-deploys GitHub Pages /docs)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -49,15 +37,3 @@ jobs:
           else
             echo "No changes to commit."
           fi
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload docs artifact for GitHub Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
