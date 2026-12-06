@@ -1,0 +1,210 @@
+{
+  "edition_date": "2026-12-07",
+  "updated_at": "2026-12-07T00:45:34.108112+09:00",
+  "lesson_slug": "health-sleep",
+  "theme_ja": "睡眠と集中力の関係を英語で読む・話す",
+  "theme_en": "Sleep Quality & Memory Consolidation",
+  "level": "B1 / ライフスタイル・科学",
+  "planned_review_date": "2026-12-14",
+  "reading": {
+    "title": "Why Good Sleep Boosts Learning",
+    "passage": "Getting enough sleep is one of the most effective ways to strengthen long-term memory. While you rest, your brain replays new information and moves it into stable storage. Reviewing vocabulary for just ten minutes before bed often works better than cramming for hours. Consistent sleep schedules keep both your energy and motivation steady throughout the week.",
+    "translation_ja": "十分な睡眠をとることは、長期記憶を強化する最も効果的な方法のひとつです。休んでいる間に、脳は新しい情報を再生し、安定した記憶領域へと移します。寝る前にたった10分間単語を復習するほうが、何時間も詰め込むより効果が高いことがよくあります。規則正しい睡眠リズムは、1週間を通してエネルギーとモチベーションの両方を安定させます。",
+    "vocab": [
+      {
+        "word": "strengthen",
+        "phonetic": "/ˈstreŋθn/",
+        "ja": "強化する",
+        "example": "Spaced review strengthens memory retention."
+      },
+      {
+        "word": "storage",
+        "phonetic": "/ˈstɔːrɪdʒ/",
+        "ja": "保存、記憶領域",
+        "example": "Sleep transfers memories into long-term storage."
+      },
+      {
+        "word": "cram",
+        "phonetic": "/kræm/",
+        "ja": "詰め込み勉強をする",
+        "example": "Cramming the night before an exam rarely works well."
+      },
+      {
+        "word": "consistent",
+        "phonetic": "/kənˈsɪstənt/",
+        "ja": "一貫した、規則正しい",
+        "example": "Consistent daily practice brings big results."
+      }
+    ],
+    "quiz": {
+      "question": "本文によると、記憶の定着に効果的な学習方法はどれですか？",
+      "choices": [
+        "テスト前夜に徹夜で詰め込む",
+        "寝る前に10分ほど復習し、しっかり睡眠をとる",
+        "1週間に1回だけ5時間勉強する",
+        "睡眠時間を削って朝早く起きる"
+      ],
+      "answer_index": 1,
+      "explanation": "3文目に 'Reviewing vocabulary for just ten minutes before bed often works better than cramming' とあります。"
+    }
+  },
+  "listening": [
+    {
+      "en": "Practicing for fifteen minutes every day is better than studying once a week.",
+      "ja": "週に1回勉強するよりも、毎日15分練習するほうが効果的です。",
+      "hint": "once a week = 週に1回",
+      "choices": [
+        "週1回まとめて勉強するほうが効果的だ",
+        "毎日15分続けるほうが週1回の勉強より効果的だ",
+        "1日15分では短すぎて意味がない",
+        "週末だけ勉強すれば十分だ"
+      ],
+      "answer_index": 1,
+      "id": "2026-12-07-listen-1"
+    },
+    {
+      "en": "Reviewing what you learned a week ago helps lock it into memory.",
+      "ja": "1週間前に学んだことを復習すると、記憶にしっかり定着します。",
+      "hint": "lock into memory = 記憶に定着させる",
+      "choices": [
+        "1週間前の内容を復習すると記憶に定着しやすい",
+        "1週間前の内容は忘れてもよい",
+        "復習は当日だけで十分である",
+        "新しい内容だけを毎日増やすべきだ"
+      ],
+      "answer_index": 0,
+      "id": "2026-12-07-listen-2"
+    }
+  ],
+  "speaking": [
+    {
+      "en": "Consistency is the key to improving my English speaking skills.",
+      "ja": "継続こそが英語のスピーキング力を伸ばす鍵です。",
+      "situation": "語学学習のコツを語るとき",
+      "tip": "'Consistency'（コンシステンシー）の 'sis' を強めに発音しましょう。",
+      "id": "2026-12-07-speak-1"
+    },
+    {
+      "en": "I try to get at least seven hours of sleep every night.",
+      "ja": "毎晩少なくとも7時間は寝るように心がけています。",
+      "situation": "日常の健康習慣について話すとき",
+      "tip": "'at least seven hours' をひとつの塊としてスムーズにつなげましょう。",
+      "id": "2026-12-07-speak-2"
+    }
+  ],
+  "news_reading_bonus": [
+    {
+      "title": "Multi-polar Order Engineering Enables Near-ideal Efficiency in Lead-free Energy Storage Perovskite",
+      "summary": "Toxic lead-based dielectrics dominate high-performance capacitors, creating urgent environmental and supply-chain challenges. We deploy multi-polar order engineering to create an industrially scalable lead-free perovskite achieving simulta…",
+      "source": "arXiv Power Electronics (Yongbo Fan, Wanbo Qu, Ke Xu et al.)",
+      "category": "power_electronics",
+      "url": "https://arxiv.org/abs/2612.05652v1"
+    },
+    {
+      "title": "Conditional Electromagnetic Degrees of Freedom Under Communication Constraints",
+      "summary": "A shared aperture can support sensing, imaging, or wireless power transfer alongside communication. We define conditional electromagnetic degrees of freedom as the maximum dimension of an auxiliary control subspace for which every command…",
+      "source": "arXiv DWPT / WPT Papers (Bing Xue)",
+      "category": "dwpt",
+      "url": "https://arxiv.org/abs/2612.01809v1"
+    },
+    {
+      "title": "Steam's canceled Next Fest leaves indie developers scrambling to survive",
+      "summary": "",
+      "source": "Ars Technica",
+      "category": "tech",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPRjViWTdYT21tQjNWQTVpQ3JPVFRzX0M1YXNCZnNWbmRrNE9iVkpSR3RKbFI3MFpLVEs5QTdQNFQ4MjVOQzRLUDM1bVFqWkJScnd2N0ljTDc1d3NteDlRd1RhdHNkTko5aWxuOWVkMHpoYmp5Y0dQTVk1eEJBRjNRN2phZkJTQllwSm94N2otQjF1aU9Ha1k4ZDg1aHNCNTN5SmUxY05VUGEyMy1xQUt6LQ?oc=5"
+    }
+  ],
+  "test_items": [
+    {
+      "id": "2026-12-07-read-1",
+      "date": "2026-12-07",
+      "skill": "reading",
+      "skill_label": "📖 読む",
+      "prompt": "本文によると、記憶の定着に効果的な学習方法はどれですか？",
+      "context_en": "Why Good Sleep Boosts Learning",
+      "choices": [
+        "テスト前夜に徹夜で詰め込む",
+        "寝る前に10分ほど復習し、しっかり睡眠をとる",
+        "1週間に1回だけ5時間勉強する",
+        "睡眠時間を削って朝早く起きる"
+      ],
+      "answer_index": 1,
+      "answer_text": "寝る前に10分ほど復習し、しっかり睡眠をとる",
+      "explanation": "3文目に 'Reviewing vocabulary for just ten minutes before bed often works better than cramming' とあります。"
+    },
+    {
+      "id": "2026-12-07-read-2",
+      "date": "2026-12-07",
+      "skill": "reading",
+      "skill_label": "📖 語彙",
+      "prompt": "英単語「strengthen」の意味として正しいものは？",
+      "context_en": "Spaced review strengthens memory retention.",
+      "choices": [
+        "強化する",
+        "保存、記憶領域",
+        "詰め込み勉強をする",
+        "一貫した、規則正しい"
+      ],
+      "answer_index": 0,
+      "answer_text": "強化する",
+      "explanation": "strengthen (/ˈstreŋθn/) = 強化する / 例文: Spaced review strengthens memory retention."
+    },
+    {
+      "id": "2026-12-07-listen-1",
+      "date": "2026-12-07",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "Practicing for fifteen minutes every day is better than studying once a week.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "週1回まとめて勉強するほうが効果的だ",
+        "毎日15分続けるほうが週1回の勉強より効果的だ",
+        "1日15分では短すぎて意味がない",
+        "週末だけ勉強すれば十分だ"
+      ],
+      "answer_index": 1,
+      "answer_text": "週に1回勉強するよりも、毎日15分練習するほうが効果的です。",
+      "explanation": "英文: Practicing for fifteen minutes every day is better than studying once a week.（週に1回勉強するよりも、毎日15分練習するほうが効果的です。）"
+    },
+    {
+      "id": "2026-12-07-listen-2",
+      "date": "2026-12-07",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "Reviewing what you learned a week ago helps lock it into memory.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "1週間前の内容を復習すると記憶に定着しやすい",
+        "1週間前の内容は忘れてもよい",
+        "復習は当日だけで十分である",
+        "新しい内容だけを毎日増やすべきだ"
+      ],
+      "answer_index": 0,
+      "answer_text": "1週間前に学んだことを復習すると、記憶にしっかり定着します。",
+      "explanation": "英文: Reviewing what you learned a week ago helps lock it into memory.（1週間前に学んだことを復習すると、記憶にしっかり定着します。）"
+    },
+    {
+      "id": "2026-12-07-speak-1",
+      "date": "2026-12-07",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「継続こそが英語のスピーキング力を伸ばす鍵です。」",
+      "target_en": "Consistency is the key to improving my English speaking skills.",
+      "answer_text": "Consistency is the key to improving my English speaking skills.",
+      "tip": "'Consistency'（コンシステンシー）の 'sis' を強めに発音しましょう。",
+      "explanation": "お手本: Consistency is the key to improving my English speaking skills.（場面: 語学学習のコツを語るとき）"
+    },
+    {
+      "id": "2026-12-07-speak-2",
+      "date": "2026-12-07",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「毎晩少なくとも7時間は寝るように心がけています。」",
+      "target_en": "I try to get at least seven hours of sleep every night.",
+      "answer_text": "I try to get at least seven hours of sleep every night.",
+      "tip": "'at least seven hours' をひとつの塊としてスムーズにつなげましょう。",
+      "explanation": "お手本: I try to get at least seven hours of sleep every night.（場面: 日常の健康習慣について話すとき）"
+    }
+  ]
+}
