@@ -24,6 +24,8 @@
     modalTranslated: false,
     translatedCards: {}, // { itemId: { title_ja, summary_ja, shown } }
     rolloverPending: false,
+    lastClockDate: "",
+    lastRolloverCheckAt: Date.now(),
     isRefreshing: false,
   };
 
@@ -392,14 +394,21 @@
   async function loadEdition(dateParam = "", isAutoRollover = false) {
     try {
       const payload = await fetchTrends(dateParam, state.region);
+      const unchanged =
+        isAutoRollover &&
+        state.data &&
+        payload.edition_date === state.editionDate &&
+        payload.updated_at === state.data.updated_at;
+      if (unchanged) return false;
       state.data = payload;
       state.editionDate = payload.edition_date;
       renderAll();
-      if (isAutoRollover) {
-        showToast(`🌅 日付が変わりました！ ${formatJapaneseDate(payload.edition_date)}の最新ニュースに自動更新しました`);
-      }
+      return true;
     } catch (err) {
-      showToast(`データ読み込みエラー: ${err.message}`);
+      if (!isAutoRollover) {
+        showToast(`データ読み込みエラー: ${err.message}`);
+      }
+      return false;
     }
   }
 
@@ -1328,42 +1337,54 @@
     if (els.footerClock) els.footerClock.textContent = `現在時刻: ${now.toLocaleString("ja-JP")}`;
 
     const todayNow = localDateStr(now);
+    const crossedMidnight = Boolean(state.lastClockDate && todayNow !== state.lastClockDate);
+    state.lastClockDate = todayNow;
+
+    const cooldownPassed = Date.now() - state.lastRolloverCheckAt > 15 * 60 * 1000;
     if (
       state.editionDate &&
       !state.selectedDate &&
       todayNow !== state.editionDate &&
-      !state.rolloverPending
+      !state.rolloverPending &&
+      (crossedMidnight || cooldownPassed)
     ) {
-      handleMidnightRollover(todayNow);
+      handleMidnightRollover(todayNow, crossedMidnight);
     }
   }
 
-  async function handleMidnightRollover(expectedDate) {
+  async function handleMidnightRollover(expectedDate, crossedMidnight = false) {
     state.rolloverPending = true;
-    showToast("🕛 日付が変わりました！新しい日のデータへ更新しています…");
-    if (!state.staticMode) {
-      for (let attempt = 0; attempt < 6; attempt++) {
-        try {
-          const statusResp = await fetch("/api/status", { cache: "no-store" });
-          if (statusResp.ok) {
-            const st = await statusResp.json();
-            if (st.edition_date === expectedDate && !st.is_updating) {
-              await loadEdition("", true);
-              window.DailyEnglishApp?.reload();
-              state.rolloverPending = false;
-              return;
+    state.lastRolloverCheckAt = Date.now();
+    try {
+      if (!state.staticMode) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            const statusResp = await fetch("/api/status", { cache: "no-store" });
+            if (statusResp.ok) {
+              const st = await statusResp.json();
+              if (st.edition_date === expectedDate && !st.is_updating) {
+                const updated = await loadEdition("", true);
+                if (updated) {
+                  window.DailyEnglishApp?.reload();
+                  window.DailyHubApps?.onDayRollover();
+                }
+                return;
+              }
             }
+          } catch {
+            // retry silently
           }
-        } catch {
-          // retry
+          await new Promise((r) => setTimeout(r, 2500));
         }
-        await new Promise((r) => setTimeout(r, 2500));
       }
+      const updated = await loadEdition("", true);
+      if (updated || crossedMidnight) {
+        window.DailyEnglishApp?.reload();
+        window.DailyHubApps?.onDayRollover();
+      }
+    } finally {
+      state.rolloverPending = false;
     }
-    await loadEdition("", true);
-    window.DailyEnglishApp?.reload();
-    window.DailyHubApps?.onDayRollover();
-    state.rolloverPending = false;
   }
 
   async function backgroundSyncCheck() {
