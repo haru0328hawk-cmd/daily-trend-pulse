@@ -295,6 +295,156 @@ ${currentDraft || "（なし）"}
     return callGemini(prompt, { expectJson: false });
   }
 
+  async function generateCompanyInterviewQuestionsWithAI({
+    company,
+    industry = "",
+    role = "",
+    stage = "balanced",
+    companyInfo = "",
+    focusMemo = "",
+    existingQuestions = [],
+    count = 5,
+  }) {
+    const stageLabels = {
+      balanced: "一次〜最終まで網羅（企業独自事業・技術専門・博士キャリア・志望度・カルチャーのバランス構成）",
+      intern: "インターンシップ選考（参加目的・テーマ適性・協働姿勢・短期間でのアウトプット重視）",
+      technical: "一次・技術面接（博士研究の深掘り・事業との接点・実務課題への応用力・技術トレンド重視）",
+      final: "最終・役員面接（他社比較・中長期キャリア・配属や転勤への柔軟性・入社覚悟・博士としての価値重視）",
+    };
+    const stageDesc = stageLabels[stage] || stageLabels.balanced;
+    const avoidList = (existingQuestions || []).slice(0, 15).map((q) => `- ${q}`).join("\n");
+
+    const prompt = `あなたは日本の大手メーカー・重電・半導体・自動車・IT等の理系・博士課程（技術職／研究開発職）採用に精通した超一流の面接官兼キャリアコーチです。
+対象企業「${company}」の事業内容・競合環境・技術戦略・社風・登録済み情報を踏まえ、ありきたりな一般質問ではなく**「${company}の面接だからこそ実際に飛んでくる独自の鋭い想定質問」**を${count}問作成し、それぞれに対する**実践的な対策案・NGポイント・想定深掘り質問・模範回答例・ユーザー入力用ガイド**をすべてJSONで出力してください。
+
+【対象企業】
+- 企業名: ${company}
+- 業界: ${industry || "（未指定）"}
+- 志望職種: ${role || "研究開発・設計開発・技術職"}
+- 想定選考フェーズ: ${stageDesc}
+- ユーザーが登録・リサーチ済みの企業情報:
+${companyInfo || "（特記事項なし。企業の公開事業・強み・競合関係から的確に推測してください）"}
+- ユーザーの専門・重視ポイントメモ:
+${focusMemo || "博士課程・技術職志望（専門性と事業実装の両面をアピールしたい）"}
+
+【重複を避ける既存の質問】
+${avoidList || "（なし）"}
+
+【出力ルール】
+必ず以下のJSON形式のみで出力してください（Markdownコードブロックや前置き不要）：
+{
+  "companyTips": "${company}の面接全体を突破するための最重要ポイント（2〜3文。社風・重視される価値観・盛り込むと刺さるキーワードなど）",
+  "questions": [
+    {
+      "category": "AI独自・事業" または "AI独自・技術" または "AI独自・博士" または "AI独自・志望度" または "AI独自・カルチャー",
+      "question": "${company}ならではの具体的・独自性の高い面接質問（1〜2文）",
+      "aim": "面接官がこの質問で本当に見抜きたい意図（1〜2文）",
+      "strategy": "具体的な対策案：どういう論理構成で、${company}のどんな事業・強み・価値観と結びつけて話すと高評価になるか（3〜4文で具体的に）",
+      "ngPoints": "この質問で落ちやすいNG回答・避けるべき落とし穴（1〜2文）",
+      "followUps": [
+        "回答後に高確率で飛んでくる鋭い深掘り質問1",
+        "回答後に高確率で飛んでくる鋭い深掘り質問2"
+      ],
+      "example": "そのまま口頭で話せる高評価の参考回答案（220〜340文字・自然な話し言葉）",
+      "prompts": [
+        { "key": "p1", "label": "① 結論・自分の考え（質問の核心）", "placeholder": "この質問に一言で答えるなら？" },
+        { "key": "p2", "label": "② ${company}の事業・特徴との接点", "placeholder": "どの事業・製品・技術・社風に紐づけるか" },
+        { "key": "p3", "label": "③ 自分の研究・経験からの根拠", "placeholder": "説得力を裏付ける自分の具体的な経験や強み" }
+      ]
+    }
+  ]
+}
+※ questions は必ず ${count} 件生成し、すべて具体的かつ実践的な日本語にしてください。`;
+
+    const raw = await callGemini(prompt, {
+      expectJson: true,
+      maxOutputTokens: 4200,
+      timeoutMs: 38000,
+    });
+    const parsed = parseJsonLoose(raw);
+    const items = Array.isArray(parsed.questions) ? parsed.questions : [];
+    if (!items.length) {
+      throw new Error("想定質問の生成結果が空でした。もう一度お試しください。");
+    }
+    return {
+      companyTips: String(parsed.companyTips || "").trim(),
+      questions: items.map((q, idx) => ({
+        category: String(q.category || "AI独自").trim(),
+        question: String(q.question || "").trim(),
+        aim: String(q.aim || "").trim(),
+        strategy: String(q.strategy || "").trim(),
+        ngPoints: String(q.ngPoints || "").trim(),
+        followUps: Array.isArray(q.followUps)
+          ? q.followUps.map((f) => String(f || "").trim()).filter(Boolean).slice(0, 3)
+          : [],
+        example: String(q.example || "").trim(),
+        prompts:
+          Array.isArray(q.prompts) && q.prompts.length >= 2
+            ? q.prompts.slice(0, 4).map((p, pi) => ({
+                key: String(p.key || `p${pi + 1}`),
+                label: String(p.label || `項目${pi + 1}`).trim(),
+                placeholder: String(p.placeholder || "メモを入力…").trim(),
+              }))
+            : [
+                { key: "p1", label: "① 結論（一番伝えたいこと）", placeholder: "まず一言で答えるなら？" },
+                { key: "p2", label: `② ${company}との接点・根拠`, placeholder: "事業や技術との繋がり" },
+                { key: "p3", label: "③ 自分の経験・今後の活かし方", placeholder: "具体的な研究・経験の裏付け" },
+              ],
+        order: idx,
+      })).filter((q) => q.question),
+    };
+  }
+
+  async function generateInterviewStrategyWithAI({
+    company,
+    industry = "",
+    role = "",
+    question,
+    companyInfo = "",
+    focusMemo = "",
+  }) {
+    const prompt = `あなたは理系・博士課程の技術職就活に精通した面接対策コーチです。
+対象企業「${company}」（業界: ${industry || "未指定"} / 職種: ${role || "技術職"}）の面接で以下の質問をされた場合の、企業特化の対策案・NGポイント・想定深掘り質問・参考回答案をJSONで作成してください。
+
+【面接質問】
+${question}
+
+【登録済みの企業情報】
+${companyInfo || "（特記事項なし）"}
+
+【ユーザーの専門・重視メモ】
+${focusMemo || "博士課程・技術職志望"}
+
+【出力ルール】
+必ず以下のJSON形式のみで出力してください（Markdownコードブロック不要）：
+{
+  "aim": "${company}の面接官がこの質問で見ている本質的な評価ポイント（1〜2文）",
+  "strategy": "高評価を取るための具体的な対策案・回答構成のコツ・盛り込むべき企業観点（3〜4文）",
+  "ngPoints": "やりがちなNG回答・減点ポイント（1〜2文）",
+  "followUps": [
+    "次に飛んでくる可能性が高い深掘り質問1",
+    "次に飛んでくる可能性が高い深掘り質問2"
+  ],
+  "example": "${company}向けに最適化した口頭用の参考回答案（220〜340文字）"
+}`;
+
+    const raw = await callGemini(prompt, {
+      expectJson: true,
+      maxOutputTokens: 1600,
+      timeoutMs: 25000,
+    });
+    const parsed = parseJsonLoose(raw);
+    return {
+      aim: String(parsed.aim || "").trim(),
+      strategy: String(parsed.strategy || "").trim(),
+      ngPoints: String(parsed.ngPoints || "").trim(),
+      followUps: Array.isArray(parsed.followUps)
+        ? parsed.followUps.map((f) => String(f || "").trim()).filter(Boolean).slice(0, 3)
+        : [],
+      example: String(parsed.example || "").trim(),
+    };
+  }
+
   const DURATION_SPECS = {
     "30s": {
       label: "30秒",
@@ -754,6 +904,8 @@ ${userSentence}
     openSettingsModal,
     polishStory,
     polishInterviewAnswer,
+    generateCompanyInterviewQuestionsWithAI,
+    generateInterviewStrategyWithAI,
     summarizeArticleWithAI,
     briefTodayTrendsWithAI,
     explainEnglishReadingWithAI,

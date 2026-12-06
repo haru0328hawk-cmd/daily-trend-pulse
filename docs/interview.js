@@ -219,6 +219,10 @@
     selectedCompanyId: "__common__",
     selectedQuestionId: "self_pr",
     practiceHideAnswers: false,
+    aiStage: "balanced",
+    aiFocusMemo: "",
+    isGeneratingQuestions: false,
+    isGeneratingStrategy: false,
     getWorkspace: null,
     saveWorkspace: null,
   };
@@ -235,6 +239,57 @@
     if (!ws) return [];
     if (!ws.customInterviewQuestions) ws.customInterviewQuestions = {};
     return ws.customInterviewQuestions[companyId] || [];
+  }
+
+  function getCompanyTipsStore() {
+    const ws = ivState.getWorkspace?.();
+    if (!ws) return {};
+    if (!ws.interviewCompanyTips) ws.interviewCompanyTips = {};
+    return ws.interviewCompanyTips;
+  }
+
+  function getStrategyStore() {
+    const ws = ivState.getWorkspace?.();
+    if (!ws) return {};
+    if (!ws.interviewStrategies) ws.interviewStrategies = {};
+    return ws.interviewStrategies;
+  }
+
+  function buildCompanyProfileText(ctx) {
+    const c = ctx?.raw;
+    if (!c) return "";
+    const lines = [];
+    const pushIf = (label, val) => {
+      const s = String(val || "").trim();
+      if (s && s !== "未記入" && s !== "未設定") lines.push(`- ${label}: ${s}`);
+    };
+    pushIf("配属の確約度", c.placementGuarantee);
+    pushIf("研究開発・業務内容", c.rdActualContent);
+    pushIf("専門との近さ", c.specialtyFit);
+    pushIf("博士初任給・年次扱い", c.phdSalaryLevel);
+    pushIf("博士卒の先輩・活躍", c.phdPeers);
+    pushIf("研究継続環境（学会・論文・海外）", c.researchEnv);
+    pushIf("主要事業の将来性", c.businessGrowth);
+    pushIf("研究開発費・研究規模", c.rdScale);
+    pushIf("海外売上比率・機会", c.globalRatio);
+    pushIf("勤務地・転勤", c.locationTransfer);
+    pushIf("働き方・残業・在宅", c.workStyle);
+    pushIf("福利厚生・寮", c.housingBenefits);
+    pushIf("社風・OJT", c.cultureOjt);
+    pushIf("社員の印象", c.peopleFit);
+    pushIf("ユーザーメモ", c.memo);
+    const ar = c.autoResearch;
+    if (ar?.wiki_summary) {
+      lines.push(`- 企業概要: ${String(ar.wiki_summary).slice(0, 260)}`);
+    }
+    const newsTitles = [...(ar?.news || []), ...(ar?.intern || []), ...(ar?.selection || [])]
+      .slice(0, 6)
+      .map((x) => x.title)
+      .filter(Boolean);
+    if (newsTitles.length) {
+      lines.push(`- 最近の関連ニュース・採用トピック: ${newsTitles.join(" / ")}`);
+    }
+    return lines.join("\n");
   }
 
   function getCompanyContext(companyId) {
@@ -261,29 +316,60 @@
 
   function getQuestionsForCompany(companyId) {
     const ctx = getCompanyContext(companyId);
-    const base = QUESTION_TEMPLATES.map((q) => ({
-      ...q,
-      questionText: fillTpl(q.question, ctx),
-      aimText: fillTpl(q.aim, ctx),
-      exampleText: fillTpl(q.example, ctx),
-      prompts: q.prompts.map((p) => ({ ...p, label: fillTpl(p.label, ctx) })),
-    }));
-    const custom = getCustomQuestions(companyId).map((cq) => ({
-      id: cq.id,
-      category: "オリジナル",
-      questionText: cq.question,
-      aimText: "自分で追加した想定質問です。結論→理由→具体例の順で整理しましょう。",
-      exampleText: "（結論）私は〇〇と考えています。（理由・具体例）なぜなら△△の経験があるからです。",
-      prompts: [
-        { key: "p1", label: "① 結論（一番伝えたいこと）", placeholder: "まず一言で答えるなら？" },
-        { key: "p2", label: "② 理由・具体エピソード", placeholder: "根拠となる経験や理由は？" },
-        { key: "p3", label: "③ まとめ・今後への活かし方", placeholder: "どう締めくくるか" },
-      ],
-      compose: (a) =>
-        `${a.p1 || "（結論）"}\n\n具体的には、${a.p2 || "（エピソード・理由）"}。\n\n${a.p3 || "この経験を今後も活かしていきたいです。"}`,
-      isCustom: true,
-    }));
-    return [...base, ...custom];
+    const stratMap = getStrategyStore()[companyId] || {};
+
+    const custom = getCustomQuestions(companyId).map((cq) => {
+      const ov = stratMap[cq.id] || {};
+      const prompts =
+        Array.isArray(cq.prompts) && cq.prompts.length
+          ? cq.prompts
+          : [
+              { key: "p1", label: "① 結論（一番伝えたいこと）", placeholder: "まず一言で答えるなら？" },
+              { key: "p2", label: "② 理由・具体エピソード", placeholder: "根拠となる経験や理由は？" },
+              { key: "p3", label: "③ まとめ・今後への活かし方", placeholder: "どう締めくくるか" },
+            ];
+      return {
+        id: cq.id,
+        category: cq.category || (cq.isAiGenerated ? "✨ AI企業独自" : "オリジナル"),
+        questionText: cq.question,
+        aimText: ov.aim || cq.aim || "自分で追加した想定質問です。結論→理由→具体例の順で整理しましょう。",
+        strategyText: ov.strategy || cq.strategy || "",
+        ngPointsText: ov.ngPoints || cq.ngPoints || "",
+        followUps: ov.followUps || cq.followUps || [],
+        exampleText:
+          ov.example ||
+          cq.example ||
+          "（結論）私は〇〇と考えています。（理由・具体例）なぜなら△△の経験があるからです。",
+        prompts,
+        compose: (a) => {
+          const vals = prompts.map((p) => (a[p.key] || "").trim()).filter(Boolean);
+          if (!vals.length) {
+            return `${a.p1 || "（結論）"}\n\n具体的には、${a.p2 || "（エピソード・理由）"}。\n\n${a.p3 || "この経験を今後も活かしていきたいです。"}`;
+          }
+          return vals.join("\n\n");
+        },
+        isCustom: true,
+        isAiGenerated: Boolean(cq.isAiGenerated),
+      };
+    });
+
+    const base = QUESTION_TEMPLATES.map((q) => {
+      const ov = stratMap[q.id] || {};
+      return {
+        ...q,
+        questionText: fillTpl(q.question, ctx),
+        aimText: ov.aim || fillTpl(q.aim, ctx),
+        strategyText: ov.strategy || "",
+        ngPointsText: ov.ngPoints || "",
+        followUps: ov.followUps || [],
+        exampleText: ov.example || fillTpl(q.example, ctx),
+        prompts: q.prompts.map((p) => ({ ...p, label: fillTpl(p.label, ctx) })),
+      };
+    });
+
+    const aiCustom = custom.filter((x) => x.isAiGenerated);
+    const manualCustom = custom.filter((x) => !x.isAiGenerated);
+    return [...aiCustom, ...base, ...manualCustom];
   }
 
   function getSavedEntry(companyId, questionId) {
@@ -329,9 +415,12 @@
     }
 
     const activeQ = questions.find((q) => q.id === ivState.selectedQuestionId) || questions[0];
+    const ctx = getCompanyContext(ivState.selectedCompanyId);
     const saved = getSavedEntry(ivState.selectedCompanyId, activeQ.id);
     const storeForComp = getInterviewStore()[ivState.selectedCompanyId] || {};
     const savedCount = questions.filter((q) => (storeForComp[q.id]?.draft || "").trim().length > 0).length;
+    const aiQuestionCount = questions.filter((q) => q.isAiGenerated).length;
+    const companyTipsObj = getCompanyTipsStore()[ivState.selectedCompanyId];
 
     const companyOptions = [
       `<option value="__common__" ${ivState.selectedCompanyId === "__common__" ? "selected" : ""}>🌐 全社共通ベース（自己PR・ガクチカ等）</option>`,
@@ -346,10 +435,10 @@
         const hasDraft = Boolean((storeForComp[q.id]?.draft || "").trim());
         const isActive = q.id === activeQ.id;
         return `
-          <button type="button" class="iv-q-btn ${isActive ? "active" : ""} ${hasDraft ? "has-draft" : ""}" data-iv-qid="${escapeHtml(q.id)}">
-            <span class="iv-q-status">${hasDraft ? "✅" : "○"}</span>
+          <button type="button" class="iv-q-btn ${isActive ? "active" : ""} ${hasDraft ? "has-draft" : ""} ${q.isAiGenerated ? "iv-q-ai" : ""}" data-iv-qid="${escapeHtml(q.id)}">
+            <span class="iv-q-status">${hasDraft ? "✅" : q.isAiGenerated ? "✨" : "○"}</span>
             <span class="iv-q-text">
-              <small class="iv-q-cat">${escapeHtml(q.category)}</small>
+              <small class="iv-q-cat ${q.isAiGenerated ? "ai-cat" : ""}">${escapeHtml(q.category)}</small>
               <span>${escapeHtml(q.questionText)}</span>
             </span>
           </button>
@@ -367,6 +456,53 @@
     `
       )
       .join("");
+
+    const followUpsHtml = (activeQ.followUps || [])
+      .map(
+        (fq) => `
+        <li class="iv-followup-item">
+          <span>${escapeHtml(fq)}</span>
+          <button type="button" class="mini-btn" data-iv-add-followup="${escapeHtml(fq)}" title="この深掘り質問を想定質問リストに追加">＋ リストに追加</button>
+        </li>
+      `
+      )
+      .join("");
+
+    const strategyBoxHtml =
+      activeQ.strategyText || activeQ.ngPointsText || followUpsHtml
+        ? `
+          <div class="iv-strategy-box">
+            <div class="iv-strategy-head">
+              <strong>🧭 ${escapeHtml(ctx.isCommon ? "AI対策案・攻略ガイド" : `${ctx.company}向け AI対策案・攻略ガイド`)}</strong>
+              <button type="button" class="mini-btn" id="ivAiStrategyBtn" ${ivState.isGeneratingStrategy ? "disabled" : ""}>
+                ${ivState.isGeneratingStrategy ? "🤖 生成中…" : "↻ 対策案を再生成"}
+              </button>
+            </div>
+            ${
+              activeQ.strategyText
+                ? `<div class="iv-strategy-sec"><strong>💡 高評価を取る対策案・回答のコツ</strong><p>${escapeHtml(activeQ.strategyText).replace(/\n/g, "<br/>")}</p></div>`
+                : ""
+            }
+            ${
+              activeQ.ngPointsText
+                ? `<div class="iv-strategy-sec iv-ng-sec"><strong>⚠️ 避けたいNG回答・注意点</strong><p>${escapeHtml(activeQ.ngPointsText).replace(/\n/g, "<br/>")}</p></div>`
+                : ""
+            }
+            ${
+              followUpsHtml
+                ? `<div class="iv-strategy-sec"><strong>🔁 次に飛んでくる想定深掘り質問</strong><ul class="iv-followup-list">${followUpsHtml}</ul></div>`
+                : ""
+            }
+          </div>
+        `
+        : `
+          <div class="iv-strategy-empty">
+            <span>💡 <strong>${escapeHtml(ctx.company)}</strong>に特化した対策案・NG回答・想定深掘り質問・参考例文をAIで作成できます</span>
+            <button type="button" class="btn btn-small" id="ivAiStrategyBtn" ${ivState.isGeneratingStrategy ? "disabled" : ""}>
+              ${ivState.isGeneratingStrategy ? "🤖 AI対策案を生成中…" : "✨ この質問のAI対策案を出す"}
+            </button>
+          </div>
+        `;
 
     const savedSummaryHtml = questions
       .filter((q) => (storeForComp[q.id]?.draft || "").trim())
@@ -389,24 +525,75 @@
       .join("");
 
     root.innerHTML = `
-      <div class="hub-panel" style="margin-bottom: 16px;">
+      <div class="hub-panel" style="margin-bottom: 14px;">
         <div class="job-toolbar-row">
           <div class="hub-form-row" style="flex:1;">
             <label for="ivCompanySelect" style="font-weight:800; font-size:0.9rem;">対象企業:</label>
             <select id="ivCompanySelect" class="archive-select" style="min-width: 240px;">${companyOptions}</select>
             <span class="meta-chip">回答案 作成済み: ${savedCount} / ${questions.length}問</span>
+            ${aiQuestionCount ? `<span class="meta-chip ai-chip">✨ AI独自質問: ${aiQuestionCount}問</span>` : ""}
           </div>
           <form id="ivAddCustomQForm" class="hub-form-row">
-            <input id="ivCustomQInput" type="text" class="hub-input" placeholder="＋ 独自の想定質問を追加…" />
+            <input id="ivCustomQInput" type="text" class="hub-input" placeholder="＋ 独自の想定質問を手動追加…" />
             <button type="submit" class="btn btn-small">質問追加</button>
           </form>
         </div>
       </div>
 
+      <!-- AI Company-Specific Interview Questions & Strategy Generator -->
+      <div class="hub-panel iv-ai-gen-panel" style="margin-bottom: 16px;">
+        <div class="iv-ai-gen-head">
+          <div>
+            <h3 class="hub-panel-title" style="margin:0;">✨ AI 企業独自の想定質問＆対策案ジェネレーター</h3>
+            <p class="eng-subtext" style="margin:4px 0 0;">
+              ${
+                ctx.isCommon
+                  ? "上の「対象企業」から登録企業を選ぶと、その企業の事業・博士待遇・登録メモ・最新ニュースを踏まえた独自の鋭い想定質問と対策案をAIが5問自動作成します（全社共通でも博士技術職向け質問を生成できます）。"
+                  : `<strong>${escapeHtml(ctx.company)}</strong> の事業・登録メモ・自動リサーチ情報をもとに、他社にはない企業独自の想定質問・対策案・NG回答・深掘り質問・参考例文をAIが自動生成します。`
+              }
+            </p>
+          </div>
+          ${
+            aiQuestionCount
+              ? `<button type="button" class="mini-btn" id="ivClearAiQuestionsBtn">🧹 AI生成質問をクリア (${aiQuestionCount})</button>`
+              : ""
+          }
+        </div>
+        <div class="iv-ai-gen-controls">
+          <select id="ivAiStageSelect" class="archive-select">
+            <option value="balanced" ${ivState.aiStage === "balanced" ? "selected" : ""}>🎯 全選考バランス（事業・技術・博士・志望度）</option>
+            <option value="intern" ${ivState.aiStage === "intern" ? "selected" : ""}>🎓 インターン選考向け</option>
+            <option value="technical" ${ivState.aiStage === "technical" ? "selected" : ""}>🔬 一次・技術面接（研究深掘り重視）</option>
+            <option value="final" ${ivState.aiStage === "final" ? "selected" : ""}>🏁 最終・役員面接（他社比較・将来像重視）</option>
+          </select>
+          <input
+            id="ivAiFocusInput"
+            type="text"
+            class="hub-input"
+            value="${escapeHtml(ivState.aiFocusMemo)}"
+            placeholder="任意：自分の専門・アピール軸（例: パワエレ・DWPT・脱炭素・府中勤務希望など）"
+          />
+          <button type="button" class="btn btn-primary" id="ivAiGenerateQuestionsBtn" ${ivState.isGeneratingQuestions ? "disabled" : ""}>
+            ${
+              ivState.isGeneratingQuestions
+                ? "🤖 AIが企業独自の質問＆対策案を作成中…"
+                : aiQuestionCount
+                ? `✨ ${escapeHtml(ctx.isCommon ? "博士技術職" : ctx.company)}の独自質問をさらに5問追加`
+                : `✨ ${escapeHtml(ctx.isCommon ? "博士技術職" : ctx.company)}の独自質問＆対策案を5問生成`
+            }
+          </button>
+        </div>
+        ${
+          companyTipsObj?.tips
+            ? `<div class="iv-company-tips"><strong>🏆 ${escapeHtml(ctx.company)} 面接攻略の総括ポイント:</strong> ${escapeHtml(companyTipsObj.tips)}</div>`
+            : ""
+        }
+      </div>
+
       <div class="iv-layout">
         <!-- Left: Question List -->
         <aside class="hub-panel iv-sidebar">
-          <h3 class="hub-panel-title">📋 想定質問リスト（自動生成）</h3>
+          <h3 class="hub-panel-title">📋 想定質問リスト（${questions.length}問）</h3>
           <div class="iv-q-list">${qListHtml}</div>
         </aside>
 
@@ -414,7 +601,7 @@
         <section class="hub-panel iv-builder">
           <div class="eng-card-header">
             <div>
-              <span class="cat-badge">🎤 ${escapeHtml(activeQ.category)}</span>
+              <span class="cat-badge ${activeQ.isAiGenerated ? "ai-badge-accent" : ""}">🎤 ${escapeHtml(activeQ.category)}</span>
               <h3 class="iv-active-q">Q. ${escapeHtml(activeQ.questionText)}</h3>
             </div>
             ${
@@ -428,9 +615,14 @@
             <strong>🎯 面接官の狙い:</strong> ${escapeHtml(activeQ.aimText)}
           </div>
 
+          ${strategyBoxHtml}
+
           <details class="translation-details" open>
             <summary>📖 参考例文を見る（構成の参考に）</summary>
             <p class="iv-example-text">${escapeHtml(activeQ.exampleText).replace(/\n/g, "<br/>")}</p>
+            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+              <button type="button" class="mini-btn" id="ivCopyExampleToDraftBtn">📋 この例文をベースに下書きへコピー</button>
+            </div>
           </details>
 
           <div class="iv-step-block">
@@ -493,6 +685,8 @@
       if (e.target.id === "ivCompanySelect") {
         ivState.selectedCompanyId = e.target.value;
         renderInterviewTab();
+      } else if (e.target.id === "ivAiStageSelect") {
+        ivState.aiStage = e.target.value;
       }
     });
 
@@ -500,6 +694,8 @@
       if (e.target.id === "ivDraftTextarea") {
         const counter = document.getElementById("ivCharCount");
         if (counter) counter.textContent = estimateSpeechDuration(e.target.value);
+      } else if (e.target.id === "ivAiFocusInput") {
+        ivState.aiFocusMemo = e.target.value;
       }
     });
 
@@ -531,6 +727,182 @@
       if (qBtn) {
         ivState.selectedQuestionId = qBtn.dataset.ivQid;
         renderInterviewTab();
+        return;
+      }
+
+      if (e.target.closest("#ivAiGenerateQuestionsBtn")) {
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("無料の Gemini API キーを設定すると企業独自の想定質問＆対策案を生成できます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        if (ivState.isGeneratingQuestions) return;
+
+        const targetCompId = ivState.selectedCompanyId;
+        const ctx = getCompanyContext(targetCompId);
+        const existingQuestions = getQuestionsForCompany(targetCompId).map((q) => q.questionText);
+        const companyInfo = buildCompanyProfileText(ctx);
+        const focusEl = document.getElementById("ivAiFocusInput");
+        const stageEl = document.getElementById("ivAiStageSelect");
+        if (focusEl) ivState.aiFocusMemo = focusEl.value.trim();
+        if (stageEl) ivState.aiStage = stageEl.value;
+
+        ivState.isGeneratingQuestions = true;
+        renderInterviewTab();
+
+        window.DailyHubAI.generateCompanyInterviewQuestionsWithAI({
+          company: ctx.isCommon ? "志望企業（博士・技術職一般）" : ctx.company,
+          industry: ctx.industry,
+          role: ctx.role,
+          stage: ivState.aiStage,
+          companyInfo,
+          focusMemo: ivState.aiFocusMemo,
+          existingQuestions,
+          count: 5,
+        })
+          .then((res) => {
+            const ws = ivState.getWorkspace();
+            if (!ws.customInterviewQuestions) ws.customInterviewQuestions = {};
+            if (!ws.customInterviewQuestions[targetCompId]) {
+              ws.customInterviewQuestions[targetCompId] = [];
+            }
+            const stamp = Date.now().toString(36);
+            const added = res.questions.map((q, idx) => ({
+              id: `aiq-${stamp}-${idx}`,
+              isAiGenerated: true,
+              category: q.category || "✨ AI独自",
+              question: q.question,
+              aim: q.aim,
+              strategy: q.strategy,
+              ngPoints: q.ngPoints,
+              followUps: q.followUps,
+              example: q.example,
+              prompts: q.prompts,
+              createdAt: new Date().toISOString(),
+            }));
+            ws.customInterviewQuestions[targetCompId] = [
+              ...added,
+              ...ws.customInterviewQuestions[targetCompId],
+            ];
+            if (res.companyTips) {
+              const tipsStore = getCompanyTipsStore();
+              tipsStore[targetCompId] = {
+                tips: res.companyTips,
+                stage: ivState.aiStage,
+                generatedAt: new Date().toISOString(),
+              };
+            }
+            if (added.length && ivState.selectedCompanyId === targetCompId) {
+              ivState.selectedQuestionId = added[0].id;
+            }
+            ivState.saveWorkspace();
+            window.TrendPulseToast?.(
+              `✨ ${ctx.isCommon ? "博士技術職" : ctx.company}向けの独自想定質問＆対策案を${added.length}問生成しました！`
+            );
+          })
+          .catch((err) => {
+            window.TrendPulseToast?.(`AI生成エラー: ${err.message}`);
+          })
+          .finally(() => {
+            ivState.isGeneratingQuestions = false;
+            renderInterviewTab();
+          });
+        return;
+      }
+
+      if (e.target.closest("#ivClearAiQuestionsBtn")) {
+        const ws = ivState.getWorkspace();
+        const list = ws.customInterviewQuestions?.[ivState.selectedCompanyId] || [];
+        ws.customInterviewQuestions[ivState.selectedCompanyId] = list.filter((x) => !x.isAiGenerated);
+        const tipsStore = getCompanyTipsStore();
+        delete tipsStore[ivState.selectedCompanyId];
+        ivState.selectedQuestionId = "self_pr";
+        ivState.saveWorkspace();
+        renderInterviewTab();
+        window.TrendPulseToast?.("この企業のAI生成質問をクリアしました");
+        return;
+      }
+
+      if (e.target.closest("#ivAiStrategyBtn")) {
+        if (!window.DailyHubAI?.hasKey()) {
+          window.TrendPulseToast?.("無料の Gemini API キーを設定すると質問別のAI対策案を生成できます！");
+          window.DailyHubAI?.openSettingsModal();
+          return;
+        }
+        if (ivState.isGeneratingStrategy) return;
+        const targetCompId = ivState.selectedCompanyId;
+        const questions = getQuestionsForCompany(targetCompId);
+        const activeQ = questions.find((q) => q.id === ivState.selectedQuestionId);
+        if (!activeQ) return;
+        const ctx = getCompanyContext(targetCompId);
+        const companyInfo = buildCompanyProfileText(ctx);
+
+        ivState.isGeneratingStrategy = true;
+        renderInterviewTab();
+
+        window.DailyHubAI.generateInterviewStrategyWithAI({
+          company: ctx.isCommon ? "志望企業（博士・技術職）" : ctx.company,
+          industry: ctx.industry,
+          role: ctx.role,
+          question: activeQ.questionText,
+          companyInfo,
+          focusMemo: ivState.aiFocusMemo,
+        })
+          .then((strat) => {
+            const store = getStrategyStore();
+            if (!store[targetCompId]) store[targetCompId] = {};
+            store[targetCompId][activeQ.id] = {
+              ...strat,
+              updatedAt: new Date().toISOString(),
+            };
+            ivState.saveWorkspace();
+            window.TrendPulseToast?.("💡 この質問の企業別AI対策案を生成して保存しました！");
+          })
+          .catch((err) => {
+            window.TrendPulseToast?.(`AI対策案エラー: ${err.message}`);
+          })
+          .finally(() => {
+            ivState.isGeneratingStrategy = false;
+            renderInterviewTab();
+          });
+        return;
+      }
+
+      const addFollowBtn = e.target.closest("[data-iv-add-followup]");
+      if (addFollowBtn) {
+        const fqText = (addFollowBtn.dataset.ivAddFollowup || "").trim();
+        if (!fqText) return;
+        const ws = ivState.getWorkspace();
+        if (!ws.customInterviewQuestions) ws.customInterviewQuestions = {};
+        if (!ws.customInterviewQuestions[ivState.selectedCompanyId]) {
+          ws.customInterviewQuestions[ivState.selectedCompanyId] = [];
+        }
+        const newId = `aiq-fu-${Date.now().toString(36)}`;
+        ws.customInterviewQuestions[ivState.selectedCompanyId].unshift({
+          id: newId,
+          isAiGenerated: true,
+          category: "🔁 AI深掘り",
+          question: fqText,
+          aim: "前の回答への鋭い深掘り質問です。具体例・数値・自分の意思で一貫性を示しましょう。",
+        });
+        ivState.selectedQuestionId = newId;
+        ivState.saveWorkspace();
+        renderInterviewTab();
+        window.TrendPulseToast?.("🔁 深掘り質問を想定質問リストに追加しました（「✨ この質問のAI対策案を出す」も使えます）");
+        return;
+      }
+
+      if (e.target.closest("#ivCopyExampleToDraftBtn")) {
+        const questions = getQuestionsForCompany(ivState.selectedCompanyId);
+        const activeQ = questions.find((q) => q.id === ivState.selectedQuestionId);
+        const ta = document.getElementById("ivDraftTextarea");
+        if (activeQ && ta) {
+          ta.value = activeQ.exampleText;
+          const counter = document.getElementById("ivCharCount");
+          if (counter) counter.textContent = estimateSpeechDuration(activeQ.exampleText);
+          ta.focus();
+          window.TrendPulseToast?.("📋 参考例文を下書き欄へコピーしました（自分の経験に合わせて編集して保存してください）");
+        }
         return;
       }
 

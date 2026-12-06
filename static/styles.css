@@ -3257,3 +3257,149 @@ a {
 .citation-url:hover {
   text-decoration: underline;
 }
+
+/* ==================== AI COMPANY INTERVIEW QUESTIONS & STRATEGY ==================== */
+.iv-ai-gen-panel {
+  border: 1px solid color-mix(in srgb, #6366f1 35%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #6366f1 8%, var(--bg-card)),
+    color-mix(in srgb, #0ea5e9 5%, var(--bg-card))
+  );
+}
+
+.iv-ai-gen-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.iv-ai-gen-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.iv-ai-gen-controls .hub-input {
+  flex: 1 1 240px;
+}
+
+.iv-company-tips {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #6366f1 10%, var(--bg-card));
+  border-left: 3px solid #6366f1;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.meta-chip.ai-chip {
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+  border-color: rgba(99, 102, 241, 0.35);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .meta-chip.ai-chip {
+  color: #a5b4fc;
+}
+
+.iv-q-btn.iv-q-ai {
+  border-color: color-mix(in srgb, #6366f1 35%, var(--border));
+  background: color-mix(in srgb, #6366f1 5%, var(--bg));
+}
+
+.iv-q-cat.ai-cat {
+  color: #4f46e5;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .iv-q-cat.ai-cat {
+  color: #a5b4fc;
+}
+
+.cat-badge.ai-badge-accent {
+  background: rgba(99, 102, 241, 0.15);
+  color: #4f46e5;
+}
+
+[data-theme="dark"] .cat-badge.ai-badge-accent {
+  color: #c7d2fe;
+}
+
+.iv-strategy-box {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, #6366f1 30%, var(--border));
+  background: color-mix(in srgb, #6366f1 5%, var(--bg-subtle));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.iv-strategy-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.iv-strategy-sec {
+  font-size: 0.87rem;
+  line-height: 1.65;
+}
+
+.iv-strategy-sec strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.83rem;
+}
+
+.iv-strategy-sec p {
+  margin: 0;
+}
+
+.iv-ng-sec {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #ef4444 7%, var(--bg-card));
+  border-left: 3px solid #ef4444;
+}
+
+.iv-followup-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.iv-followup-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.iv-strategy-empty {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed color-mix(in srgb, #6366f1 40%, var(--border));
+  background: color-mix(in srgb, #6366f1 4%, var(--bg-subtle));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
