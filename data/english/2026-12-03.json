@@ -1,0 +1,188 @@
+{
+  "edition_date": "2026-12-03",
+  "updated_at": "2026-12-10T01:45:18.706826+09:00",
+  "lesson_slug": "meeting-opinions",
+  "theme_ja": "会議で丁寧に意見を伝え・質問する英語",
+  "theme_en": "Sharing Opinions & Asking Questions in Meetings",
+  "level": "B1 / ビジネスコミュニケーション",
+  "planned_review_date": "2026-12-10",
+  "reading": {
+    "title": "Speaking Up Clearly in International Meetings",
+    "passage": "Joining an English meeting can feel intimidating when everyone speaks quickly. However, using short transition phrases makes it much easier to enter the conversation naturally. Starting with 'May I add a quick point?' signals respect while claiming your turn to speak. Clear structure matters far more than using complicated vocabulary.",
+    "translation_ja": "みんなが早口で話す英語の会議に参加するのは気後れすることがあります。しかし、短い切り出しフレーズを使えば、会話に自然に入るのがずっと簡単になります。「少し付け加えてもいいですか？」と切り出すことで、敬意を示しつつ発言の順番を得られます。難しい語彙を使うことよりも、分かりやすい構成のほうがはるかに重要です。",
+    "vocab": [
+      {
+        "word": "intimidating",
+        "phonetic": "/ɪnˈtɪmɪdeɪtɪŋ/",
+        "ja": "気後れさせる、威圧的な",
+        "example": "Speaking in front of a large crowd can be intimidating."
+      },
+      {
+        "word": "transition",
+        "phonetic": "/trænˈzɪʃn/",
+        "ja": "移行、つなぎ",
+        "example": "Good transition phrases keep listeners engaged."
+      },
+      {
+        "word": "signal",
+        "phonetic": "/ˈsɪɡnəl/",
+        "ja": "合図する、示す",
+        "example": "A brief pause signals that you finished your point."
+      },
+      {
+        "word": "complicated",
+        "phonetic": "/ˈkɑːmplɪkeɪtɪd/",
+        "ja": "複雑な",
+        "example": "Avoid complicated sentences during Q&A."
+      }
+    ],
+    "quiz": {
+      "question": "筆者が国際会議で最も重要だと述べていることは何ですか？",
+      "choices": [
+        "できるだけ難しい単語をたくさん使うこと",
+        "分かりやすい構成で話すこと",
+        "他の人より速く話すこと",
+        "質問が終わるまで一切発言しないこと"
+      ],
+      "answer_index": 1,
+      "explanation": "最後の文に 'Clear structure matters far more than using complicated vocabulary' とあります。"
+    }
+  },
+  "listening": [
+    {
+      "en": "May I jump in for a second? I have a quick question about the schedule.",
+      "ja": "少しよろしいですか？スケジュールについて簡単な質問があります。",
+      "hint": "jump in = 話に入る・口を挟む",
+      "choices": [
+        "スケジュールについて簡単な質問があるため発言を求めている",
+        "会議を今すぐ終了したいと伝えている",
+        "新しいメンバーを紹介しようとしている",
+        "資料の誤字を指摘している"
+      ],
+      "answer_index": 0,
+      "id": "2026-12-03-listen-1"
+    },
+    {
+      "en": "Just to make sure I understood correctly, we are launching next Friday, right?",
+      "ja": "念のため確認ですが、公開は来週の金曜日で合っていますよね？",
+      "hint": "Just to make sure = 念のため確認ですが",
+      "choices": [
+        "来週の金曜日に公開で合っているか確認している",
+        "今週の金曜日に締め切りを変更した",
+        "公開を中止することを提案している",
+        "金曜日は休みなので別の日を希望している"
+      ],
+      "answer_index": 0,
+      "id": "2026-12-03-listen-2"
+    }
+  ],
+  "speaking": [
+    {
+      "en": "From my perspective, this approach is both practical and cost-effective.",
+      "ja": "私の見解では、この手法は実用的かつコスト効率が高いです。",
+      "situation": "会議で自分の意見を述べるとき",
+      "tip": "'From my perspective' の後に軽く一拍置くと落ち着いた印象になります。",
+      "id": "2026-12-03-speak-1"
+    },
+    {
+      "en": "Could you elaborate a little more on that last point?",
+      "ja": "最後の点についてもう少し詳しく説明していただけますか？",
+      "situation": "相手の話を深掘りしたいとき",
+      "tip": "'elaborate' は「イラバレィト」のように第2音節に強勢を置きます。",
+      "id": "2026-12-03-speak-2"
+    }
+  ],
+  "news_reading_bonus": [],
+  "test_items": [
+    {
+      "id": "2026-12-03-read-1",
+      "date": "2026-12-03",
+      "skill": "reading",
+      "skill_label": "📖 読む",
+      "prompt": "筆者が国際会議で最も重要だと述べていることは何ですか？",
+      "context_en": "Speaking Up Clearly in International Meetings",
+      "choices": [
+        "できるだけ難しい単語をたくさん使うこと",
+        "分かりやすい構成で話すこと",
+        "他の人より速く話すこと",
+        "質問が終わるまで一切発言しないこと"
+      ],
+      "answer_index": 1,
+      "answer_text": "分かりやすい構成で話すこと",
+      "explanation": "最後の文に 'Clear structure matters far more than using complicated vocabulary' とあります。"
+    },
+    {
+      "id": "2026-12-03-read-2",
+      "date": "2026-12-03",
+      "skill": "reading",
+      "skill_label": "📖 語彙",
+      "prompt": "英単語「intimidating」の意味として正しいものは？",
+      "context_en": "Speaking in front of a large crowd can be intimidating.",
+      "choices": [
+        "気後れさせる、威圧的な",
+        "移行、つなぎ",
+        "合図する、示す",
+        "複雑な"
+      ],
+      "answer_index": 0,
+      "answer_text": "気後れさせる、威圧的な",
+      "explanation": "intimidating (/ɪnˈtɪmɪdeɪtɪŋ/) = 気後れさせる、威圧的な / 例文: Speaking in front of a large crowd can be intimidating."
+    },
+    {
+      "id": "2026-12-03-listen-1",
+      "date": "2026-12-03",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "May I jump in for a second? I have a quick question about the schedule.",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "スケジュールについて簡単な質問があるため発言を求めている",
+        "会議を今すぐ終了したいと伝えている",
+        "新しいメンバーを紹介しようとしている",
+        "資料の誤字を指摘している"
+      ],
+      "answer_index": 0,
+      "answer_text": "少しよろしいですか？スケジュールについて簡単な質問があります。",
+      "explanation": "英文: May I jump in for a second? I have a quick question about the schedule.（少しよろしいですか？スケジュールについて簡単な質問があります。）"
+    },
+    {
+      "id": "2026-12-03-listen-2",
+      "date": "2026-12-03",
+      "skill": "listening",
+      "skill_label": "🎧 聞く",
+      "audio_en": "Just to make sure I understood correctly, we are launching next Friday, right?",
+      "prompt": "音声を聞いて、内容に最も合う日本語を選んでください。",
+      "choices": [
+        "来週の金曜日に公開で合っているか確認している",
+        "今週の金曜日に締め切りを変更した",
+        "公開を中止することを提案している",
+        "金曜日は休みなので別の日を希望している"
+      ],
+      "answer_index": 0,
+      "answer_text": "念のため確認ですが、公開は来週の金曜日で合っていますよね？",
+      "explanation": "英文: Just to make sure I understood correctly, we are launching next Friday, right?（念のため確認ですが、公開は来週の金曜日で合っていますよね？）"
+    },
+    {
+      "id": "2026-12-03-speak-1",
+      "date": "2026-12-03",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「私の見解では、この手法は実用的かつコスト効率が高いです。」",
+      "target_en": "From my perspective, this approach is both practical and cost-effective.",
+      "answer_text": "From my perspective, this approach is both practical and cost-effective.",
+      "tip": "'From my perspective' の後に軽く一拍置くと落ち着いた印象になります。",
+      "explanation": "お手本: From my perspective, this approach is both practical and cost-effective.（場面: 会議で自分の意見を述べるとき）"
+    },
+    {
+      "id": "2026-12-03-speak-2",
+      "date": "2026-12-03",
+      "skill": "speaking",
+      "skill_label": "🗣️ 話す",
+      "prompt": "次の日本語を英語で声に出して言ってみましょう：「最後の点についてもう少し詳しく説明していただけますか？」",
+      "target_en": "Could you elaborate a little more on that last point?",
+      "answer_text": "Could you elaborate a little more on that last point?",
+      "tip": "'elaborate' は「イラバレィト」のように第2音節に強勢を置きます。",
+      "explanation": "お手本: Could you elaborate a little more on that last point?（場面: 相手の話を深掘りしたいとき）"
+    }
+  ]
+}
