@@ -1,8 +1,8 @@
 {
   "トヨタ自動車": {
     "company": "トヨタ自動車",
-    "fetched_at": "2026-12-10T01:45:23.152386+09:00",
-    "wiki_summary": "トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。豊田自動織機（本社:愛知県刈谷市）を源流とするトヨタグループの中核企業。ダイハツ工業の親会社であり、SUBARUの筆頭株主。通称はトヨタ、TMC。",
+    "fetched_at": "2026-12-11T01:40:18.176292+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "【文系】トップ３商社独占、【理系】トヨタが首位躍進 ２８年卒就職人気ランキング中間発表[Sponsored]",
@@ -29,16 +29,16 @@
         "published_at": "2026-08-21T16:00:00+09:00"
       },
       {
-        "title": "【マイナビ・日経】2027年卒大学生就職企業人気ランキング",
-        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1TN1BMeFlpVUJRdmhRc1RYZGFGZk9WQ3hmeE1WSUh0ZUFzQlY1aUYyLU1GSGNzY0xJc25yZENSdzNYQzluSmtqbUJJSTNIUnNuNmhBYWkwakh0ald1Zm9VaXJUSW1HbkZhZlE?oc=5",
-        "source": "マイナビキャリアリサーチLab",
-        "published_at": "2026-04-20T16:00:00+09:00"
-      },
-      {
         "title": "アルバルク東京で職業体験ができる！職業体験型インターンシップメンバー募集のご案内",
         "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFA2SlNoNF9RelNRVVd6dUx1ekJvUjNTWGJrMkl2U1dXQ3JjSVQtQ1RjQVpGNXRvTDlxZXVaZlVIcTZiaWR6cnQ5emlyaVpMMG9PUVMzSkpSUFBpYmc0QV9Bd05uaFlCNUVyLXFN?oc=5",
         "source": "アルバルク東京",
         "published_at": "2026-01-20T17:00:00+09:00"
+      },
+      {
+        "title": "企業体験実習",
+        "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9SMnNzZmNWY2dhY3NWaW1pR19ZLWlKRF93MDh4MlFxbl83cVBGRFY0MFcxdGZvUjNUVXNLMXhTUnFFU3pkamRuemNqT0dJakxzOGdwWFVaM0hxdGowV3VUaGhMdm9PRk5fSVpLUk5zQXpTcUU?oc=5",
+        "source": "埼玉県",
+        "published_at": "2024-12-05T17:00:00+09:00"
       }
     ],
     "selection": [
@@ -47,12 +47,6 @@
         "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE83ZlNqa1l6RmVvd2ppdjF2RWZ1ZnB2c29VQnZWWVdJNEJTWXB0TWQ2Yi16UE5TRTIydGhndjNmbUYzcUZCNlVVcU5EU2Y?oc=5",
         "source": "ダイヤモンド・オンライン",
         "published_at": "2026-05-29T16:00:00+09:00"
-      },
-      {
-        "title": "トヨタ自動車が「エシカル就活」を導入、同社の哲学に共感した学生に出会うため—アレスグッド",
-        "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE85OWVUZDhOSjNIR01QenJuampYTkI4aVZqeXR1ODg0Vld1TzFsLVNTd1dvVm9zTXNMejVOSzJUN01Ram1ELURobVNn?oc=5",
-        "source": "HRzine",
-        "published_at": "2026-02-22T10:54:35+09:00"
       },
       {
         "title": "28卒の就職人気企業ランキング、文系1位は伊藤忠、理系1位は？（1/2 ページ）",
@@ -67,19 +61,37 @@
         "published_at": "2026-02-27T17:00:00+09:00"
       },
       {
+        "title": "【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
+        "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9hX0dxQ2p3V3hBYWJDeEpoOXJUQ1VIcE9jRHhrRDg4dkpPcnJINTc3SncwWFRLQ3g1YTBPUHROQ2VrN3JlbkRn?oc=5",
+        "source": "日本人材ニュースONLINE",
+        "published_at": "2026-04-27T16:00:00+09:00"
+      },
+      {
         "title": "トヨタ自動車、採用サイトで「成長を実感」82.3% ソフト・電池の技術職を前面に",
         "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1JbGpEQlk2SW10a29XOVdfanBOcjJlOFZDRXkydjNrdGp0eHFtOFNxZUx1YzFCY3FTOHp5Zk5NazRyYThxVkh0ZnRBS2xxNFlxU3pkd3AtNEtRdFpF?oc=5",
         "source": "株式会社電力シェアリング",
         "published_at": "2026-11-14T17:00:00+09:00"
       },
       {
-        "title": "【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
-        "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9hX0dxQ2p3V3hBYWJDeEpoOXJUQ1VIcE9jRHhrRDg4dkpPcnJINTc3SncwWFRLQ3g1YTBPUHROQ2VrN3JlbkRn?oc=5",
-        "source": "日本人材ニュースONLINE",
-        "published_at": "2026-04-27T16:00:00+09:00"
+        "title": "2位は「SCSKが27年新卒採用の一部選考を延期、『当初の計画を上回る応募』」20代以下の注目トップ10",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBGdW9RelZ6SVN1dkpuUU5fYlc3cUp3ajFiVjAwZkQ4c2ZFZHlhSk54RjVqNEQ0RS1oY0JiSjdoN09lS1ZJT0NYOVV6Y19GUkljZ0E3S20xRlJQYWk3VmN0SjFxeDNJWXFCSzlnMg?oc=5",
+        "source": "日経クロステック",
+        "published_at": "2026-04-23T16:00:00+09:00"
       }
     ],
     "news": [
+      {
+        "title": "（4）もうひとつの脱炭素 車のプラ部品に欧州新規則【中部企業研究・トヨタ紡織】：ニュース",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9RVG5Gbk4wbHpZZkdWbnFmZF9INTQxQXhMeUFOZFg5VTEtOHlMbmIxOE0wYUl5RnBTUnlkR0JEeUVoT3NTMldNTVMxNXBuMHBGXzZ4LVJza1BCN21rZ3A0?oc=5",
+        "source": "中日BIZナビ",
+        "published_at": "2026-12-10T11:03:25+09:00"
+      },
+      {
+        "title": "トヨタなど日本車7社の研究開発比率、2年連続低下、海外勢より見劣り［新聞ウォッチ］",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1vUVB3aWp1TTQ4ZXloMnVTR2tsc0ZGRDdoaGNWaktBQW81eFI2M0ZrWVRhV3EzUHRjTkd1N2tQaHJ1YUhnV2JVNEQ3SVNzSWZUWm5ubEVJRXhXSV94QURn?oc=5",
+        "source": "レスポンス（Response.jp）",
+        "published_at": "2026-12-10T07:54:12+09:00"
+      },
       {
         "title": "トヨタが春闘の労使協議を前倒し開催 危機感を共有、申し入れは2月 [愛知県] [春闘]",
         "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5FSEtHLTU0VWZDaUJGTGcyelFhdHRvUUlsbUtEUTUwMng2eGVNa1ZUY1h2RVdXZnRteE1pVjQ0SG1tdFMySmhvaGx1emo0Zld2U216S25hM2RQMXJJNlE5ajk2Ql9qWXc?oc=5",
@@ -103,18 +115,6 @@
         "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE84NnBhQTZnbXhUVWNwclE1ckxDWi1Gc1JUWDRlOE1NVWszSGZhZWRLZFR5amgxeWxXZ1hBUUZnVkRpWm5wQzZCVk9ENnRJTkd5RDZ1Z0p1Y3FlT2ZwclFIckxvOA?oc=5",
         "source": "時事ドットコム",
         "published_at": "2026-09-11T16:00:00+09:00"
-      },
-      {
-        "title": "第6部 自動車からモビリティへ（4）小さな車体 夢乗せて【脱炭素へ駆ける】：ニュース",
-        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE44SVBRWEtzdVN5SkRibTMzU19WSnctckQ5Um1pX09qM080VXMyd3FHNkdXQmNEcmNJN2RmWUg2UjJoN0dwR1Q1NHFiZ3c4OVF2XzRhR2tyNFNLSmZhakRFUDNUSEc?oc=5",
-        "source": "中日BIZナビ",
-        "published_at": "2026-10-08T17:35:48+09:00"
-      },
-      {
-        "title": "トヨタが新型FC路線バス「SORA」を発売、いすゞのBEVプラットフォームと融合：脱炭素",
-        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE82am43MEw2emFRRkE3Rl92OENCWlgwVmI5Z3Q5RHZkcDFCNHRrRUpMRUliMnhwRkVrVnB2RmdybEFmNml6R25xX3A2QXE3aG9ZNWNJaXdwQjRDMWRUSTRiTEg0TE9mQk8tTGthYUtnWQ?oc=5",
-        "source": "MONOist",
-        "published_at": "2026-10-05T16:00:00+09:00"
       }
     ],
     "links": {
@@ -124,19 +124,16 @@
       "salary_search": "https://www.google.com/search?q=%E3%83%88%E3%83%A8%E3%82%BF%E8%87%AA%E5%8B%95%E8%BB%8A+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "自動車・EVモビリティ",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 愛知県豊田市トヨタ町に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] トヨタ自動車株式会社 は、愛知県豊田市トヨタ町に本社を置く、日本最大手の自動車メーカー。 最近の動向: トヨタが春闘の労使協議を前倒し開催 危機感を共有、申し入れは2月 [愛知県] [春闘] / 自動車メーカーの給料ランキング【主要10社】トヨタが平均年収1000万円を突破、2位以下では明暗分かれ“逆転劇”も…意外な「賃上げ率トップ」の企業も大公開",
       "internDetail": "[自動取得] 【文系】トップ３商社独占、【理系】トヨタが首位躍進 ２８年卒就職人気ランキング中間発表[Sponsored] / 参加無料で子供が仕事体験！ 岡山の中小企業で電気自動車の整備や和菓子づくりまで！",
-      "mainDetail": "[自動取得] トヨタ・ホンダ・日産、3大自動車メーカー「採用大学」ランキング2025【全10位・完全版】 / トヨタ自動車が「エシカル就活」を導入、同社の哲学に共感した学生に出会うため—アレスグッド",
+      "mainDetail": "[自動取得] トヨタ・ホンダ・日産、3大自動車メーカー「採用大学」ランキング2025【全10位・完全版】 / 28卒の就職人気企業ランキング、文系1位は伊藤忠、理系1位は？（1/2 ページ）",
       "phdSalaryLevel": "[自動取得] 自動車メーカーの給料ランキング【主要10社】トヨタが平均年収1000万円を突破、2位以下では明暗分かれ“逆転劇”も…意外な「賃上げ率トップ」の企業も大公開 / トヨタの平均年収、初の1000万円超え 国内生産維持へ人材を確保",
-      "rdActualContent": "[自動取得] 関連技術トピック: 第6部 自動車からモビリティへ（4）小さな車体 夢乗せて【脱炭素へ駆ける】：ニュース / トヨタが新型FC路線バス「SORA」を発売、いすゞのBEVプラットフォームと融合：脱炭素"
+      "rdActualContent": "[自動取得] 関連技術トピック: （4）もうひとつの脱炭素 車のプラ部品に欧州新規則【中部企業研究・トヨタ紡織】：ニュース / トヨタなど日本車7社の研究開発比率、2年連続低下、海外勢より見劣り［新聞ウォッチ］"
     }
   },
   "三菱電機": {
     "company": "三菱電機",
-    "fetched_at": "2026-12-10T01:45:19.653165+09:00",
-    "wiki_summary": "三菱電機株式会社 は、東京都千代田区丸の内に本社を置く、日本の大手総合電機メーカーである。三菱グループの主要企業で構成される三菱金曜会および三菱広報委員会の会員企業である。",
+    "fetched_at": "2026-12-11T01:40:15.746987+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "採用メッセージ | 採用基本情報 | 新卒採用・インターンシップ | 採用情報 | 企業情報",
@@ -239,16 +236,16 @@
         "published_at": "2026-04-28T16:00:00+09:00"
       },
       {
-        "title": "〈識者に聞く〉車載関連で相次ぐ連携（下） 鴻海の出資は慎重で計算された一手か",
-        "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBab0NjNklzUGc1U1M3Skd6bHFHUmRQMmpCU0g2RWVpVm9IQXYtd2NDbFREWWJZZDl1dEc4NEVmT1NBTXJTU2UxRUJjaEp5dEtkeGc?oc=5",
-        "source": "日刊自動車新聞",
-        "published_at": "2026-12-07T01:30:55+09:00"
-      },
-      {
         "title": "三菱電機、パワー半導体「踊り場脱しつつある」 次世代は酸化ガリウム有望",
         "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9CdElZX0RJX1ZZdEU1bnB6VmJtbG1hajJySi0tTm1ia2M3SmdyYlNfbnhCdVBQYkVfbnl4aGFkYk04M1hYcjl4UGljQW1ZZ0Y1Wlg2UWNaR0JEZG9hR2phYnJCc3FEa3lyZmRVTQ?oc=5",
         "source": "日経クロステック",
         "published_at": "2026-11-26T17:00:00+09:00"
+      },
+      {
+        "title": "三菱電機の40代前半、課長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
+        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1haWZ3VTQ3OTBpNHFoMTdMV1p2YXZVVmVkWXNvVGFFNklDZnJ4MDdTTG03cXVwRWZJdGtuckkyczZPQ25WSjNqemVCYlc?oc=5",
+        "source": "ダイヤモンド・オンライン",
+        "published_at": "2026-09-30T16:00:00+09:00"
       }
     ],
     "links": {
@@ -258,18 +255,16 @@
       "salary_search": "https://www.google.com/search?q=%E4%B8%89%E8%8F%B1%E9%9B%BB%E6%A9%9F+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都千代田区丸の内に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 三菱電機株式会社 は、東京都千代田区丸の内に本社を置く、日本の大手総合電機メーカーである。 最近の動向: 三菱電機常務、ローム・東芝とのパワー半導体統合「開発や購買で相乗効果」 / 【パワー半導体4社】ローム・三菱電機が大勝ち…富士電機ら減益「明暗分けた3つの差」 ｜Seizo Trend",
       "internDetail": "[自動取得] 採用メッセージ | 採用基本情報 | 新卒採用・インターンシップ | 採用情報 | 企業情報 / 三菱地所「インターンシップを廃止します」 過熱する就活に一石",
       "mainDetail": "[自動取得] 三菱電機、新卒採用2割減 26年度計画750人（共同通信） / 三菱電機、26年度新卒採用18%減の2250人 中途は12%減の1850人",
+      "phdSalaryLevel": "[自動取得] 三菱電機の40代前半、課長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
       "rdActualContent": "[自動取得] 関連技術トピック: 三菱電機常務、ローム・東芝とのパワー半導体統合「開発や購買で相乗効果」 / 未来の“あたりまえ”をつくる 新技術への挑戦～光電融合技術。次世代データセンター、その先へ～"
     }
   },
   "デンソー": {
     "company": "デンソー",
-    "fetched_at": "2026-12-10T01:45:23.792305+09:00",
-    "wiki_summary": "株式会社デンソー は、愛知県刈谷市を本拠に置く、トヨタグループの自動車部品メーカーである。2009年以来、自動車部品業界では国内最大手である。日経平均株価およびTOPIX Large70、JPX日経インデックス400の構成銘柄の一つ。",
+    "fetched_at": "2026-12-11T01:40:18.754381+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "インターンシップ/仕事体験 ｜ 採用情報 ｜ 株式会社デンソーダイシン",
@@ -366,16 +361,16 @@
         "published_at": "2026-12-01T05:00:00+09:00"
       },
       {
-        "title": "デンソーという半導体メーカーが躍り出そうとしている！",
-        "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5rOVMxMjdkQUZIV1VDVjExeXBUblR6R19fcWJJRk9GeEZOU05fdTlEX2w1T1FvRl96M0xtRmtkWjFxVzhLcWtDUXBzUGNpQ01FOE04SU9Vd1loOFJzWEE?oc=5",
-        "source": "産業タイムズ社",
-        "published_at": "2026-04-10T16:00:00+09:00"
-      },
-      {
         "title": "新型「bZ4X」の走行距離が伸びた理由、デンソーの「世界初」と「世界最高」が貢献：人とくるまのテクノロジー展2026",
         "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1aX1VSOUJSbnQ5eW5yeVh3RHE3WXhjc1VUUThUdDFTU1d0UzBsNE5RZnlzM3NNdU55aF9vWmpZd2pVcWtreXg1c0tWUTk0em5WRlJ2MjU5TC1vcUJlNzUwX3ZjQXVMVXlLVDgzeDF1UQ?oc=5",
         "source": "MONOist",
         "published_at": "2026-05-28T16:00:00+09:00"
+      },
+      {
+        "title": "デンソーという半導体メーカーが躍り出そうとしている！",
+        "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5rOVMxMjdkQUZIV1VDVjExeXBUblR6R19fcWJJRk9GeEZOU05fdTlEX2w1T1FvRl96M0xtRmtkWjFxVzhLcWtDUXBzUGNpQ01FOE04SU9Vd1loOFJzWEE?oc=5",
+        "source": "産業タイムズ社",
+        "published_at": "2026-04-10T16:00:00+09:00"
       },
       {
         "title": "デンソーウェーブ「JASIS 2026」に出展 協働ロボットCOBOTTAで研究開発プロセスの自動化を推進 1枚目の写真・画像",
@@ -391,9 +386,6 @@
       "salary_search": "https://www.google.com/search?q=%E3%83%87%E3%83%B3%E3%82%BD%E3%83%BC+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "自動車・EVモビリティ",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 愛知県刈谷市を本拠に置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 株式会社デンソー は、愛知県刈谷市を本拠に置く、トヨタグループの自動車部品メーカーである。 最近の動向: デンソーとミライズテクノロジーズが開発、SiCパワー半導体が経済産業大臣賞を受賞…低損失・大電流対応・高信頼性を両立 / デンソー「ローム買収断念」で露呈した…パワー半導体“日本勢”が勝てない苦しい理由 ｜Seizo Trend",
       "internDetail": "[自動取得] インターンシップ/仕事体験 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 工機/設備機械設計 ｜ 社員の広場 ｜ 採用情報 ｜ 株式会社デンソーダイシン",
       "mainDetail": "[自動取得] 高卒採用 ｜ 採用情報 ｜ 株式会社デンソーダイシン / デンソーの60代前半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
       "phdSalaryLevel": "[自動取得] デンソーの60代前半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報 / 【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
@@ -402,9 +394,46 @@
   },
   "日立製作所": {
     "company": "日立製作所",
-    "fetched_at": "2026-12-10T01:45:21.790282+09:00",
-    "wiki_summary": "株式会社日立製作所 は、東京都千代田区丸の内に本社を置く、日本最大の総合電機メーカー。同社を持株会社として、企業集団の日立グループを構成する。",
-    "intern": [],
+    "fetched_at": "2026-12-11T01:40:17.264316+09:00",
+    "wiki_summary": "",
+    "intern": [
+      {
+        "title": "日立、博士課程の学生対象の“ジョブ型インターンシップ”開始 その狙いとは：日立",
+        "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOWldpLTVicFlWVERMXzI5MndFclNnMjFXdktWZ19Na2JRRkZwU0RWbDluQUxOLW5ETFI1YWd5M2VhaFctN2JnZjlDMF81NEp2enZqMmZSb2tGVHo3NWw4bEhaUjJjS3BfTnJKeklGRFBONm1rZVZ4eUxIN3VCRGs3cnhnQWcyZw?oc=5",
+        "source": "Hitachi Global",
+        "published_at": "2023-03-13T16:00:00+09:00"
+      },
+      {
+        "title": "NECは参加者倍増・日立は倍率40倍、IT大手のインターンシップは数百人規模へ",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1nbVpiNFJwbmRiTGtfNUhQNFNLV05qMjRrTTlVUE5vTW1nOWMyOHJrYlRxaXI1NXVkWmlGSS1NcG83bkM3X2ltVGVmcTcyTjVselFaanlMTWs2SVQ1c2FQR01OcmI2ak13dV81eQ?oc=5",
+        "source": "日経クロステック",
+        "published_at": "2024-01-31T17:00:00+09:00"
+      },
+      {
+        "title": "日立製作所、採用の95％をジョブ型雇用…インターンシップ段階で高度スキル要求",
+        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBsM0hJYnVxOUhkbm5KWXh6WHlZRzgzb25EbnEtWXZ5emZULU41YmJVYm5ubGVHQVBMS2lDRzktSFZKRGdEeUdpa0V0cUl5Y0hTVUtjdmpvVUQ4NzQ?oc=5",
+        "source": "ビジネスジャーナル",
+        "published_at": "2023-07-31T16:00:00+09:00"
+      },
+      {
+        "title": "日立で進む「脱・配属ガチャ」。インターンにもジョブ型を拡大、400コース用意する背景",
+        "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9CWWZWSkxXSUtUb3Blai1vSEk2elJ2dTgtUk5waW1RMGF1UWt5ZVhMZ3pka2JvSmdIdGlLdURtNkJBWmpMSUx0a2x1OVotTWQzQ3lnaVFXMEt4QQ?oc=5",
+        "source": "Business Insider Japan",
+        "published_at": "2023-07-24T16:00:00+09:00"
+      },
+      {
+        "title": "「適所適財」のジョブ型人財マネジメントはビジネスをドライブさせるため【人事のホンネ】",
+        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBnWkV6ZFM4LUJoOWhUXzJ2Y3dKdXlLVmFhamEyNFhTWXhJZy1lb3Y3TklqZG9CVHFrbGRpNmtac3VjaEJNVEJvM2NpYTdjXzdnTF9iSmtPTF9LbVlHVkIzeVQwc2NmMFZ0MVE?oc=5",
+        "source": "就活ニュースペーパーｂｙ朝日新聞",
+        "published_at": "2024-09-27T16:00:00+09:00"
+      },
+      {
+        "title": "事業領域と組織体制：日立",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZLXlCcmY2T1hDYlVGNVdjcmZWeGQtZ0RWUmFtLVlJQi1LeTdtVTlQcHF0QTNIUTlTX3l5ajFqTkhlLWdKdTJuSW9RMWpRVkV3YUx5OXFZM3Z0V05mVFRMd3ZpaktqTUs2c09IVw?oc=5",
+        "source": "Hitachi Global",
+        "published_at": "2026-02-24T13:48:33+09:00"
+      }
+    ],
     "selection": [
       {
         "title": "日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学",
@@ -445,10 +474,10 @@
     ],
     "news": [
       {
-        "title": "内閣府「戦略的イノベーション創造プログラム(SIP)第3期課題」の「サーキュラーエコノミーシステムの構築」において、AI技術の研究開発を推進：日立",
-        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9jTUxUV3dKcHIyU0I5NTU5cnA3WkhuVVo2SHkxMFVmeE1vVXFqX09qbUM3dXJlUDNidUJfMEVGT0xROWk1ZVN1ZzhVd2hEeTR2dUE2aDhSdEoyRWVoQlJHOFpPMXFxR1RJZlE?oc=5",
+        "title": "調和の丘：研究開発：日立",
+        "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9oMGJ0U00teVZCVW9BZnpRREp1TDJ1Q0V0QTdkam1fS0xrTHhWWXoxTkRtbk9CU2VZbEtkbVZhMEtCSlNja2RBWTdhTi1neU1qY181YmVQWXBLZVFHcmtvbC1BM3ptdw?oc=5",
         "source": "Hitachi Global",
-        "published_at": "2026-09-24T14:00:18+09:00"
+        "published_at": "2026-07-31T00:35:37+09:00"
       },
       {
         "title": "日立が研究開発イベントを開催、AIネイティブ時代の社会インフラを支える「IWIM」やフロンティア領域の技術を紹介",
@@ -463,6 +492,12 @@
         "published_at": "2026-06-15T16:00:00+09:00"
       },
       {
+        "title": "「総合的な人財への投資」を通じた企業価値向上の好循環に向けた、2026春季交渉回答について：日立",
+        "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1BSS0zRTRyYmJpX0FJUi1DeGktbTRMdnhJWkhhTUxOSV9IX1hkWmdKSmRmVUFpcGRMRWNoTVBSdjZJOUZCUTFJbmVwRDFzX1l4YWowT1pSUlhDTzJnM01SQUd6UGZEd0pNME5V?oc=5",
+        "source": "Hitachi Global",
+        "published_at": "2026-03-18T16:00:00+09:00"
+      },
+      {
         "title": "日立製作所の50代後半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
         "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE5wQS1LeGNFaWMxTzN2R3d5em92MmhON2VmUmpoRTd6QWJrQlMtcHJ1YWxsYU1seS1RUkNFd1l0elBSbU9XSVFDV2F4N1E?oc=5",
         "source": "ダイヤモンド・オンライン",
@@ -473,12 +508,6 @@
         "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1hWGpSOHdKTk0zVnpEd2hTYzgxcUxLcUNxYnF4d3E5M282VHl6X2lCQ1JFNUxWY2s5TWJITlJQQllvRHZyTlRPWUNNX3VuTnh0WVVyWWJ0RnpKUGJuVHktZEltVVJoeUM4Q05jR1Q5SQ?oc=5",
         "source": "MONOist",
         "published_at": "2026-08-27T16:00:00+09:00"
-      },
-      {
-        "title": "調和の丘：研究開発：日立",
-        "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9oMGJ0U00teVZCVW9BZnpRREp1TDJ1Q0V0QTdkam1fS0xrTHhWWXoxTkRtbk9CU2VZbEtkbVZhMEtCSlNja2RBWTdhTi1neU1qY181YmVQWXBLZVFHcmtvbC1BM3ptdw?oc=5",
-        "source": "Hitachi Global",
-        "published_at": "2026-07-31T00:35:37+09:00"
       }
     ],
     "links": {
@@ -488,18 +517,16 @@
       "salary_search": "https://www.google.com/search?q=%E6%97%A5%E7%AB%8B%E8%A3%BD%E4%BD%9C%E6%89%80+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都千代田区丸の内に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 株式会社日立製作所 は、東京都千代田区丸の内に本社を置く、日本最大の総合電機メーカー。 最近の動向: 内閣府「戦略的イノベーション創造プログラム(SIP)第3期課題」の「サーキュラーエコノミーシステムの構築」において、AI技術の研究開発を推進：日立 / 日立が研究開発イベントを開催、AIネイティブ時代の社会インフラを支える「IWIM」やフロンティア領域の技術を紹介",
+      "internDetail": "[自動取得] 日立、博士課程の学生対象の“ジョブ型インターンシップ”開始 その狙いとは：日立 / NECは参加者倍増・日立は倍率40倍、IT大手のインターンシップは数百人規模へ",
       "mainDetail": "[自動取得] 日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学 / 事業領域と組織体制：日立",
       "phdSalaryLevel": "[自動取得] 日立製作所の50代後半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
-      "rdActualContent": "[自動取得] 関連技術トピック: 内閣府「戦略的イノベーション創造プログラム(SIP)第3期課題」の「サーキュラーエコノミーシステムの構築」において、AI技術の研究開発を推進：日立 / 日立が研究開発イベントを開催、AIネイティブ時代の社会インフラを支える「IWIM」やフロンティア領域の技術を紹介"
+      "rdActualContent": "[自動取得] 関連技術トピック: 調和の丘：研究開発：日立 / 日立が研究開発イベントを開催、AIネイティブ時代の社会インフラを支える「IWIM」やフロンティア領域の技術を紹介"
     }
   },
   "ソニーグループ": {
     "company": "ソニーグループ",
-    "fetched_at": "2026-12-10T01:45:24.335181+09:00",
-    "wiki_summary": "ソニーグループ株式会社 は、ソニー株式会社などを傘下に持つ持株会社。テクノロジーとエンターテインメントを中心として世界的に事業を展開する日本の多国籍コングロマリット企業である。東京都港区港南（品川駅前）のソニーシティに本社を置く。",
+    "fetched_at": "2026-12-11T01:40:21.367165+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "【就活応援企画】参加者に聞く「職場密着インターン」体験談記事まとめ | ソニーグループポータル",
@@ -590,28 +617,28 @@
         "published_at": "2026-02-27T17:00:00+09:00"
       },
       {
-        "title": "ソニーグループ主任級２万４０００円賃上げ…現行制度の金額ベースで最大の上げ幅",
-        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFAxYWNnVVFSenpSWXRfa2hBVmVYSS1CaXdMUWhpeUxKR3IweXdLb3haRzVSaVBueDJYRktqY2ZhdGV2cmVZS2hIcDdNWUVqbEVmOWNuNkJzekZvZmdWd3NFRGNpbEo?oc=5",
-        "source": "読売新聞",
-        "published_at": "2026-03-23T16:00:00+09:00"
-      },
-      {
-        "title": "｢初任給｣が\"高い\"企業ランキングTOP319社 ソニーグループは26位､三菱商事は8位――1位はどこか？",
-        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05U2NET0daQmNYcXpRdGZSNXRHUl9rVXBHUnJTOGpXajV3N19QX09YSWFvNGRSZ2d5eGpwTnpZWFdyMDM4ZlNtWFVhZjRlU1JORzNYU0pBTUc5SGllblUw?oc=5",
-        "source": "東洋経済オンライン",
-        "published_at": "2026-04-24T16:00:00+09:00"
-      },
-      {
         "title": "【ソニーのヒトってどんな人？Vol.9】理系から人事へ。正解のない世界で日々新しいことに挑戦し、可能性を広げる",
         "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOY3AyU1cxUWE0Y25qZC1HM3RiZDFFd1hsbWllQ1BXRFZtd21URW1fYkV1aFlzUkNmQmRkblptN1E2c29VREI2N3NoR1lnUTBrYW40aDZLY0xsa3I3dmpIekVuVXItNHdpM2xpcnJXMktEUnh5MlRUWmUtc3VTWjhteHlMWTZtM3NFelE?oc=5",
         "source": "Sony",
         "published_at": "2026-07-02T16:00:00+09:00"
       },
       {
+        "title": "ソニーグループ主任級２万４０００円賃上げ…現行制度の金額ベースで最大の上げ幅",
+        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFAxYWNnVVFSenpSWXRfa2hBVmVYSS1CaXdMUWhpeUxKR3IweXdLb3haRzVSaVBueDJYRktqY2ZhdGV2cmVZS2hIcDdNWUVqbEVmOWNuNkJzekZvZmdWd3NFRGNpbEo?oc=5",
+        "source": "読売新聞",
+        "published_at": "2026-03-23T16:00:00+09:00"
+      },
+      {
         "title": "ソニー・パナソニック・日立、電機メーカー3社「採用大学」ランキング2025【全10位・完全版】 | 親と子のための大学研究2026",
         "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5lejVLd3RhNXR3eDN5RllUcDhpTDZhXzBzNmM1VUpNNzBfcHcxd191RFUxMDlVQnFUb2JYVS1tSGpIYUM4N3pyNDZ0ZTN1TFVFdXdDY0tn?oc=5",
         "source": "ダイヤモンド・オンライン",
         "published_at": "2026-07-10T16:00:00+09:00"
+      },
+      {
+        "title": "｢初任給｣が\"高い\"企業ランキングTOP319社 ソニーグループは26位､三菱商事は8位――1位はどこか？",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05U2NET0daQmNYcXpRdGZSNXRHUl9rVXBHUnJTOGpXajV3N19QX09YSWFvNGRSZ2d5eGpwTnpZWFdyMDM4ZlNtWFVhZjRlU1JORzNYU0pBTUc5SGllblUw?oc=5",
+        "source": "東洋経済オンライン",
+        "published_at": "2026-04-24T16:00:00+09:00"
       }
     ],
     "links": {
@@ -621,8 +648,6 @@
       "salary_search": "https://www.google.com/search?q=%E3%82%BD%E3%83%8B%E3%83%BC%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都港区港南（品川駅前）のソニーシテ（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] ソニーグループ株式会社 は、ソニー株式会社などを傘下に持つ持株会社。 最近の動向: 「知らないから選べない」をなくしたい。ソニーグループ外の企業と手を組み実現した、理工系女性のためのキャリアセミナーに込めた思い。 / ソニー系、初任給引き上げ 4月から大卒42万5千円に（共同通信）",
       "internDetail": "[自動取得] 【就活応援企画】参加者に聞く「職場密着インターン」体験談記事まとめ | ソニーグループポータル / 【Discover Sony 新インターン生紹介】企画・取材・記事制作を通して、私がずっと大切にしてきた「言葉の力」を磨きたい。",
       "mainDetail": "[自動取得] 【ソニーのヒトってどんな人？Vol.9】理系から人事へ。正解のない世界で日々新しいことに挑戦し、可能性を広げる / ソニーで働く皆さんの個性豊かなファッション図鑑【2026 Spring】| 突撃スナップでオフィスコーデをご紹介！",
       "phdSalaryLevel": "[自動取得] ソニー系、初任給引き上げ 4月から大卒42万5千円に（共同通信） / ソニーグループ主任級２万４０００円賃上げ…現行制度の金額ベースで最大の上げ幅",
@@ -631,7 +656,7 @@
   },
   "パナソニック": {
     "company": "パナソニック",
-    "fetched_at": "2026-12-10T01:45:24.893300+09:00",
+    "fetched_at": "2026-12-11T01:40:21.904389+09:00",
     "wiki_summary": "パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。エアコンや洗濯機などの白物家電をはじめ、照明器具・配線器具、B2B向けの空調事業などの分野などに重点を置く、パナソニックグループの主要事業会社である。登記上の本店は大阪府門真市に、本社は東京都品川区西五反田のパナソニック目黒ビルにある。",
     "intern": [
       {
@@ -639,6 +664,12 @@
         "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9FUlpZQ0RlU2taYURKOV9lV0E1bXJjekE3YnE3dEhHM3ZHalloWVliSFEwUEM4M0h2Wm1NRTdoSWdsNW5xNV9vNWtHdlphVDQ1VktRQ0dZV1A5czZKUC1OWHBMalluVlpZWUFvVGZlcXRpV0pldG9kb1dn?oc=5",
         "source": "大阪ブルテオン",
         "published_at": "2026-09-11T16:00:00+09:00"
+      },
+      {
+        "title": "好きを起点に、本業×非常勤講師で活躍の場を広げるキャリア術",
+        "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQbzFlbWE3N01YZHhSTC1TTkFmQ2l5dlBfUngwVGg5QmdveXhNVUl1TUkxSkwyR2wxRFF5VE5kTW5yOVY1Zk5pOC0yVXo5WW1tVnB4bFRGSU1aTWthMTJuQmcxNzgxeE4yTGxzR2hRRXBnb085SzUzRnNWOU1FQ3Y0cUNHTlJKVWxwV0E?oc=5",
+        "source": "パナソニック コネクト",
+        "published_at": "2026-07-09T18:21:06+09:00"
       },
       {
         "title": "第181回 11月時点で文理とも約7割が面接経験。27卒就活は「インターン経由」・「AI活用」が新常識に",
@@ -659,16 +690,10 @@
         "published_at": "2026-10-02T16:00:00+09:00"
       },
       {
-        "title": "興味のあることを深掘りすればヒントが見つかる。 「解像度」を高めながら歩むキャリア",
-        "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQOVUyUmpWSWtZcFJjUV9HU3pqWjFwS0FfazdvaEJkNXluT0xKWFVZQTFSZ1ZjVnNOS05ONkdaT2hQSDYyb0F4U3NLYXFtYlhJS0Zmb0l0UlJLOHZwRk1jWURkbG1sdnhmU1diQnZoa1RRSm8tZnNBalN6WU41VU9WMlB2LTRQVWZu?oc=5",
+        "title": "スキルを掛け合わせてオンリーワンに。 「苦手」を「得意」に変えて広がったキャリア",
+        "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNamhOYWZvQXV4eG1xZS14cDBsVmVYeTI1Z3ZZVkFxbGJOaEhObS1WMHFLWGtUbDdZZ3p4bklBUWJoUVNuQ0ctQ2RJOGxkdk05NWNUTUF2OEgtMmcwTGJSalBFREg1aVVCMFdIOGhkbEhJQmRmdHlGajRWYk9mbkhtdFh6cEVEUHFX?oc=5",
         "source": "パナソニック コネクト",
-        "published_at": "2026-01-08T13:10:58+09:00"
-      },
-      {
-        "title": "2026年度 第7回 1Dayプレミアムクリニック 開催のお知らせ | ニュース",
-        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9aYlRNMllCcE44OWZmaG13d3psVEp0b2VFdEhrTjFMX2h5SkdWMktkRFVyQkRyTG1wX09NVmdVVy1rYWRCdmJBSFJCcXZYNzRCTERTal9SdGlTVjRtREFndE9MbHhaSGc?oc=5",
-        "source": "大阪ブルテオン",
-        "published_at": "2026-10-26T16:00:00+09:00"
+        "published_at": "2026-03-11T19:31:23+09:00"
       }
     ],
     "selection": [
@@ -711,16 +736,16 @@
     ],
     "news": [
       {
+        "title": "パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ）",
+        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5yU2tYaURjT3BseWJod1YzVDgyOGJXUGhmaE9ZV2czODBmbG9zWTNGWFR6czY1ZEwwVTFoQjJrZWlQZnRHUENZekF0Wkx2b3NmNEUyMmRuMWZLNmxJZmRCNi15b1FfMHZmX0dvSHllNA?oc=5",
+        "source": "MONOist",
+        "published_at": "2026-11-24T17:00:00+09:00"
+      },
+      {
         "title": "縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス）",
         "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5TNHBVbU5mMmtEbDRHdTJJQlJIWUdqVWdhd0VmUjlscjI4WWFDTnhKeHMwaTBKWF9RS1EtOTlGSFcwaUxrNFpTTWpEWTQ1SnBfOVRlU3V3SW9oNXRkZGtic1VmdDNzNWRk?oc=5",
         "source": "マイナビニュース",
         "published_at": "2026-12-04T19:44:00+09:00"
-      },
-      {
-        "title": "パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ）",
-        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5yU2tYaURjT3BseWJod1YzVDgyOGJXUGhmaE9ZV2czODBmbG9zWTNGWFR6czY1ZEwwVTFoQjJrZWlQZnRHUENZekF0Wkx2b3NmNEUyMmRuMWZLNmxJZmRCNi15b1FfMHZmX0dvSHllNA?oc=5",
-        "source": "MONOist",
-        "published_at": "2026-11-24T09:00:00+09:00"
       },
       {
         "title": "【府中市】パナソニックエレクトリックワークスと八王子市が脱炭素協定を締結",
@@ -735,16 +760,16 @@
         "published_at": "2026-11-26T17:00:00+09:00"
       },
       {
-        "title": "New Insight | AIの命綱が「電池」？研究開発の最前線に初潜入",
-        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBkOUpYOW5UU2ZLRzNRLUVVQllud1ZYVHlGX2xnMVlxVy1zdmsxRm5LdjZmOVRqbzZkQzJCUy1tRk1PeUZuVEdMdDRwOFI?oc=5",
-        "source": "NewsPicks",
-        "published_at": "2026-12-08T11:50:31+09:00"
-      },
-      {
         "title": "パナソニック ホールディングス 研究開発拠点 Technology CUBE - 竹中のデザイン",
         "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9faTh1b1Fhb3RGYW1aUGlPdFY3d29ZUkVsM2VqZi0walpnQzY5UTRyM0dJai12UkN4N043UWhlZTk5OUpDVkdONFBRU2lSY3l6TE50bHN1RlpPSWIySF9JVnF6UkZkQ3M?oc=5",
         "source": "竹中工務店",
         "published_at": "2026-08-25T13:11:51+09:00"
+      },
+      {
+        "title": "New Insight | AIの命綱が「電池」？研究開発の最前線に初潜入",
+        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBkOUpYOW5UU2ZLRzNRLUVVQllud1ZYVHlGX2xnMVlxVy1zdmsxRm5LdjZmOVRqbzZkQzJCUy1tRk1PeUZuVEdMdDRwOFI?oc=5",
+        "source": "NewsPicks",
+        "published_at": "2026-12-08T11:50:31+09:00"
       }
     ],
     "links": {
@@ -756,16 +781,16 @@
     "suggested_fields": {
       "industry": "電機・パワーエレクトロニクス",
       "locationTransfer": "[自動取得] 本社・拠点目安: 大阪府門真市に（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。 最近の動向: 縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス） / パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ）",
-      "internDetail": "[自動取得] 2026年度 第5回 1Dayプレミアムクリニック ～スパイク特化型プログラム第2弾～ 開催のお知らせ / 第181回 11月時点で文理とも約7割が面接経験。27卒就活は「インターン経由」・「AI活用」が新常識に",
+      "businessGrowth": "[自動取得] パナソニック株式会社 は、パナソニックホールディングス傘下の日本の大手電機メーカー。 最近の動向: パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ） / 縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス）",
+      "internDetail": "[自動取得] 2026年度 第5回 1Dayプレミアムクリニック ～スパイク特化型プログラム第2弾～ 開催のお知らせ / 好きを起点に、本業×非常勤講師で活躍の場を広げるキャリア術",
       "mainDetail": "[自動取得] パナソニック×Parame登壇 新卒採用で生成AIをどこまで任せる？AIと人の役割分担を徹底解説【9/29 無料オンライン開催｜WORKS REVIEW】 / パナソニックHD、技術系の学校推薦廃止 27年度新卒採用は計1100人",
-      "rdActualContent": "[自動取得] 関連技術トピック: 縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス） / パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ）"
+      "rdActualContent": "[自動取得] 関連技術トピック: パナソニックHDが描くフィジカルAIの未来、研究開発と現場実装を両輪に：製造マネジメント ニュース（1/2 ページ） / 縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス）"
     }
   },
   "東芝": {
     "company": "東芝",
-    "fetched_at": "2026-12-10T01:45:18.937054+09:00",
-    "wiki_summary": "株式会社東芝 は、神奈川県川崎市幸区に本社を置く、エネルギーシステム、インフラシステム、電子機器、デジタルソリューションなどを主要事業とする日本の電機メーカーである。",
+    "fetched_at": "2026-12-11T01:40:15.163117+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "天城 力：社員インタビュー | 新卒採用",
@@ -862,22 +887,22 @@
         "published_at": "2026-10-01T16:00:00+09:00"
       },
       {
-        "title": "【パワー半導体4社】ローム・三菱電機が大勝ち…富士電機ら減益「明暗分けた3つの差」 ｜Seizo Trend",
-        "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1KNzhsUDdMVlY0SGh5YTYtOE5pYms2emM2WUdRaFRQVmNqRnNNcGNTTENyZmlUeEItRi1DdDYwRTAweHBhVjJWTDRieVROWVE?oc=5",
-        "source": "ビジネス+IT",
-        "published_at": "2026-11-28T17:00:00+09:00"
+        "title": "パワー半導体統合協議が難航 「夏めど」遅れ、持ち株会社軸に―ローム・東芝・三菱電機",
+        "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE93QVRRWURka3pLa0VQQnhxVDZhejZueGVGTDMzMjZLbWFFYXlMdW5hUTA1TTJ1OF92UWZSdURxbnBqd25YVEtONEFKTE15LVNraElxZElyT0Qza0lEdE1JVEMxcw?oc=5",
+        "source": "時事ドットコム",
+        "published_at": "2026-10-01T16:00:00+09:00"
       },
       {
         "title": "ローム・東芝・三菱電機のパワー半導体、経営統合は持ち株会社方式が軸に 年内にも枠組み発表か",
         "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1XSUZ3alhwRloxVjdnOVYxR3c3a3RHRnozeXFta2NWN29Sd2RkaUdjZWpRRVZhRlhrYWlKaTRibHctU3lveElKbk95b1RwY3FDTlE?oc=5",
         "source": "日刊自動車新聞",
-        "published_at": "2026-08-12T16:00:00+09:00"
+        "published_at": "2026-08-12T05:19:15+09:00"
       },
       {
-        "title": "研究開発トップに聞く（9）東芝・佐田豊上席常務執行役員最高技術責任者（CTO）",
-        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5BUUpFUTlRU25TRUFZTFlLeWh0SkU2WFlVRml4TGhwSHBUdmo4bUFDeUhrVWtKanBQcXFtZW9sa3A3amJBOXl1c3NxdlYxQzRpZjRhQWhyRkU?oc=5",
-        "source": "日刊工業新聞",
-        "published_at": "2026-11-19T17:00:00+09:00"
+        "title": "【パワー半導体4社】ローム・三菱電機が大勝ち…富士電機ら減益「明暗分けた3つの差」 ｜Seizo Trend",
+        "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1KNzhsUDdMVlY0SGh5YTYtOE5pYms2emM2WUdRaFRQVmNqRnNNcGNTTENyZmlUeEItRi1DdDYwRTAweHBhVjJWTDRieVROWVE?oc=5",
+        "source": "ビジネス+IT",
+        "published_at": "2026-11-28T17:00:00+09:00"
       }
     ],
     "links": {
@@ -887,19 +912,16 @@
       "salary_search": "https://www.google.com/search?q=%E6%9D%B1%E8%8A%9D+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 神奈川県川崎市幸区に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 株式会社東芝 は、神奈川県川崎市幸区に本社を置く、エネルギーシステム、インフラシステム、電子機器、デジタルソリューションなどを主要事業とする日本の電機メーカーである。 最近の動向: 三菱電機常務、ローム・東芝とのパワー半導体統合「開発や購買で相乗効果」 / 東芝の60代後半、課長級の年収は？【1万件の口コミ情報データ】",
       "internDetail": "[自動取得] 天城 力：社員インタビュー | 新卒採用 / デジタル人材育成：新卒採用 | デジタルソリューション：採用情報",
       "mainDetail": "[自動取得] 天城 力：社員インタビュー | 新卒採用 / 河合 菜々香：社員インタビュー | 新卒採用",
       "phdSalaryLevel": "[自動取得] 東芝の60代後半、課長級の年収は？【1万件の口コミ情報データ】",
-      "rdActualContent": "[自動取得] 関連技術トピック: 三菱電機常務、ローム・東芝とのパワー半導体統合「開発や購買で相乗効果」 / 研究開発トップに聞く（9）東芝・佐田豊上席常務執行役員最高技術責任者（CTO）"
+      "rdActualContent": "[自動取得] 関連技術トピック: 三菱電機常務、ローム・東芝とのパワー半導体統合「開発や購買で相乗効果」"
     }
   },
   "TMEIC": {
     "company": "TMEIC",
-    "fetched_at": "2026-12-10T01:45:20.228923+09:00",
-    "wiki_summary": "株式会社TMEIC は、東京都中央区に本社を置く日本の電機メーカー。",
+    "fetched_at": "2026-12-11T01:40:16.339383+09:00",
+    "wiki_summary": "",
     "intern": [],
     "selection": [],
     "news": [
@@ -947,17 +969,14 @@
       "salary_search": "https://www.google.com/search?q=TMEIC+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都中央区に本社を置く日本の電機メー（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 株式会社TMEIC は、東京都中央区に本社を置く日本の電機メーカー。 最近の動向: AI普及で新エネ市場が拡大、TMEICの東南アジア戦略 - 特集 - メガソーラービジネス plus / TMEIC、100億円超の研究開発投資を継続へ AI・DX製品と生産工程の革新を推進",
       "phdSalaryLevel": "[自動取得] TMEICの30代後半・技術主任級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
       "rdActualContent": "[自動取得] 関連技術トピック: AI普及で新エネ市場が拡大、TMEICの東南アジア戦略 - 特集 - メガソーラービジネス plus / TMEIC、100億円超の研究開発投資を継続へ AI・DX製品と生産工程の革新を推進"
     }
   },
   "富士電機": {
     "company": "富士電機",
-    "fetched_at": "2026-12-10T01:45:21.178053+09:00",
-    "wiki_summary": "富士電機株式会社 は、東京都品川区大崎に本社を置く、日本の電機メーカーである。古河機械金属（旧・古河鉱業）・古河電気工業・富士通とともに古河グループ（古河三水会）の中核企業（理事会社）である。重電5社（日立製作所・東芝・三菱電機・富士電機・明電舎）の一角。日経平均株価およびJPX日経インデックス400の構成銘柄の一つ。",
+    "fetched_at": "2026-12-11T01:40:16.742131+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "フュージョンエネルギーの実用化に向けて、Helical Fusionと富士電機が資本業務提携",
@@ -1010,6 +1029,12 @@
         "published_at": "2026-10-14T16:00:00+09:00"
       },
       {
+        "title": "富士電機、パワエレ人材の活躍領域が拡大 送配電と蓄電池制御を横断",
+        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE01eHRxSjB2QkI3MHJvT0pvNU9rdFc3NU5heUVrUEJaZHF2NkYwT2VQTTRBMHdCdnBuQkJ5bkxXc0wyOXpvSmRiWXpCeGY?oc=5",
+        "source": "株式会社電力シェアリング",
+        "published_at": "2026-07-31T16:00:00+09:00"
+      },
+      {
         "title": "経営ひと言／富士電機・近藤史郎社長「体質改善進める」",
         "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5lNkROaHA3Mmh3ellPMWZpb21hQTJ0Zm41TnBYNmJaZHgwNDF4d0ItaGNKU1g0NmlDX3Qtcm9pWnB0akpaVjBsamthLXlaS0FobnZVUDNNQXU?oc=5",
         "source": "日刊工業新聞",
@@ -1022,16 +1047,10 @@
         "published_at": "2026-03-06T17:00:00+09:00"
       },
       {
-        "title": "コカ･コーラ ボトラーズジャパン株式会社",
-        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JWTNqWUhWOWR1YjdPeFJqWDl2bTB4WndRMG9yZ3BJakhDc0xoQ0NvcE1qY0hVbVpxNTJQNC03YlNCV3Bjc2hfTGJPLUw3VHlacDRPSGpJbnBGUnc?oc=5",
-        "source": "コカ･コーラ ボトラーズジャパン株式会社",
-        "published_at": "2024-10-30T16:00:00+09:00"
-      },
-      {
-        "title": "野中郁次郎（6）富士電機入社 思いがけない同期の死 工場の勤労係、事件・事故に対応",
-        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9wVVFOUmRlSmp4ekRaYS1Kb2MxSUJGbFpFdmR0aEhoNFhIcHAxLUMyUkFDZ09oVmp6R1hfT19qMWJSTURtV1d6WTluUnRpbGZLVW44RnR2NVFXMUloa3lUTlZMSWR0RmpKVXdVUQ?oc=5",
+        "title": "富士電機が自販機レストラン 温かい食事調理、人手不足に対応",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9Rc1NoNkwwSm0zcVpLeE1VZ1NINUEtOVY0MXNEbzFSQ25CQXlzUzFxN0lISEt1ZXdYbmdnRF9MeFBFZVpMeDFVX2I2WFoxbUMtWElYRXdkczlTS3JUaDMtVkpfZjFQZXU3eHIxeQ?oc=5",
         "source": "日本経済新聞",
-        "published_at": "2019-09-06T16:00:00+09:00"
+        "published_at": "2026-02-16T17:00:00+09:00"
       }
     ],
     "news": [
@@ -1054,9 +1073,9 @@
         "published_at": "2026-05-26T16:00:00+09:00"
       },
       {
-        "title": "パワー半導体、DC関連の売上高比率2倍超…富士電機が需要取り込み強化（ニュースイッチ）",
-        "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5oYWNuckZEWTBGRDJfcFUtTnN5QnZvbVFHY20zVlJIMUNick9OWTVSLWlRSFpUNS1SSEhJR2M0YWhpdzlLS2N3NE9SeHdqSkVjUnRqcHVnS0tmWEdjSVMxVHAwNUVxNVZnMmU5bGx2ak9LWGVZUEVfem1lTjVPV1U?oc=5",
-        "source": "Yahoo!ニュース",
+        "title": "パワー半導体、DC関連の売上高比率2倍超…富士電機が需要取り込み強化",
+        "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTFBpT2xsM3JqSG11XzRDenpfQnFpMXRWMTNJeVh2WGhyQ1BCUklfQTYtUktQbXVHbXFZT3ZJX1FEX3lPZw?oc=5",
+        "source": "ニュースイッチ by 日刊工業新聞社",
         "published_at": "2026-10-16T16:00:00+09:00"
       },
       {
@@ -1079,9 +1098,6 @@
       "salary_search": "https://www.google.com/search?q=%E5%AF%8C%E5%A3%AB%E9%9B%BB%E6%A9%9F+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都品川区大崎に本社を置く（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 富士電機株式会社 は、東京都品川区大崎に本社を置く、日本の電機メーカーである。 最近の動向: 【パワー半導体4社】ローム・三菱電機が大勝ち…富士電機ら減益「明暗分けた3つの差」 ｜Seizo Trend / 富士電機、DC向け2倍 パワー半導体、第8世代に移行",
       "internDetail": "[自動取得] フュージョンエネルギーの実用化に向けて、Helical Fusionと富士電機が資本業務提携 / 中国で拘束の邦人は富士電機社員 レアアース輸出規制違反の疑いか",
       "mainDetail": "[自動取得] 富士電機の60代前半、課長級の年収は？【1万件の口コミ情報データ】 / モノづくり現場 生産革新・脱炭素社会への挑戦（1）富士電機機器制御 ロウ付け工程を蒸気レス化",
       "phdSalaryLevel": "[自動取得] 富士電機の60代前半、課長級の年収は？【1万件の口コミ情報データ】",
@@ -1090,8 +1106,8 @@
   },
   "明電舎": {
     "company": "明電舎",
-    "fetched_at": "2026-12-10T01:45:22.351392+09:00",
-    "wiki_summary": "株式会社明電舎 は、東京都品川区大崎に本社を置く電気機器メーカーであり、住友グループ広報委員会に参加する企業である。",
+    "fetched_at": "2026-12-11T01:40:17.766943+09:00",
+    "wiki_summary": "",
     "intern": [
       {
         "title": "インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動",
@@ -1128,6 +1144,12 @@
         "published_at": "2026-11-18T17:00:00+09:00"
       },
       {
+        "title": "明電舎・白鳥宗一常務執行役員「サステナブル調達で取引先を支援」",
+        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBkV0NaNE4tcGg0b1VFaVd5WTItSUZwWFlVcnZzY1BDWWRSLWwtOUpmRS01QWkySXlKRWVpUnRmOGdUODNubzJVclBGY2tBTVJOeTVYeXpWaTlUMXY4SC1qcmNycVhnY2pxaU45M045Wnk?oc=5",
+        "source": "日経BP",
+        "published_at": "2026-08-25T16:00:00+09:00"
+      },
+      {
         "title": "インタビュー/明電舎 研究開発本部課長・中川彰利氏 下水の関心 ゼロ→１に",
         "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBma2l2OTV5Ri1DemM2b2ZuSmZYcC1iUHIzM2VSdDVxUWZTZ1Q2M2dKRF92d2ZpVFoyaXBNV0FEd0hUdWJmc3ZUcTFLLXJRTmhiZ0x6VmRwTmg?oc=5",
         "source": "日刊工業新聞",
@@ -1150,12 +1172,6 @@
         "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5hUmNZTHUwRl9sZmN4d2V2eEhyYnpUZ0d5d2xBOTBRd1ZXOEJSQVBMRUpTVmkycHdKdUJzdXVQTDBDNHhDOW5iLXVRb0liaDNsZWNIblY0Tzdpc21vMXBwblI3UQ?oc=5",
         "source": "就職偏差値.com",
         "published_at": "2026-04-17T16:00:00+09:00"
-      },
-      {
-        "title": "日本初導入、ストラタシスの大型SLA 3Dプリンタ「Neo(R)800」",
-        "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5SMF9YbTRsSmotVEtCNk9jNmpTYXptVkNlc0hvRFcwMmNuM0hrMGlyZmdISEdzLWRxSTlMYjEzM2lvUEZadlJsYV9OTlV2S0kzNVVWVw?oc=5",
-        "source": "ASCII.jp",
-        "published_at": "2026-09-17T16:00:00+09:00"
       }
     ],
     "links": {
@@ -1165,9 +1181,6 @@
       "salary_search": "https://www.google.com/search?q=%E6%98%8E%E9%9B%BB%E8%88%8E+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "industry": "電機・パワーエレクトロニクス",
-      "locationTransfer": "[自動取得] 本社・拠点目安: 東京都品川区大崎に本社を置く電気機器メ（配属地・転勤有無は要確認）",
-      "businessGrowth": "[自動取得] 株式会社明電舎 は、東京都品川区大崎に本社を置く電気機器メーカーであり、住友グループ広報委員会に参加する企業である。 最近の動向: 極める／明電舎研究開発本部課長・中川彰利氏 下水への関心ゼロ→１に / インタビュー/明電舎 研究開発本部課長・中川彰利氏 下水の関心 ゼロ→１に",
       "internDetail": "[自動取得] インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動 / 先進技術を活用した体感型技術研修センター「Manabi-ya」開設：プロジェクト",
       "mainDetail": "[自動取得] インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動 / 設計の中核に外部エンジニアを――技術者の新しい働き方／明電舎：フォーラムエンジニアリング活用事例（1）",
       "phdSalaryLevel": "[自動取得] 【勝ち組？】明電舎の就職偏差値･難易度と平均年収の企業研究【激務？やばい？】",
