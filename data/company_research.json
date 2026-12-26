@@ -1,7 +1,7 @@
 {
   "トヨタ自動車": {
     "company": "トヨタ自動車",
-    "fetched_at": "2026-12-26T00:40:42.729810+09:00",
+    "fetched_at": "2026-12-27T00:31:57.542505+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -131,7 +131,7 @@
   },
   "三菱電機": {
     "company": "三菱電機",
-    "fetched_at": "2026-12-26T00:40:40.529158+09:00",
+    "fetched_at": "2026-12-27T00:31:54.983035+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -143,7 +143,7 @@
       {
         "title": "【4/21(火) 】2026年度 夏季データサイエンス 産学連携型キャリア教育プログラム（インターンシップ）説明会の開催",
         "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE0xSlBDSlZkeG5fWFRURmdMLVJ4V1lqQkhZQ3dod0g2SllvWlU2V0JiWHlMekEwTUJHTUJvTXpNX282cFFlMC1VUHdDbzlTVVFZcVE?oc=5",
-        "source": "早稲田大学",
+        "source": "Waseda University",
         "published_at": "2026-04-07T16:00:00+09:00"
       },
       {
@@ -179,16 +179,16 @@
         "published_at": "2026-03-10T16:00:00+09:00"
       },
       {
-        "title": "三菱電機 来年度の新卒採用2割減へ「AI活用で業務効率化」採用数を見直しも「年間を通してグローバルで獲得」",
-        "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBtWUloS2psR2dMc0hGeXQ2YVVPcnlPbGRVN3NfX2x4eVBuZVVrVXotSUJLblVycVM4STBiUUEwakw5TWhUSi05cm52Z3ZLQVBDTWtnMDNVNU1GOWlNVDRYMGlDWkJYY3lhOFB4M3NEVDlUQWpU?oc=5",
-        "source": "TBS NEWS DIG",
-        "published_at": "2026-03-10T16:00:00+09:00"
-      },
-      {
         "title": "クボタ「4割減」、三菱電機は「2割減」 新卒採用は今後減っていくのか？（1/2 ページ）",
         "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5oS1ZTYU9ZN0FmRFVCMDhkbWZiWGVhbFpPNUdwUXdCT0NhTWZEUVdfTVdQZVlPMzBIcmh3WDlva0dYbnhDM0s3cmVMVmkxRmY4Y1BXaEhuWkd4LXhGQ19lT3RlQ2FNUmVXbW5ORHZWblhfQQ?oc=5",
         "source": "ITmedia",
         "published_at": "2026-03-26T16:00:00+09:00"
+      },
+      {
+        "title": "三菱電機 来年度の新卒採用2割減へ「AI活用で業務効率化」採用数を見直しも「年間を通してグローバルで獲得」",
+        "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBtWUloS2psR2dMc0hGeXQ2YVVPcnlPbGRVN3NfX2x4eVBuZVVrVXotSUJLblVycVM4STBiUUEwakw5TWhUSi05cm52Z3ZLQVBDTWtnMDNVNU1GOWlNVDRYMGlDWkJYY3lhOFB4M3NEVDlUQWpU?oc=5",
+        "source": "TBS NEWS DIG",
+        "published_at": "2026-03-10T16:00:00+09:00"
       },
       {
         "title": "三菱電機、26年度新卒採用18%減の2250人 中途は12%減の1850人",
@@ -255,13 +255,13 @@
     },
     "suggested_fields": {
       "internDetail": "[自動取得] 採用メッセージ | 採用基本情報 | 新卒採用・インターンシップ | 採用情報 | 企業情報 / 【4/21(火) 】2026年度 夏季データサイエンス 産学連携型キャリア教育プログラム（インターンシップ）説明会の開催",
-      "mainDetail": "[自動取得] 三菱電機、新卒採用2割減 26年度計画750人（共同通信） / 三菱電機 来年度の新卒採用2割減へ「AI活用で業務効率化」採用数を見直しも「年間を通してグローバルで獲得」",
+      "mainDetail": "[自動取得] 三菱電機、新卒採用2割減 26年度計画750人（共同通信） / クボタ「4割減」、三菱電機は「2割減」 新卒採用は今後減っていくのか？（1/2 ページ）",
       "rdActualContent": "[自動取得] 関連技術トピック: パワー半導体「第5世代SiC-MOSFETチップ」のサンプル提供を開始 / 三菱電機のフィジカルAI研究開発をProx Industriesが技術支援 NVIDIAのOmniverseとIsaac Simを活用"
     }
   },
   "デンソー": {
     "company": "デンソー",
-    "fetched_at": "2026-12-26T00:40:43.184437+09:00",
+    "fetched_at": "2026-12-27T00:31:58.117454+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -341,16 +341,10 @@
     ],
     "news": [
       {
-        "title": "国内パワー半導体再編、27年に持ち越しか デンソーにも注目",
-        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5sUHBfZkwyZDhqUExIZDVDcFdvVlZhRnlRZG5lYllvQlliUDlsTVVGWkdxa29oZnVNRkhhR3F0a1lseVdNdXM5c21FS21xWDQybG15X3hkTmU0aHlQeVFoUXpBY2hHeEVVU1E?oc=5",
-        "source": "日経クロステック",
-        "published_at": "2026-12-17T05:00:00+09:00"
-      },
-      {
-        "title": "デンソーが中計「CORE 2030」に向け組織変更、ソフトウェア開発体制も刷新：製造マネジメントニュース",
-        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFAzVUdYYUpodXNPZUNfM0VmMFZMQ1dPaVBvMEVhTDV3ZWRLd1RIbDFINTZPaWZIRHFJOXNuUWswWWpsNzJYLU03ZlVzMWxiZHdpY2N1MkRFTE16RktXTEZjUGZNeE5hTkZGaXdOaU9hUQ?oc=5",
-        "source": "MONOist",
-        "published_at": "2026-12-07T17:00:00+09:00"
+        "title": "ロームの2026年を振り返る――パワー半導体再編の渦中 新たな成長軸築く",
+        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9NWHZqLXZSblFwTks0YnIwTFBINXpLNTVBUXhBcVQ2VnZJMnpmcjJ3anlXSzl5bUFScFhOZ1NsWDhTWkVQMGt3ajVMMWxhbDRldXFySXJhSzRWcEdWaWIwZW9kak5qa1U0cjZXNDFfRQ?oc=5",
+        "source": "EE Times Japan",
+        "published_at": "2026-12-25T11:00:00+09:00"
       },
       {
         "title": "未来へパワーアップ 第40回中日産業技術賞、受賞技術・製品の紹介",
@@ -371,6 +365,12 @@
         "published_at": "2026-12-09T17:00:00+09:00"
       },
       {
+        "title": "デンソーやNGK、初任給トヨタ超えで新卒獲得 採用ライバルはAI企業",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE0xZ3hPSnJNdUl4b3hYZV9YZjVWTjBtNzJ2bmROZzFjaUphRXFMeW0xVHVJTWJsdEluLVlHN2VBUS1aTXRJVkZUaUMwNlhRZWdnMFlicDBta1h6ajVMbXcxZlozNUVpSjQ2Zk5SQQ?oc=5",
+        "source": "日本経済新聞",
+        "published_at": "2026-10-31T16:00:00+09:00"
+      },
+      {
         "title": "デンソーという半導体メーカーが躍り出そうとしている！",
         "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5rOVMxMjdkQUZIV1VDVjExeXBUblR6R19fcWJJRk9GeEZOU05fdTlEX2w1T1FvRl96M0xtRmtkWjFxVzhLcWtDUXBzUGNpQ01FOE04SU9Vd1loOFJzWEE?oc=5",
         "source": "産業タイムズ社",
@@ -386,13 +386,13 @@
     "suggested_fields": {
       "internDetail": "[自動取得] インターンシップ/仕事体験 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 工機/設備機械設計 ｜ 社員の広場 ｜ 採用情報 ｜ 株式会社デンソーダイシン",
       "mainDetail": "[自動取得] 高卒採用 ｜ 採用情報 ｜ 株式会社デンソーダイシン / 東洋電装の約505億円買収とデンソーHUD事業譲受でHMI統合に挑む日本精機",
-      "phdSalaryLevel": "[自動取得] 【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少 / 自動車メーカー・部品メーカー19社の平均年収一覧【2026年】",
-      "rdActualContent": "[自動取得] 関連技術トピック: デンソーが中計「CORE 2030」に向け組織変更、ソフトウェア開発体制も刷新：製造マネジメントニュース / 未来へパワーアップ 第40回中日産業技術賞、受賞技術・製品の紹介"
+      "phdSalaryLevel": "[自動取得] デンソーやNGK、初任給トヨタ超えで新卒獲得 採用ライバルはAI企業 / 【2026年度 初任給】就職人気企業20社のうち16社が30万円以上、AIに代替される仕事の採用は減少",
+      "rdActualContent": "[自動取得] 関連技術トピック: 未来へパワーアップ 第40回中日産業技術賞、受賞技術・製品の紹介 / デンソーとミライズテクノロジーズが開発、SiCパワー半導体が経済産業大臣賞を受賞…低損失・大電流対応・高信頼性を両立"
     }
   },
   "日立製作所": {
     "company": "日立製作所",
-    "fetched_at": "2026-12-26T00:40:41.815817+09:00",
+    "fetched_at": "2026-12-27T00:31:56.463315+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -446,16 +446,16 @@
         "published_at": "2026-03-06T17:00:00+09:00"
       },
       {
-        "title": "日立の27年度採用計画、20%増の2000人に",
-        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBZNzNSQVU1QlcwcW5FU0Q3OUhWOE03eXFsYUc3T21ha1dFNHlJS2xtZ3BwdV9CTFlqYjNKNlI3YUFOTmJ4SFNWa1JSM01SeWxTN01pWkxkek9mWVFTYmdrTmJ3bTNyNDlXUW0taQ?oc=5",
-        "source": "日本経済新聞",
-        "published_at": "2026-03-02T17:00:00+09:00"
-      },
-      {
         "title": "事業領域と組織体制：日立",
         "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZLXlCcmY2T1hDYlVGNVdjcmZWeGQtZ0RWUmFtLVlJQi1LeTdtVTlQcHF0QTNIUTlTX3l5ajFqTkhlLWdKdTJuSW9RMWpRVkV3YUx5OXFZM3Z0V05mVFRMd3ZpaktqTUs2c09IVw?oc=5",
         "source": "Hitachi Global",
         "published_at": "2026-02-24T13:48:33+09:00"
+      },
+      {
+        "title": "日立の27年度採用計画、20%増の2000人に",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBZNzNSQVU1QlcwcW5FU0Q3OUhWOE03eXFsYUc3T21ha1dFNHlJS2xtZ3BwdV9CTFlqYjNKNlI3YUFOTmJ4SFNWa1JSM01SeWxTN01pWkxkek9mWVFTYmdrTmJ3bTNyNDlXUW0taQ?oc=5",
+        "source": "日本経済新聞",
+        "published_at": "2026-03-02T17:00:00+09:00"
       },
       {
         "title": "東南アジア地域、各拠点のハブとなり、金融システムを開発。：日立",
@@ -476,6 +476,12 @@
         "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8xb2NWbk9YcndRWUF1QVczWXNpZ0Y2LTZobGJqdHpLUHlOQ3E3SHpfaVNUTVZFd2drbi1uSkROZ0otZ0FRczhjZ3JoWFNDQWowTnQ0SmNCN2ZIM1dSdExXOVBBOU5Ec2RZWUE?oc=5",
         "source": "Hitachi Global",
         "published_at": "2026-12-24T15:05:44+09:00"
+      },
+      {
+        "title": "AIで次世代の太陽電池実用化と水素製造を加速：研究開発の最前線",
+        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1rdVQ0RVpjU2FWM3JGblJWVFZUeVNYdnNHQzF5eldhbmFobWJiRVV2Zk1XRVBVR1UtTXZoVE1sM0tHMGFRN2lRbjhPTm5PWFZQRkpyRU13MXJ1Ym54eGNSMWtETVZJRE5fMlZ6U0UtZw?oc=5",
+        "source": "MONOist",
+        "published_at": "2026-12-24T14:00:00+09:00"
       },
       {
         "title": "京都大学と日立、AIで材料研究から実用化までを加速する共同プロジェクトを開始",
@@ -500,12 +506,6 @@
         "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1BSS0zRTRyYmJpX0FJUi1DeGktbTRMdnhJWkhhTUxOSV9IX1hkWmdKSmRmVUFpcGRMRWNoTVBSdjZJOUZCUTFJbmVwRDFzX1l4YWowT1pSUlhDTzJnM01SQUd6UGZEd0pNME5V?oc=5",
         "source": "Hitachi Global",
         "published_at": "2026-03-18T16:00:00+09:00"
-      },
-      {
-        "title": "日立製作所、次代の研究開発は茨城の海と山から",
-        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9uVEZCbjVkemJWTkViTEVIMjhBX3AzeDRVM2lqeGZFY21zV3BPQmdYVXlPM3dOcnhlV2ZxVU1BNHR5X3duaHJ4cTlvZ0xfZHZYLXdVaTRSUzJIU2c3LXktM1BualRjM0g3NmVDMQ?oc=5",
-        "source": "日本経済新聞",
-        "published_at": "2026-06-15T16:00:00+09:00"
       }
     ],
     "links": {
@@ -518,12 +518,12 @@
       "internDetail": "[自動取得] 配属ガチャでハズレを無くす、ジョブ型インターンシップ：日立 / 未来のITエンジニアがここから誕生？！――有志社員による職業体験プログラムを実施：デジタル：日立",
       "mainDetail": "[自動取得] 対談 個を輝かせる人事 【第1回】HRテックが変えた、日立の新卒採用：デジタル：日立 / 日立製作所に内定！ジョブマッチング方式の選考で品質保証エンジニアとして採用 ｜明治大学",
       "phdSalaryLevel": "[自動取得] 日立製作所の50代後半、部長級の年収は？【1万件の口コミ情報データ】 | ダイヤモンド・口コミ情報",
-      "rdActualContent": "[自動取得] 関連技術トピック: 工場を悩ませる二大課題「人手不足」と「脱炭素」｜部門を超えた連携が製造現場の進化を生み出す / 京都大学と日立、AIで材料研究から実用化までを加速する共同プロジェクトを開始"
+      "rdActualContent": "[自動取得] 関連技術トピック: 工場を悩ませる二大課題「人手不足」と「脱炭素」｜部門を超えた連携が製造現場の進化を生み出す / AIで次世代の太陽電池実用化と水素製造を加速：研究開発の最前線"
     }
   },
   "ソニーグループ": {
     "company": "ソニーグループ",
-    "fetched_at": "2026-12-26T00:40:43.664461+09:00",
+    "fetched_at": "2026-12-27T00:31:58.629760+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -621,16 +621,16 @@
         "published_at": "2026-07-02T16:00:00+09:00"
       },
       {
-        "title": "【就活応援企画】ソニーで働く若手社員の1日密着！各拠点の雰囲気と働き方まとめ | ソニーグループポータル",
-        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1zdlRXVzQxVXQ1WE1rUFlKQXVRX0lhMDBVai13M0hqRmh5emZ5MVlmcEoyejl5VXZDRkpNbGVaQVdkSGJaVUI1anlkUDdETVVqaW1iTzYtM2ZaM0l0d1dtVmxWTHdXUmpUZE9hTVgyN1NGNVlqbUVuWg?oc=5",
-        "source": "Sony",
-        "published_at": "2026-10-01T10:36:23+09:00"
-      },
-      {
         "title": "【ソニーのヒトってどんな人？ Vol.11】 技術と人をつなぎ、「幸福の循環」を生み出したい。最先端メモリ開発と人材育成の二刀流で拓くキャリアの可能性 | ソニーグループポータル",
         "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5TREc2a2JpNG8yNHFjUlZqOEVmV2FQZW9ILTNDdEU4X2poVmhLaWtKaHR3c2tMcDNKeDZURjRTSTA1QTBNYW43WkFWNzJIdHIzM1gyQUQ1U29jYU5tMGhINTdUVDNvamZJTU5zb20wNV90MXVlZWdr?oc=5",
         "source": "Sony",
         "published_at": "2026-09-10T16:00:00+09:00"
+      },
+      {
+        "title": "【就活応援企画】ソニーで働く若手社員の1日密着！各拠点の雰囲気と働き方まとめ | ソニーグループポータル",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1zdlRXVzQxVXQ1WE1rUFlKQXVRX0lhMDBVai13M0hqRmh5emZ5MVlmcEoyejl5VXZDRkpNbGVaQVdkSGJaVUI1anlkUDdETVVqaW1iTzYtM2ZaM0l0d1dtVmxWTHdXUmpUZE9hTVgyN1NGNVlqbUVuWg?oc=5",
+        "source": "Sony",
+        "published_at": "2026-10-01T10:36:23+09:00"
       },
       {
         "title": "【ソニーのヒトってどんな人？ Vol.10】技術と人のストーリーを引き出し、届ける。組織の枠を超えて広げる、コミュニケーションの可能性 | ソニーグループポータル",
@@ -653,14 +653,20 @@
   },
   "パナソニック": {
     "company": "パナソニック",
-    "fetched_at": "2026-12-26T00:40:44.154669+09:00",
+    "fetched_at": "2026-12-27T00:31:59.194442+09:00",
     "wiki_summary": "",
     "intern": [
       {
-        "title": "2026年度 第8回 1Dayプレミアムクリニック 開催のお知らせ",
-        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8wbl9rSGtTNVZoVFBqVVJDQkV4eWRJQVpwMV9SeTNkVXBDYTV6Y0tBcmQ5dE92VFh1MjF0a3JGZndNNGdWbGZFb2ZPZGFDUF95U3Q2YjYtRE96b1NONU1wQ2g5NXpYaE0?oc=5",
+        "title": "2026年度 第5回 1Dayプレミアムクリニック ～スパイク特化型プログラム第2弾～ 開催のお知らせ",
+        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1hd2RfRENDd0k0MVhJVHQyLU5lM28yQmgyZUhwU2VoVUZ1bWdLZXU3WG0xcVpTV1Fucy1YRF9ZeURBZC1SMkJ2S1l1SHZDREJsZlBvajI1UE8?oc=5",
         "source": "大阪ブルテオン",
-        "published_at": "2026-12-04T17:00:00+09:00"
+        "published_at": "2026-12-24T01:15:42+09:00"
+      },
+      {
+        "title": "大阪ブルテオンアカデミー 1Dayプレミアムクリニックを実施しました",
+        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBpZkh0ZjdNRGdpZDMtZHdjMWRyRGZhaVVHaXpGM2V3a3lreWpuNHRGZUJKX0xBU2pBTWw5OFFRMGQwMXNjWk15TGY5SV92dFpVaHJxSFFtNHU?oc=5",
+        "source": "大阪ブルテオン",
+        "published_at": "2026-12-23T11:06:28+09:00"
       },
       {
         "title": "パナソニックがライスボウル進出",
@@ -685,53 +691,47 @@
         "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPQVZ1NVF1YUVVQWg2a3pjamtHYXZaR2lKWm9lemEyZzVhZmtSNzFEZE9KWUpISERUS2NoOEEzMDZtdVFWazB1TEoteGJxczIzLWFWc2MzX1Q1NTdSbG5GYzBKS0tUVldFb3V6TzRNYWdNeXBTN2t3MVYxSEE3cnBuUmVlNjlGd2xVVTdaMGZhTW5XTGpQQzV3Yg?oc=5",
         "source": "Business Insider Japan",
         "published_at": "2026-03-11T16:00:00+09:00"
-      },
-      {
-        "title": "2026年度 第7回 1Dayプレミアムクリニック 開催のお知らせ | ニュース",
-        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9aYlRNMllCcE44OWZmaG13d3psVEp0b2VFdEhrTjFMX2h5SkdWMktkRFVyQkRyTG1wX09NVmdVVy1rYWRCdmJBSFJCcXZYNzRCTERTal9SdGlTVjRtREFndE9MbHhaSGc?oc=5",
-        "source": "大阪ブルテオン",
-        "published_at": "2026-10-26T16:00:00+09:00"
       }
     ],
-    "selection": [],
-    "news": [
+    "selection": [
       {
-        "title": "パナソニックが描くフィジカルAIの未来—— モノづくり×AIで、ひと・現場の力を引き出し社会・産業を変えていく",
-        "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5xaE1Md3JWeWNDUmUzQjNMS2xLTHlpcm1HMG5TYmFKV0ZsZFZLdTlzaEk2UzNDVlc3Z19lNExvYm1GYTlDVEZNT1dXTnBVN3AtTTIyMEN3?oc=5",
-        "source": "Panasonic Newsroom Global",
-        "published_at": "2026-12-24T16:00:00+09:00"
-      },
-      {
-        "title": "パナソニックの50代前半、課長級の年収は？【1万件の口コミ情報データ】",
-        "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBBWmltUVR6U0VwWVZfX1Q1b3FEUUJjR0xOWGxhRGZZbE1YeWs5clB6bXJpak1mRmJ1TGlCcUZXeFVBSF8tZVhSTG1qZEg?oc=5",
-        "source": "ダイヤモンド・オンライン",
-        "published_at": "2026-12-08T17:00:00+09:00"
-      },
-      {
-        "title": "【クローズアップ】 パナソニックHD・榊原グループCAIOが語る新たなAI戦略――「AI・ロボティクス研究開発本部」を軸に3年で先端AI企業のイメージ定着へ",
-        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9zVnhWRE5ZWHp6cDY0XzlNTnFvMzBFTjlDOE1KUTdyYnY2c0lrZHR3a1dhRlVFaFBtcVNOalJLTzFwUlUwc3BvZ1BHVkE0ckptUHFKZUlobnBBQ3ZyanI0Z09Kd3l3aWNlaFFrVFZvMHlQMVRjQlE?oc=5",
-        "source": "クラウド Watch",
-        "published_at": "2026-12-01T17:00:00+09:00"
-      },
-      {
-        "title": "縦型GaNパワー半導体でEVの走行に成功、名大とパナソニックHDが50kVAインバータを開発 | TECH+（テックプラス）",
-        "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5TNHBVbU5mMmtEbDRHdTJJQlJIWUdqVWdhd0VmUjlscjI4WWFDTnhKeHMwaTBKWF9RS1EtOTlGSFcwaUxrNFpTTWpEWTQ1SnBfOVRlU3V3SW9oNXRkZGtic1VmdDNzNWRk?oc=5",
-        "source": "マイナビニュース",
-        "published_at": "2026-12-04T17:00:00+09:00"
-      },
-      {
-        "title": "パナソニックHD、現場起点でフィジカルAIの研究開発加速 ものづくりの進化を後押し",
-        "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBMOGpsOGtRSXJXM201U3d2bElPbkVpcWZoekRWV21rZ0tyRGdfRTVvbmFLX2RyWDRxc3k1clFlYWdEVEpVbUplNnhVLWJkMWF4QUE?oc=5",
+        "title": "パナソニックグループ、27年度新卒採用は1100人規模 技術系推薦を廃止し自由応募に一本化",
+        "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE0xbk5lSGs1UDc4UjBwZEp3VEFWbFVOczJpakFvZ0trNmlxek1uWWg5cnByZ0NSWV9jLXo1dXZQaDN0eVFTeGdIby04N3UySjlaTmc?oc=5",
         "source": "電波新聞デジタル",
-        "published_at": "2026-12-13T23:57:29+09:00"
+        "published_at": "2026-03-11T16:00:00+09:00"
       },
       {
-        "title": "八王子市とパナソニック エレクトリックワークス株式会社との「脱炭素社会の実現に向けた連携協定」を締結",
-        "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5GSlR1NnZVYVZuV2xYeUdEZGRfamdIV2M3U1J4elBibVJsSnRJRVZCRWJHTE8xQjZaaHJBY1gyN3hXb1JLaGNVV2ZxX2ozQkdjWHRueUgtYkpTYWVHd2cxVVB1RFdHMldqOFJv?oc=5",
-        "source": "PR TIMES",
-        "published_at": "2026-11-26T17:00:00+09:00"
+        "title": "パナソニックグループの2027年度新卒採用計画について | 人事情報 | 企業・経営 | プレスリリース",
+        "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9ZTDBrbDhPSllrOWp2SUY2ZExrSUQ0SGhZR01aeHZYZWNGN2R2QkowVDB4LWxtXzA2MkNqMTZxT3hINWdLeWpNdWswY1BHbldaVW9vQllXR0xVZw?oc=5",
+        "source": "Panasonic Newsroom Global",
+        "published_at": "2026-03-10T16:00:00+09:00"
+      },
+      {
+        "title": "パナソニック×Parame登壇 新卒採用で生成AIをどこまで任せる？AIと人の役割分担を徹底解説【9/29 無料オンライン開催｜WORKS REVIEW】",
+        "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4ybGJwN3dDYnlVMHphaWg5c1Brc0FTVU9sYjdMdzJJY2dHdDJzMGZOMXNOekEzUlNwelZ4NkpXS1hiZzg0VmJzYldrNU1vRWxGUnA1dHRYNWhmM01xR0lMOFVGaU1NVExWcExzY1FB?oc=5",
+        "source": "tv-tokyo.co.jp",
+        "published_at": "2026-09-24T16:00:00+09:00"
+      },
+      {
+        "title": "パナソニックHD、技術系の学校推薦廃止 27年度新卒採用は計1100人",
+        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE4tS1FRdVRyNXJQRUNoc19oMGJWamxLZ3hSWjdRc28yOWxXN2RTRng1ZTR3NlZZQ280WnpZdkZlQWlUNjlLUE11ODFWVFBHeUVDTGFsblN6VUpMVXBSTWxvZWhEdmdWbWsxaTg3QQ?oc=5",
+        "source": "日本経済新聞",
+        "published_at": "2026-03-10T16:00:00+09:00"
+      },
+      {
+        "title": "パナソニック、技術系新卒採用の「学校推薦」廃止へ 2027年度から自由応募に",
+        "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5iQUVad2xvN1QzRUdCai13a04yYXI1blFJSGdPZjFtMkYxWG1NNXdKT3AwanNIb1NQUWJreTlEN0xreEhkUFFBRnhIZ2drWjlDcjJhQ1Z1SC1lSG93cG1MczdFT2ZuekNE?oc=5",
+        "source": "マイナビニュース",
+        "published_at": "2026-03-11T16:00:00+09:00"
+      },
+      {
+        "title": "パナソニックにサントリーも“新卒採用減”企業が続出、就職氷河期再来か「入社5秒でマジ退社」な若者よりAI活用のリアル",
+        "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9VLXhyVUF6Q3RLOHAyQ1MtbDNRRU0zZTgybWFCbk5rVHpYX3B2UEt0NnZBZEdNQjhIU0dTdVVCTlRJZUlYbEVLckJIUnRoNG5wZUdIYkRPNUxzRmhB?oc=5",
+        "source": "週刊女性PRIME",
+        "published_at": "2026-04-30T16:00:00+09:00"
       }
     ],
+    "news": [],
     "links": {
       "official_recruit": "https://www.google.com/search?q=%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF+%E6%96%B0%E5%8D%92%E6%8E%A1%E7%94%A8+%E5%8D%9A%E5%A3%AB+%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85",
       "intern_search": "https://www.google.com/search?q=%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF+%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%83%E3%83%97+%E6%8A%80%E8%A1%93%E7%B3%BB",
@@ -739,53 +739,15 @@
       "salary_search": "https://www.google.com/search?q=%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "internDetail": "[自動取得] 2026年度 第8回 1Dayプレミアムクリニック 開催のお知らせ / パナソニックがライスボウル進出",
-      "phdSalaryLevel": "[自動取得] パナソニックの50代前半、課長級の年収は？【1万件の口コミ情報データ】",
-      "rdActualContent": "[自動取得] 関連技術トピック: パナソニックが描くフィジカルAIの未来—— モノづくり×AIで、ひと・現場の力を引き出し社会・産業を変えていく / 【クローズアップ】 パナソニックHD・榊原グループCAIOが語る新たなAI戦略――「AI・ロボティクス研究開発本部」を軸に3年で先端AI企業のイメージ定着へ"
+      "internDetail": "[自動取得] 2026年度 第5回 1Dayプレミアムクリニック ～スパイク特化型プログラム第2弾～ 開催のお知らせ / 大阪ブルテオンアカデミー 1Dayプレミアムクリニックを実施しました",
+      "mainDetail": "[自動取得] パナソニックグループ、27年度新卒採用は1100人規模 技術系推薦を廃止し自由応募に一本化 / パナソニックグループの2027年度新卒採用計画について | 人事情報 | 企業・経営 | プレスリリース"
     }
   },
   "東芝": {
     "company": "東芝",
-    "fetched_at": "2026-12-26T00:40:40.025146+09:00",
+    "fetched_at": "2026-12-27T00:31:54.403411+09:00",
     "wiki_summary": "",
-    "intern": [
-      {
-        "title": "デジタルソリューション：新卒採用 | デジタルソリューション：採用情報",
-        "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1TdnVnS0xaNGkzbTRicGpHUWFKR2QtQzEyRDlPbTlrX0hmTVFMSjFVWEt3WnBwS3NkdVBsMERIZDBmN0JBUkt1LU9ObWxHWTk0SGdYVi0yTXlhZERoS25uaEt3Y2V3OUozdGxTX1N6TDl3UWdwYjZneWVuSQ?oc=5",
-        "source": "東芝",
-        "published_at": "2026-04-01T12:05:20+09:00"
-      },
-      {
-        "title": "デジタル人材育成：新卒採用 | デジタルソリューション：採用情報",
-        "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQQ2h6QlNXVVJUZUpXSjUzSUd5UEJhNHFrczRXOTFFb1lneWJVMnUtcXdSMWJHZ3FoeDVJNkZFel9sQkpJMER3MkhZVzdaUHBNZmtkV3RGZm9IY2dyRzkxM1JNV2Jkc1BZN1hUdVpjUlk0czBoY2pfeVh6cHdHZ1BMOVdCZUhkczRhVThCX3ZXR1Q?oc=5",
-        "source": "東芝",
-        "published_at": "2026-04-01T13:31:24+09:00"
-      },
-      {
-        "title": "天野 優衣：社員インタビュー | 新卒採用",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPOHg2dEtWTklTeGZ1NDJnaHJELXpCbTg4b0cxeF9tdUZ6bVVXTUxUVWFLZXpuM21rN1N1X3VwWWZPbU81Qk84cHNPbk9NQkxwd2hUdXNGVGF2RURNRTVBdzNYdXNBTTNDdXlOSVN5eldNX0pINEtGdkN0RExwUGtjZElWTHU2Y0VHRk5R?oc=5",
-        "source": "東芝",
-        "published_at": "2026-03-06T16:38:26+09:00"
-      },
-      {
-        "title": "高 雅：社員インタビュー | 新卒採用",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWnRrbGtzc2ZndGwxOXg4NnVBSEU3S01LSGdjakRpXzduNXR3akZSaDF6aFN6eFdpcDZ2dFJONTRJT0FZRUItY0h6MjFWNTl1YkJxbk9Ec2RObXcyZmdtalA5SGRfNkxyUzlSZ1B5eFdBYUM1WlAyVjJZUEtaN1dlRVg5b0s3QnRhZGhj?oc=5",
-        "source": "東芝",
-        "published_at": "2026-03-06T16:38:23+09:00"
-      },
-      {
-        "title": "平岡 賢祐：社員インタビュー | 新卒採用",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOVzVMOXpyZ3BzMzI4RjR4VGRjZ1BiRmlldFR4VXNOaW91ZGFGRkFJLXp4UGNPcnVPVVZQUlFYTGo3TXRiOTc2bVMtUlhfakE5V2cwcTE1UU9DSEFDenY2M3FnUnJOZmtzWkFRZDcwblpRaGF4aUVRbS1PTXJIZ0ZyVlQ5YkZxaU9ZOEkw?oc=5",
-        "source": "東芝",
-        "published_at": "2026-03-06T16:38:24+09:00"
-      },
-      {
-        "title": "福岡 史起：社員インタビュー | 新卒採用",
-        "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRURtR3dnWWFHcHVCSUFQWllvekM5X08yanZ6eE90ejNSMG5YelUxaE1YR0tvR1lhYWliZjk0b3UxY3N0d09hWG5zS3pEZzlMLTYtdWdSWEV3YldKTUdzd0drd3pWMHN0SW9FVTlGNDZWWmVpaHM5bW9iUHhLeU9UZlgwbUhGRk5nbG9j?oc=5",
-        "source": "東芝",
-        "published_at": "2026-03-06T16:38:26+09:00"
-      }
-    ],
+    "intern": [],
     "selection": [
       {
         "title": "天城 力：社員インタビュー | 新卒採用",
@@ -826,16 +788,16 @@
     ],
     "news": [
       {
-        "title": "レスター－3日続伸 東芝系のパワー半導体販社を買収 専門人材を取り込み＝日経(トレーダーズ・ウェブ)",
-        "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOOV80aU9OS1BpbVE3MXJIWDBlRWh1cG85Y0xJVzBoOTBHRkQxSDlad3BURDNNeU1qaHotb0NjLUxiVzFlRGhvS0lvODRVVFo4TFhrWWNEdzdoLVMwbWIzS1U4eXhBdXJIb1FRSUlpRjlfSnNkR2YwLU5RUW5HMWh4STBrQWZXelk?oc=5",
-        "source": "Yahoo!ファイナンス",
-        "published_at": "2026-12-25T09:09:04+09:00"
-      },
-      {
         "title": "レスター、東芝系のパワー半導体販社を買収 専門人材を取り込み",
         "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE92cWdDdmxKaG5mcUl2OWdfNHlzUm1QTmpVd3FrSU82VGVwS0ttUEZ2NF9kbUFvc2FNUGRwU3RPbEV4S1JQV24zN2ZWOXIxT01aVWx5Z05Fei1YVUNyZ052ODRKemJjTDBscnFPUw?oc=5",
         "source": "日本経済新聞",
         "published_at": "2026-12-25T02:00:00+09:00"
+      },
+      {
+        "title": "レスター－3日続伸 東芝系のパワー半導体販社を買収 専門人材を取り込み＝日経(トレーダーズ・ウェブ)",
+        "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOOV80aU9OS1BpbVE3MXJIWDBlRWh1cG85Y0xJVzBoOTBHRkQxSDlad3BURDNNeU1qaHotb0NjLUxiVzFlRGhvS0lvODRVVFo4TFhrWWNEdzdoLVMwbWIzS1U4eXhBdXJIb1FRSUlpRjlfSnNkR2YwLU5RUW5HMWh4STBrQWZXelk?oc=5",
+        "source": "Yahoo!ファイナンス",
+        "published_at": "2026-12-25T09:09:04+09:00"
       },
       {
         "title": "ロームの2026年を振り返る――パワー半導体再編の渦中 新たな成長軸築く",
@@ -869,14 +831,13 @@
       "salary_search": "https://www.google.com/search?q=%E6%9D%B1%E8%8A%9D+%E5%8D%9A%E5%A3%AB+%E5%88%9D%E4%BB%BB%E7%B5%A6+%E5%B9%B4%E9%96%93%E4%BC%91%E6%97%A5+%E7%A0%94%E7%A9%B6%E9%96%8B%E7%99%BA%E8%B2%BB"
     },
     "suggested_fields": {
-      "internDetail": "[自動取得] デジタルソリューション：新卒採用 | デジタルソリューション：採用情報 / デジタル人材育成：新卒採用 | デジタルソリューション：採用情報",
       "mainDetail": "[自動取得] 天城 力：社員インタビュー | 新卒採用 / デジタル人材育成：新卒採用 | デジタルソリューション：採用情報",
       "rdActualContent": "[自動取得] 関連技術トピック: 東芝､中部電､新東海製紙が実証､日本発｢岩石蓄熱｣技術は飛躍できるか？ 熱需要の多い重厚長大産業の脱炭素化に照準"
     }
   },
   "TMEIC": {
     "company": "TMEIC",
-    "fetched_at": "2026-12-26T00:40:41.025471+09:00",
+    "fetched_at": "2026-12-27T00:31:55.533324+09:00",
     "wiki_summary": "",
     "intern": [],
     "selection": [],
@@ -931,7 +892,7 @@
   },
   "富士電機": {
     "company": "富士電機",
-    "fetched_at": "2026-12-26T00:40:41.381671+09:00",
+    "fetched_at": "2026-12-27T00:31:55.947057+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -1062,7 +1023,7 @@
   },
   "明電舎": {
     "company": "明電舎",
-    "fetched_at": "2026-12-26T00:40:42.326388+09:00",
+    "fetched_at": "2026-12-27T00:31:56.967319+09:00",
     "wiki_summary": "",
     "intern": [
       {
@@ -1072,14 +1033,7 @@
         "published_at": "2026-02-04T17:00:00+09:00"
       }
     ],
-    "selection": [
-      {
-        "title": "インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動",
-        "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE02Tkd2YzJmS1lnRzNwdnVSUHFudEREaEQyWVpMclRLWDVtb0NJUUQ2U05zUTdrbU9ycUNTbWY4eHdVUldSbjF6XzhRQTktZTA1YVAtSVZxSnBlYzNkUzBiN2pZZTJfcHdEREpqVQ?oc=5",
-        "source": "日本経済新聞",
-        "published_at": "2026-02-04T17:00:00+09:00"
-      }
-    ],
+    "selection": [],
     "news": [
       {
         "title": "インタビュー/明電舎 研究開発本部課長・中川彰利氏 下水の関心 ゼロ→１に",
@@ -1126,7 +1080,6 @@
     },
     "suggested_fields": {
       "internDetail": "[自動取得] インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動",
-      "mainDetail": "[自動取得] インド人理系新卒に狙い 国内人材不足、明電舎など現地で採用活動",
       "phdSalaryLevel": "[自動取得] 【勝ち組？】明電舎の就職偏差値･難易度と平均年収の企業研究【激務？やばい？】",
       "rdActualContent": "[自動取得] 関連技術トピック: インタビュー/明電舎 研究開発本部課長・中川彰利氏 下水の関心 ゼロ→１に / 極める／明電舎研究開発本部課長・中川彰利氏 下水への関心ゼロ→１に"
     }
