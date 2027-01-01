@@ -1,6 +1,13 @@
 {
   "dates": [
     {
+      "date": "2027-01-02",
+      "updated_at": "2027-01-02T00:45:40.189107+09:00",
+      "total_articles": 508,
+      "total_trends": 34,
+      "is_offline": false
+    },
+    {
       "date": "2027-01-01",
       "updated_at": "2027-01-01T00:45:09.309183+09:00",
       "total_articles": 488,
